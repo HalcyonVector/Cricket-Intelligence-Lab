@@ -692,7 +692,7 @@ function matchDetail(app, x, id) {
     while (INN_COL.length < 4) INN_COL.push(INN_COL_DEFAULT[INN_COL.length]); }
   const back = $('<div class="row" style="margin-top:20px;gap:10px;align-items:center"><button class="pill" id="mback">← matches</button></div>'); app.appendChild(back);
   back.querySelector('#mback').onclick = () => { state.match = null; render(); };
-  app.appendChild($(`<div style="margin-top:10px"><h1 style="margin:0">${esc(mt.teams[0])} <span class="dim">vs</span> ${esc(mt.teams[1])}</h1><p class="sub">${esc(mt.date)} · <a ${goAttr('venue', (mt.venue || '').split(',')[0].trim())}>${esc(mt.venue || '')}</a>${mt.stage ? ' · ' + esc(mt.stage) : ''} · toss: ${esc(mt.toss[0] || '-')} chose to ${esc(mt.toss[1] || '-')}</p></div>`));
+  app.appendChild($(`<div style="margin-top:10px"><h1 style="margin:0">${esc(mt.teams[0])} <span class="dim">vs</span> ${esc(mt.teams[1])}</h1><p class="sub">${esc(mt.date)} · <a ${goAttr('venue', (mt.venue || '').split(',')[0].trim())}>${esc(mt.venue || '')}</a>${mt.stage ? ' · ' + esc(mt.stage) : ''} · toss: ${esc(mt.toss[0] || '-')} chose to ${esc(mt.toss[1] || '-')}</p>${(window.CIL_REBUILT || []).includes(String(mt.id)) ? `<div class="covnote">${COV_ICON}<span>Rebuilt from ESPNcricinfo's ball-by-ball commentary: Cricsheet ${covLink(CS_AFG, 'withholds')} Afghanistan's matches.</span></div>` : ''}</div>`));
   const g = $('<div class="grid bento"></div>');
   g.appendChild($(`<div class="panel s12" style="background:linear-gradient(120deg,rgba(229,154,47,.13),transparent)"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:17px">${esc(resultText(mt))}</h2><div class="row" style="gap:16px;flex-wrap:wrap">${mt.inns.map((i, k) => `<span class="num"><span class="sw" style="background:${INN_COL[k % 4]};display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>${esc(i.team || '')} <b>${i.runs}/${i.wkts}</b> <span class="dim">(${i.overs.length} ov)</span></span>`).join('')}</div></div></div>`));
   if (mt.elo) { const [ra, rb] = mt.elo, pa = eloWinPct(ra, rb), fav = pa >= 50 ? 0 : 1, won = mt.winner ? mt.winner === mt.teams[fav] : null;
@@ -1525,11 +1525,11 @@ setupSearch = function () {
       const here = cur() && cur().players || {}, out = [];
       for (const pid in ix.p) { const e = ix.p[pid]; if (here[pid] || !e[0].toLowerCase().includes(q)) continue;
         const best = e[1].slice().sort((a, b) => (b[1] + b[2] * 25) - (a[1] + a[2] * 25))[0]; if (!best) continue;
-        out.push([e[0], pid, ix.k[best[0]], best[1] + best[2] * 25, best[2] > 0 && !best[1]]); if (out.length > 40) break; }
+        out.push([e[0], pid, ix.k[best[0]], best[1] + best[2] * 25, best[2] > 0 && !best[1], best]); if (out.length > 40) break; }
       out.sort((a, b) => b[3] - a[3]);
       if (!out.length) return;
       res.querySelectorAll('.muted, .sr-x').forEach(m => m.remove()); // a repeated query must not append twice
-      res.insertAdjacentHTML('beforeend', out.slice(0, 6).map(o => `<div class="sr sr-x" data-pid="${esc(o[1])}" data-k="${esc(o[2])}" data-b="${o[4] ? 1 : 0}"><span class="srt">OTHER</span>${esc(o[0])} <span class="dim">· ${esc(cohortLabel(o[2]))}</span></div>`).join(''));
+      res.insertAdjacentHTML('beforeend', out.slice(0, 6).map(o => `<div class="sr sr-x" data-pid="${esc(o[1])}" data-k="${esc(o[2])}" data-b="${o[4] ? 1 : 0}"><span class="srt">OTHER</span>${esc(o[0])} <span class="dim">· ${esc(cohortLabel(o[2]))} · ${esc([o[5][1] ? o[5][1].toLocaleString() + ' runs' : '', o[5][2] ? o[5][2] + (o[5][2] === 1 ? ' wkt' : ' wkts') : ''].filter(Boolean).join(', '))}</span></div>`).join(''));
       res.style.display = 'block';
       res.querySelectorAll('.sr-x').forEach(d => d.onclick = () => { res.style.display = 'none'; inp.value = '';
         state.cohort = d.dataset.k; state.player = d.dataset.b === '1' ? null : d.dataset.pid; state.bowler = d.dataset.b === '1' ? d.dataset.pid : null;
@@ -1588,7 +1588,9 @@ function decorateCompare(root) {
 /* ===================== data coverage notes (what Cricsheet does and doesn't include) ===================== */
 const CS_MISSING = 'https://cricsheet.org/missing/';
 const CS_AFG = 'https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/';
-const AFG_TO = '6 Dec 2026';   // scripts/build_afghanistan_supplement.py CUTOFF
+const AFG_TO = (() => {   // the supplement's cutoff, written by scripts/build_afghanistan_supplement.py
+  const d = window.CIL_REBUILT_TO ? new Date(window.CIL_REBUILT_TO + 'T00:00:00Z') : null;
+  return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Dec 2026'; })();
 const covLink = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const COV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 /* One short line; `kind` picks which gaps matter where it's shown. */
@@ -1606,7 +1608,8 @@ function covNote(c, kind) {
   } else if (kind === 'afg') {
     bits.push(`Cricsheet ${covLink(CS_AFG, 'withholds')} Afghanistan's matches; they're added back from archived Cricsheet files and ESPNcricinfo's ball-by-ball commentary, up to ${AFG_TO}.`);
   }
-  return `<div class="covnote">${COV_ICON}<span>${bits.join(' ')}</span></div>`;
+  const txt = bits.join(' '), long = txt.replace(/<[^>]+>/g, '').length > 150;   // long notes show one line, click for the rest
+  return `<div class="covnote${long ? ' long' : ''}">${COV_ICON}<span>${txt}</span></div>`;
 }
 /* Started before coverage = their first season in the data is the cohort's first (Tests/ODIs only;
    T20Is and leagues began inside the coverage window). */
@@ -1746,9 +1749,9 @@ init = function () {
     lastY = y;
   }, { passive: true });
 })();
-// tap a clamped coverage note to read all of it (phones); links inside still work
+// click a clamped coverage note to read all of it; links inside still work
 document.addEventListener('click', e => {
-  const n = e.target.closest('.covnote'); if (!n || e.target.closest('a') || window.innerWidth >= 640) return;
+  const n = e.target.closest('.covnote'); if (!n || e.target.closest('a') || (window.innerWidth >= 640 && !n.classList.contains('long'))) return;
   n.classList.toggle('open');
 });
 

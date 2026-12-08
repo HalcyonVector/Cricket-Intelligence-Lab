@@ -207,6 +207,7 @@ all_json.zip ─► build_all.py ─► cil.db (SQLite) ─► pipeline.py + ext
 |-------|-------|-------|
 | Dashboard and landing page | GitHub Pages, served through Vercel | Pages hosts the built files; `vercel.json` passes every non-API request at `cricket-intelligence-lab.vercel.app` through to them, so one address serves the site and the API |
 | Weekly data build | GitHub Actions (`site.yml`) | Mondays 05:00 UTC: Cricsheet, data files, ICC rankings, audit, release, deploy |
+| Afghanistan matches | GitHub Actions (`afghanistan.yml`) | 2nd of each month: adds new Afghanistan matches to the supplement release, then rebuilds the site |
 | Code deploys | GitHub Actions (`site.yml`) | A push touching `web/` redeploys with the latest data, without a rebuild |
 | Live scores API | Vercel (`api/index.py`) | Runs `serve.py`'s `/api/*`, CDN-cached (live 30 s, schedule 10 min) |
 
@@ -237,7 +238,7 @@ All three run in CI on every push.
 ## Honest Limitations
 
 - **Coverage has gaps.** Ball-by-ball data starts in 2001 for men's internationals and 2003 for women's, and leagues from their first covered season. Some matches are [missing from Cricsheet's archive](https://cricsheet.org/missing/), and domestic competitions it doesn't cover (such as the Ranji Trophy) aren't here at all.
-- **Afghanistan stops at 6 December 2026.** Cricsheet withholds Afghanistan's matches ([their explanation](https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/)); they're rebuilt here once, so later Afghanistan matches aren't added until the supplement is rebuilt. About 45 older or messy matches (mostly 2009 to 2016) are left out because their ball-by-ball doesn't match the official totals.
+- **Afghanistan's matches are rebuilt, not from Cricsheet.** Cricsheet withholds them ([their explanation](https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/)), so a monthly job adds new ones from ESPNcricinfo up to the date Cricsheet's own data reaches; between runs the newest few can be missing. About 45 older or messy matches (mostly 2009 to 2016) are left out because their ball-by-ball doesn't match the official totals.
 - **Correlation, not cause.** The findings above, like the 2023 jump in IPL totals, line up with rule changes but the data can't separate the rule from other changes such as pitches or batting depth.
 - **The win-probability models and projected totals don't know the teams,** the pitch, the weather or rain rules. They only see the score, balls and wickets (plus a per-competition scoring factor for projections). The Elo ratings aren't fed into them yet.
 - **Ratings are only as good as the schedule.** Elo can only compare teams that play each other, so associate nations that mostly play other associates can rate higher than their real strength (Uganda sits near the top of men's T20Is). The full-members switch avoids this.

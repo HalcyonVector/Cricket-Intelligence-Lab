@@ -230,25 +230,39 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "afghanistan_supplement.zip"))
     ap.add_argument("--cache", default=os.path.join(ROOT, ".afg_cache"), help="downloads kept here between runs")
+    ap.add_argument("--cutoff", default=CUTOFF, help="last match date to include (YYYY-MM-DD)")
+    ap.add_argument("--update", metavar="ZIP", help="start from an existing supplement and only add newer matches")
     a = ap.parse_args()
     os.makedirs(a.cache, exist_ok=True)
     files = {}                                              # match id -> (json bytes, source)
+    since = None
+    if a.update:                                            # monthly refresh: keep everything already built
+        zb = zipfile.ZipFile(a.update)
+        for nm in zb.namelist():
+            if nm.endswith(".json"):
+                raw = zb.read(nm)
+                src = "espncricinfo" if "ESPNcricinfo" in json.loads(raw).get("meta", {}).get("source", "") else "cricsheet"
+                files[nm[:-5]] = (raw, src)
+        last = max(json.loads(raw)["info"]["dates"][-1] for raw, _ in files.values())
+        since = (dt.date.fromisoformat(last) - dt.timedelta(days=45)).isoformat()   # older gaps were tried already
+        print(f"  {len(files)} matches already in the supplement (latest {last}); looking for newer ones")
 
     # 1. Cricsheet's own files from the March 2023 Internet Archive copy
-    wb = os.path.join(a.cache, "all_json_2023.zip")
-    if not os.path.exists(wb):
+    wb = None if a.update else os.path.join(a.cache, "all_json_2023.zip")
+    if wb and not os.path.exists(wb):
         print("downloading the March 2023 Cricsheet archive from the Internet Archive...")
         open(wb, "wb").write(get(WAYBACK, binary=True))
-    z = zipfile.ZipFile(wb)
-    for nm in z.namelist():
+    z = zipfile.ZipFile(wb) if wb else None
+    for nm in (z.namelist() if z else []):
         if nm.endswith(".json") and not nm.endswith("_info.json"):
             raw = z.read(nm)
             if is_afg(json.loads(raw)["info"]):
                 files[nm.rsplit("/", 1)[-1][:-5]] = (raw, "cricsheet-archive")
-    print(f"  {len(files)} matches from the Cricsheet archive")
+    if not a.update:
+        print(f"  {len(files)} matches from the Cricsheet archive")
 
     # 2. Cricsheet's own ODI files from the GitHub mirror
-    tree = json.loads(get(MIRROR_TREE))["tree"]
+    tree = [] if a.update else json.loads(get(MIRROR_TREE))["tree"]
     ids = [p["path"].split("/")[-1][:-5] for p in tree if re.match(r"odis_json/\d+\.json$", p["path"])]
     mirror_n = 0
     for mid in ids:
@@ -260,7 +274,8 @@ def main():
         raw = open(cp, "rb").read()
         if is_afg(json.loads(raw)["info"]):
             files[mid] = (raw, "cricsheet-mirror"); mirror_n += 1
-    print(f"  {mirror_n} more from the Cricsheet ODI mirror")
+    if not a.update:
+        print(f"  {mirror_n} more from the Cricsheet ODI mirror")
 
     # 3. ESPNcricinfo for every other Afghanistan international up to CUTOFF
     reg = {}
@@ -273,7 +288,7 @@ def main():
             if r.get(k):
                 reg.setdefault(r[k], (r["identifier"], r["name"]))
     ci = Cricinfo()
-    todo = [(mid, cls, d, res) for mid, cls, d, res in ci.match_list() if str(mid) not in files and d <= CUTOFF]
+    todo = [(mid, cls, d, res) for mid, cls, d, res in ci.match_list() if str(mid) not in files and d <= a.cutoff and (since is None or d >= since)]
     print(f"  {len(todo)} Afghanistan internationals to try from ESPNcricinfo", flush=True)
     # fetch four matches at a time (ESPN's feed is slow and often fails), caching each success
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -330,9 +345,15 @@ def main():
         src_n = {}
         for raw, src in files.values():
             src_n[src] = src_n.get(src, 0) + 1
-        zo.writestr("README.txt", f"Afghanistan matches withheld by Cricsheet, rebuilt up to {CUTOFF}.\n"
+        zo.writestr("README.txt", f"Afghanistan matches withheld by Cricsheet, rebuilt up to {a.cutoff}.\n"
                     f"Sources: {json.dumps(src_n)}\nCricsheet data is under the Open Data Commons Attribution License.\n")
     print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(files)} matches")
+    # the dashboard tags these matches as rebuilt from ESPNcricinfo
+    ids = sorted(mid for mid, (raw, src) in files.items() if src == "espncricinfo")
+    with open(os.path.join(ROOT, "web", "dashboard", "rebuilt.js"), "w", encoding="utf-8") as fh:
+        fh.write("window.CIL_REBUILT=" + json.dumps(ids, separators=(",", ":")) + ";\n"
+                 f"window.CIL_REBUILT_TO={json.dumps(a.cutoff)};\n")
+    print(f"wrote web/dashboard/rebuilt.js: {len(ids)} rebuilt match ids")
 
 
 if __name__ == "__main__":

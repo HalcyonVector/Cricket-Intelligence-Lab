@@ -613,6 +613,9 @@ to{transform:rotate(360deg)}
  .covnote svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--muted)}
  .covnote a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--hair2)}
  .covnote+.covnote{margin-top:6px}
+ .covnote.long{cursor:pointer}
+ .covnote.long:not(.open)>span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .covnote.long:not(.open)::after{content:'More';align-self:center;color:var(--accent2);font-size:11.5px;margin-left:6px;flex:none}
  .pcredit{color:var(--dim);font-size:11.5px;text-decoration:underline;text-decoration-color:var(--hair2)}
  .drop-g{font-family:inherit!important;letter-spacing:0!important;text-transform:none!important;font-size:11.5px!important}
  /* ---- phone header v4: two compact rows, search on demand, tab bar back at the bottom ---- */
@@ -1277,6 +1280,7 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,#fff)}
 <script src="schedule.js" onerror="window.__noSched=1"></script>
 <script src="rankings.js" onerror="window.__noRank=1"></script>
 <script src="config.js" onerror="0"></script>
+<script src="rebuilt.js" onerror="0"></script>
 <script src="index.js" onerror="window.__noIndex=true"></script>
 <script>
 const IDX = window.CIL_INDEX || {cohorts:[]};
@@ -1435,8 +1439,8 @@ function buildPaletteIndex(){
   items.push({t:'view',k:'home',label:'Home',sub:'Discover'});
   IDX.cohorts.forEach(c=>items.push({t:'cohort',k:c.key,label:c.label,sub:'Dataset'}));
   const C=COH[dataKey()];
-  if(C&&C.players)for(const id in C.players){const pl=C.players[id];if(pl.name&&!_isId(pl.name))items.push({t:'player',k:id,label:pl.name,sub:pl.archetype||'Player'});}
-  if(C&&C.bowlers)for(const id in C.bowlers){const bl=C.bowlers[id];if(bl.name&&!_isId(bl.name))items.push({t:'bowler',k:id,label:bl.name,sub:'Bowler'});}
+  if(C&&C.players)for(const id in C.players){const pl=C.players[id];if(pl.name&&!_isId(pl.name))items.push({t:'player',k:id,label:pl.name,sub:[pl.team,pl.archetype].filter(Boolean).join(' · ')||'Player'});}
+  if(C&&C.bowlers)for(const id in C.bowlers){const bl=C.bowlers[id];if(bl.name&&!_isId(bl.name))items.push({t:'bowler',k:id,label:bl.name,sub:bl.team?`Bowler · ${bl.team}`:'Bowler'});}
   return items;
 }
 function setupPalette(){
@@ -2391,7 +2395,8 @@ function setupSearch(){
     if(!q){res.style.display='none';res.innerHTML='';return;}
     const c=cur(),out=[];
     if(c&&c.players)Object.entries(c.players).filter(([id,p])=>p.name.toLowerCase().includes(q)).slice(0,6)
-      .forEach(([id,p])=>out.push(`<div class="sr" data-t="player" data-k="${id}"><span class="srt">PLAYER</span>${esc(p.name)} <span class="dim">· ${p.archetype||'-'}</span></div>`));
+      .forEach(([id,p])=>{const b=(c.bowlers||{})[id]||{},bits=[p.team,(p.runs||0).toLocaleString()+' runs',b.wickets?b.wickets+(b.wickets===1?' wkt':' wkts'):null].filter(Boolean);
+        out.push(`<div class="sr" data-t="player" data-k="${id}"><span class="srt">PLAYER</span>${esc(p.name)} <span class="dim">· ${esc(bits.join(' · '))}</span></div>`);});
     (window.CIL_INDEX&&CIL_INDEX.cohorts||[]).filter(x=>x.label.toLowerCase().includes(q)).slice(0,4)
       .forEach(x=>out.push(`<div class="sr" data-t="cohort" data-k="${x.key}"><span class="srt">DATASET</span>${esc(x.label)} <span class="dim">· ${(x.format||'').toUpperCase()}</span></div>`));
     if(c&&c.venues)c.venues.filter(v=>(v.venue||'').toLowerCase().includes(q)).slice(0,3)

@@ -1,0 +1,52 @@
+# Keep the Afghanistan supplement current, once a month.
+#
+# Cricsheet withholds every match involving Afghanistan, so scripts/build_afghanistan_supplement.py
+# rebuilds them (see scripts/README.md). This run starts from the current supplement release, adds
+# any newer Afghanistan internationals from ESPNcricinfo up to the last date Cricsheet's own data
+# reaches, re-uploads the release and starts a site rebuild. A handful of requests a month.
+name: Monthly Afghanistan matches
+
+on:
+  schedule:
+    - cron: "0 3 2 * *"   # the 2nd of every month, 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit web/dashboard/rebuilt.js
+  actions: write    # start the site rebuild
+
+concurrency:
+  group: afghanistan
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install cricdata requests
+      - name: Get the current supplement and the latest site data
+        run: |
+          gh release download supplement-afghanistan -p afghanistan_supplement.zip -O base.zip
+          python scripts/fetch_data.py
+      - name: Add newer Afghanistan matches (up to where Cricsheet's data reaches)
+        id: build
+        run: |
+          cut=$(python -c "import json,re;t=open('web/dashboard/index.js',encoding='utf-8').read();d=json.JSONDecoder().raw_decode(t,t.index('{'))[0];print(max(c.get('coverage_to') or '' for c in d['cohorts']))")
+          echo "Cutoff: $cut"
+          python -u scripts/build_afghanistan_supplement.py --update base.zip --cutoff "$cut" --out afghanistan_supplement.zip | grep -v fetched
+      - name: Publish if anything changed
+        run: |
+          git add web/dashboard/rebuilt.js
+          if git diff --cached --quiet; then echo "No new Afghanistan matches."; exit 0; fi
+          gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber
+          git -c user.name="Sagnik" -c user.email="basu.sagnik0606@gmail.com" commit -m "data(afghanistan): monthly supplement update"
+          git push
+          gh workflow run site.yml --ref main -f rebuild=true

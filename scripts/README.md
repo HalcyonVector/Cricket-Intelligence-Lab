@@ -20,6 +20,7 @@ python scripts/build_afghanistan_supplement.py
 python scripts/build_all.py --zip all_json.zip --supplement afghanistan_supplement.zip
 gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber   # the weekly build downloads it from here
 ```
+The `afghanistan.yml` workflow does this monthly with `--update`, which starts from the current release and only fetches newer matches.
 
 ### ESPNcricinfo links and countries
 ```
