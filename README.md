@@ -8,9 +8,9 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Dashboard overview for the Indian Premier League: today's discovery with the player's photo and headline number, matches, runs, sixes and wickets at a glance, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
+![Dashboard overview for the Indian Premier League: a discovery about Sunil Narine with his photo, his career line and the headline number, then matches, runs, sixes and wickets at a glance, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
-![Trends for the Indian Premier League: run rate by phase, first-innings totals, boundary and dot-ball share, and who won, season by season since 2008](docs/screenshots/trends.png)
+![IPL 2026 season review: Royal Challengers Bengaluru as champions with the final's scores, the season's best innings, best spell, most sixes and scoring rate, and the top run-scorers and wicket-takers](docs/screenshots/season.png)
 
 ---
 
