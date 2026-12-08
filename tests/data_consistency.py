@@ -141,6 +141,7 @@ def main():
                 check("all-competitions runs >= competition runs", all_runs.get(pid, 0) >= p["runs"], tag(pid, f"{all_runs.get(pid)} < {p['runs']}"))
         # records agree with the bundle they summarise
         mr = (core.get("records") or {}).get("most_runs") or []
+        mr = [{"pid": r[0], "value": r[1]} if isinstance(r, list) else r for r in mr]   # compact files store [pid, value]
         if mr and P:
             check("most-runs record = top scorer", mr[0]["value"] == max(p["runs"] for p in P.values()), f"{key}: {mr[0]} vs {max(p['runs'] for p in P.values())}")
 

@@ -227,9 +227,39 @@ def team_detail(conn, P, top_n=8):
     for t, rs in bowl.items():
         out[t]["bowl"] = [[P(r["pid"]), r["w"], r["runs"], r["balls"]]
                           for r in sorted(rs, key=lambda x: (-x["w"], x["runs"]))[:top_n]]
-    for t in out.values():
+    # every meeting between two sides: [date, match id, W/L/T/N for this team, its score, the opponent's score]
+    score = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for r in _rows(conn, """SELECT match_id, batting_team t, SUM(runs_batter+runs_extras) runs,
+            SUM(CASE WHEN wicket_kind IS NOT NULL AND wicket_kind NOT IN ('retired hurt','retired not out') THEN 1 ELSE 0 END) w
+            FROM sd WHERE batting_team IS NOT NULL GROUP BY match_id, innings_no, batting_team"""):
+        s = score[r["match_id"]][r["t"]]; s[0] += r["runs"]; s[1] += r["w"]   # Tests: both innings added up
+    fmt_s = lambda s: f"{s[0]}/{s[1]}" if s[1] < 10 else str(s[0])
+    meet = defaultdict(lambda: defaultdict(list))
+    for r in _rows(conn, """SELECT m.match_id, m.match_date, m.team_a, m.team_b, m.winner, m.result_type
+            FROM dim_match m JOIN sm ON sm.match_id=m.match_id WHERE m.team_a IS NOT NULL AND m.team_b IS NOT NULL"""):
+        sc = score.get(r["match_id"], {})
+        for a, b in ((r["team_a"], r["team_b"]), (r["team_b"], r["team_a"])):
+            code = "W" if r["winner"] == a else "L" if r["winner"] == b else "T" if r["result_type"] == "tie" else "N"
+            meet[a][b].append([r["match_date"], r["match_id"], code,
+                               fmt_s(sc[a]) if a in sc else "", fmt_s(sc[b]) if b in sc else ""])
+    # the leading players in each matchup
+    vbat = defaultdict(list)
+    for r in _rows(conn, f"""SELECT batting_team t, bowling_team o, batter_id pid, SUM(runs_batter) runs, COUNT(*) balls
+            FROM sd WHERE {BAT} AND batting_team IS NOT NULL AND bowling_team IS NOT NULL GROUP BY 1, 2, 3"""):
+        if r["pid"]:
+            vbat[(r["t"], r["o"])].append(r)
+    vbowl = defaultdict(list)
+    for r in _rows(conn, f"""SELECT bowling_team t, batting_team o, bowler_id pid, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
+            SUM(runs_batter+runs_extras) runs FROM sd WHERE bowling_team IS NOT NULL AND batting_team IS NOT NULL GROUP BY 1, 2, 3"""):
+        if r["pid"] and r["w"]:
+            vbowl[(r["t"], r["o"])].append(r)
+    for name, t in out.items():
         t["years"] = sorted([y] + v for y, v in t["years"].items())
         t["h2h"] = sorted(([o] + v for o, v in t["h2h"].items()), key=lambda x: -x[1])
+        t["vs"] = {o: {"m": sorted(ms, reverse=True),
+                       "bat": [[P(r["pid"]), r["runs"], r["balls"]] for r in sorted(vbat[(name, o)], key=lambda x: -x["runs"])[:3]],
+                       "bowl": [[P(r["pid"]), r["w"], r["runs"]] for r in sorted(vbowl[(name, o)], key=lambda x: (-x["w"], x["runs"]))[:3]]}
+                   for o, ms in meet[name].items()}
     return out
 
 
@@ -477,7 +507,69 @@ def season_review(conn, P, intl=False):
         out[k]["bi"] = [P(r["pid"]), r["r"], r["b"], r["t"], r["vs"], r["mid"]]
     for k, r in best_s.items():
         out[k]["bs"] = [P(r["pid"]), r["w"], r["r"], r["b"], r["t"], r["vs"], r["mid"]]
+    season_extras(conn, P, out)
     return {str(k): v for k, v in sorted(out.items())}
+
+
+def season_extras(conn, P, out):
+    """More of each season: the knockout matches, the highest and lowest totals, the biggest
+    wins, the closest finishes, and every hundred and five-wicket haul."""
+    inns = defaultdict(list)          # match -> [(innings, team, runs, wickets, legal balls)]
+    for r in _rows(conn, f"""SELECT match_id m, innings_no i, MAX(batting_team) t, SUM(runs_batter+runs_extras) r,
+            SUM(CASE WHEN wicket_kind IS NOT NULL AND wicket_kind NOT IN ('retired hurt','retired not out') THEN 1 ELSE 0 END) w,
+            SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b FROM sd GROUP BY match_id, innings_no ORDER BY match_id, innings_no"""):
+        inns[r["m"]].append([r["i"], r["t"], r["r"] or 0, r["w"] or 0, r["b"] or 0])
+    fmt = (_rows(conn, "SELECT MAX(m.format) f FROM dim_match m JOIN sm ON sm.match_id=m.match_id") or [{"f": "t20"}])[0]["f"]
+    cap = {"t20": 120, "odi": 300}.get(fmt)
+    tots, wins, close, ko = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
+    for m in _rows(conn, """SELECT m.match_id id, m.match_date d, m.team_a a, m.team_b b, m.winner w, m.result_type rt,
+            m.stage st, m.is_knockout k FROM dim_match m JOIN sm ON sm.match_id=m.match_id"""):
+        if not m["d"] or not m["d"][:4].isdigit():
+            continue
+        y, I = int(m["d"][:4]), inns.get(m["id"], [])
+        vs = lambda t: m["b"] if t == m["a"] else m["a"]
+        for i in I:
+            if cap and i[0] <= 2 and (i[4] >= cap * 0.5 or i[3] >= 10):    # completed-ish limited-overs innings
+                tots[y].append([i[2], i[3], i[4], i[1], vs(i[1]), m["id"], m["d"]])
+            elif not cap:
+                tots[y].append([i[2], i[3], i[4], i[1], vs(i[1]), m["id"], m["d"]])
+        if (m["st"] or m["k"]) and (m["st"] or "").lower() != "final":
+            ko[y].append([m["d"], m["id"], m["st"] or "Knockout", m["a"], m["b"], m["w"], m["rt"], [[i[1], i[2], i[3], i[4]] for i in I[:4]]])
+        if cap and m["w"] and len(I) >= 2 and I[0][0] == 1 and I[1][0] == 2:
+            if I[1][1] == m["w"]:      # chased it: by wickets, with balls to spare
+                margin = ("wkts", 10 - I[1][3], cap - I[1][4])
+                tight = margin[2] <= 2
+            else:
+                margin = ("runs", I[0][2] - I[1][2], 0)
+                tight = margin[1] <= 3
+            row = [m["d"], m["id"], m["w"], vs(m["w"]), margin[0], margin[1], margin[2]]
+            wins[y].append(row)
+            if tight:
+                close[y].append(row)
+    tons, fives = defaultdict(list), defaultdict(list)
+    for r in _rows(conn, f"""SELECT yr, batter_id pid, match_id mid, MAX(batting_team) t, MAX(bowling_team) vs,
+            SUM(runs_batter) r, COUNT(*) b FROM sd WHERE {BAT} AND batter_id IS NOT NULL
+            GROUP BY yr, batter_id, match_id, innings_no HAVING SUM(runs_batter) >= 100"""):
+        if r["yr"] and str(r["yr"]).isdigit():
+            tons[int(r["yr"])].append([P(r["pid"]), r["r"], r["b"], r["t"], r["vs"], r["mid"]])
+    for r in _rows(conn, f"""SELECT yr, bowler_id pid, match_id mid, MAX(bowling_team) t, MAX(batting_team) vs,
+            SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w, SUM(runs_batter+runs_extras) r,
+            SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b FROM sd WHERE bowler_id IS NOT NULL
+            GROUP BY yr, bowler_id, match_id, innings_no HAVING SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) >= 5"""):
+        if r["yr"] and str(r["yr"]).isdigit():
+            fives[int(r["yr"])].append([P(r["pid"]), r["w"], r["r"], r["b"], r["t"], r["vs"], r["mid"]])
+    for y in set(tots) | set(ko) | set(wins) | set(tons) | set(fives):
+        S = out[y]
+        t = tots.get(y, [])
+        S["hi"] = sorted(t, key=lambda r: -r[0])[:3]
+        S["lo"] = sorted([r for r in t if r[1] >= 10], key=lambda r: r[0])[:3]
+        w = wins.get(y, [])
+        S["bigr"] = sorted([r for r in w if r[4] == "runs"], key=lambda r: -r[5])[:1]
+        S["bigw"] = sorted([r for r in w if r[4] == "wkts"], key=lambda r: (-r[5], -r[6]))[:1]
+        S["close"] = sorted(close.get(y, []), key=lambda r: (r[5] if r[4] == "runs" else r[6]))[:5]
+        S["ko"] = sorted(ko.get(y, []))
+        S["tons"] = sorted(tons.get(y, []), key=lambda r: (-r[1], r[2]))
+        S["fives"] = sorted(fives.get(y, []), key=lambda r: (-r[1], r[2]))
 
 
 def write_extras(path, key, data, write):

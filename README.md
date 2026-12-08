@@ -44,11 +44,11 @@ From the data, using complete seasons up to 2025:
 - **Rolling form:** average, strike rate or runs per innings over the last 10 innings at every point of a career (economy, wickets per innings or average for bowlers), against the career line, so slumps and hot streaks stand out.
 - **Where they stand:** each key stat drawn against every rated player in the competition, so "96th percentile" shows how far ahead that really is.
 - **Archetypes:** batters are tagged as one of five scoring styles; bowlers as Strike bowler, Holder, Powerplay specialist, Death specialist or Workhorse.
-- **Also played in:** every other competition the player appears in, one click away.
+- **Across competitions:** one table with the player's innings, runs, average, strike rate, wickets, economy and bowling average in every competition they appear in, internationals first, each one click away.
 
 ### Analysis
 
-- **Season review:** pick a season to see the champion (the final's winner, or for internationals the World Cup, Champions Trophy, World Test Championship or Asia Cup winner), the leading run-scorers and wicket-takers, the best innings and spell, the most sixes, the scoring rate against the all-time rate, and a results table. Seasons are calendar years.
+- **Season review:** pick a season to see the champion (the final's winner, or for internationals the World Cup, Champions Trophy, World Test Championship or Asia Cup winner), the knockout path to the final, the top 10 run-scorers and wicket-takers, leaders for average, strike rate, fifty-plus scores, fours, economy, bowling strike rate and dot balls, the highest and lowest totals, the biggest wins and closest finishes, every hundred and five-wicket haul, and a results table. Seasons are calendar years.
 - **Rivalries:** one batter against one bowler across every competition they have met in, internationals and leagues together: runs, dismissals, strike rate, a season-by-season chart, a split by competition and the batter's most-faced bowlers. Covers every pair with 30+ balls (about 93,000).
 - **Trends:** how a whole competition has changed season by season: run rate overall and by phase, average first-innings total, boundary and dot-ball share, runs per wicket, and how often the side batting second and the toss winner won.
 - **Time window:** all time, the last two seasons or since 2015. Leaderboards, records, percentiles, archetypes and profiles are recomputed for the window.
@@ -60,14 +60,14 @@ From the data, using complete seasons up to 2025:
 ### Teams, grounds and matches
 
 - **Team ratings:** an Elo rating for every team, with the top six charted season by season, a current table with the change over the last year, and how often the higher-rated side has won.
-- **Team pages:** rating history, win % by year, head-to-head against every opponent, top run-scorers and wicket-takers.
+- **Team pages:** rating history, win % by year, top run-scorers and wicket-takers, and a head-to-head against every opponent: the record, the leading players on both sides in that matchup, and every meeting with its scores.
 - **Venue pages:** first-innings average by year, toss effect, top performers and recent matches.
 - **Match pages:** the latest 40 matches per competition with run progression, runs per over, batting and bowling summaries, each side's rating before the match, a win-probability line, and the projected total after every over for both innings.
 - **Live scores:** live scores, fixtures and ball-by-ball commentary from Cricbuzz, with a live win chance, a projected first-innings total and the chasing side's pace on T20 and ODI scorecards. Live commentary shows the recent overs as ball-by-ball chips (4s, 6s and wickets marked).
 
 ### Exploring the data
 
-- Search across all competitions (Ctrl/Cmd-K), a shareable URL for every view, and a "?" explanation next to each advanced metric.
+- Search across all competitions (Ctrl/Cmd-K), with each player's team, runs and wickets so namesakes are easy to tell apart, a shareable URL for every view, and a "?" explanation next to each advanced metric.
 - Notes on every page that explain what Cricsheet's data doesn't cover.
 - Works offline, installs as an app and has a bottom tab bar on phones.
 

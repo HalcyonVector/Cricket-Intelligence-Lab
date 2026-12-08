@@ -39,6 +39,9 @@ function ensureExtras(key, cb) {
     cb(_X[key]._missing ? null : _X[key]);
   });
 }
+const _VS = {};
+window.__vsLoaded = (k, d) => { _VS[k] = d; };
+function ensureVs(key, cb) { lazyScript('cohorts/v/' + key + '.js', () => !!_VS[key], () => cb(_VS[key] || {})); }
 const xNow = () => { const x = _X[dataKey()]; return x && !x._missing ? x : null; };
 const pName = (x, i) => (x.p[i] || [])[1] || '?';
 const pId = (x, i) => (x.p[i] || [])[0];
@@ -311,6 +314,32 @@ function alsoPlayedStrip(pid, asBowler) {
   });
   return el;
 }
+/* Career across competitions: one table with every competition the player appears in.
+   Internationals of the player's own gender first (T20I, ODI, Test), then leagues by runs + wickets. */
+function careerAcrossPanel(pid) {
+  const el = $('<div class="panel cxp" style="margin-top:13px;display:none"></div>');
+  ensurePlayers(ix => {
+    const e = ix && ix.p[pid]; if (!e || e[1].length < 2 || e[1][0].length < 8) { el.remove(); return; }
+    const meta = k => IDX.cohorts.find(c => c.key === k) || {}, FO = { t20: 0, odi: 1, test: 2 };
+    const rows = e[1].map(r => ({ k: ix.k[r[0]], runs: r[1], wk: r[2], balls: r[3], outs: r[4], inns: r[5], bb: r[6], rc: r[7] }))
+      .filter(r => !String(r.k).endsWith('__fm'));
+    rows.forEach(r => { const m = meta(r.k); r.intl = !!m.intl; r.fo = FO[m.format] ?? 3; r.fmt = m.format; });
+    rows.sort((a, b) => (b.intl - a.intl) || (a.intl && b.intl ? a.fo - b.fo : (b.runs + 25 * b.wk) - (a.runs + 25 * a.wk)));
+    const f = (v, d = 1) => v == null || !isFinite(v) ? '-' : v.toFixed(d);
+    const anyBowl = rows.some(r => r.bb > 0), anyBat = rows.some(r => r.balls > 0);
+    const tr = r => `<tr class="${r.k === state.cohort ? 'cx-on' : ''}"><td><a class="cx-k" data-k="${esc(r.k)}" href="#c=${encodeURIComponent(r.k)}&p=${encodeURIComponent(pid)}"><span class="fmtpill" style="background:${(FMT_COLOR[r.fmt] || '#888')}22;color:${FMT_COLOR[r.fmt] || '#aaa'}">${esc((r.fmt || '').toUpperCase())}</span>${esc(cohortLabel(r.k))}</a></td>
+      ${anyBat ? `<td class="n">${r.inns || '-'}</td><td class="n">${r.balls ? r.runs.toLocaleString() : '-'}</td><td class="n">${r.outs ? f(r.runs / r.outs) : r.balls ? '-' : ''}</td><td class="n">${r.balls ? f(100 * r.runs / r.balls) : ''}</td>` : ''}
+      ${anyBowl ? `<td class="n">${r.bb ? r.wk : '-'}</td><td class="n">${r.bb ? f(6 * r.rc / r.bb, 2) : ''}</td><td class="n">${r.wk ? f(r.rc / r.wk) : ''}</td>` : ''}</tr>`;
+    el.innerHTML = `<h2>Across competitions <span class="r">every competition in the data, internationals first</span></h2><div class="tablewrap"><table class="cxt"><thead><tr><th>Competition</th>
+      ${anyBat ? '<th class="n">Inns</th><th class="n">Runs</th><th class="n">Avg</th><th class="n">SR</th>' : ''}${anyBowl ? '<th class="n">Wkts</th><th class="n">Econ</th><th class="n">Bowl avg</th>' : ''}</tr></thead>
+      <tbody>${rows.map(tr).join('')}</tbody></table></div>`;
+    el.style.display = '';
+    el.querySelectorAll('.cx-k').forEach(a => a.onclick = ev => { if (ev.ctrlKey || ev.metaKey || ev.button) return; ev.preventDefault();
+      const r = rows.find(x => x.k === a.dataset.k), asB = !r.balls && r.bb > 0;
+      state.cohort = r.k; state.player = asB ? null : pid; state.bowler = asB ? pid : null; render(); });
+  });
+  return el;
+}
 function stickyHeader(w) {
   const h = w.firstElementChild; if (h) h.classList.add('phead');
 }
@@ -331,6 +360,7 @@ playerView = function (pid) {
   if (useF) { const b = $(filterBanner()); w.insertBefore(b, w.children[1] || null); _wireClear(b); }
   if (outside) w.insertBefore($('<div class="cov">No balls faced in the current filter selection, so this profile shows all their matches.</div>'), w.children[1] || null);
   w.insertBefore(alsoPlayedStrip(pid, false), w.children[1] || null);
+  w.appendChild(careerAcrossPanel(pid));
   { const note = $(`<div>${covNote(c, 'profile')}</div>`); w.insertBefore(note, w.children[2] || null);
     ensureExtras(c.meta.key, x => { if (startedBeforeCoverage(c, x, pid, false)) note.insertAdjacentHTML('beforeend', covNote(c, 'early')); }); }
   if (p.qualified) {
@@ -472,6 +502,7 @@ bowlerProfile = function (id) {
   if (useSince) { const bn = $(filterBanner()); w.insertBefore(bn, w.children[1] || null); _wireClear(bn); }
   if (outsideB) w.insertBefore($('<div class="cov">No balls bowled in the current filter selection, so this profile shows all their matches.</div>'), w.children[1] || null);
   w.insertBefore(alsoPlayedStrip(id, true), w.children[1] || null);
+  w.appendChild(careerAcrossPanel(id));
   { const note = $(`<div>${covNote(c, 'profile')}</div>`); w.insertBefore(note, w.children[2] || null);
     ensureExtras(c.meta.key, x => { if (startedBeforeCoverage(c, x, id, true)) note.insertAdjacentHTML('beforeend', covNote(c, 'early')); }); }
 
@@ -928,11 +959,23 @@ function teamDetail(app, x, name) {
   g2.appendChild(pane);
   const vs = $('<div class="panel s5"></div>'); g2.appendChild(vs);
   const drawVs = opp => { const h = h2h.find(r => r[0] === opp); if (!h) { vs.innerHTML = ''; return; }
-    const meet = (x.recent || []).filter(mt => mt.teams.includes(name) && mt.teams.includes(opp));
+    const V = _VS[dataKey()];
+    if (!V) { vs.innerHTML = '<div class="loadbox"><div class="spinner"></div></div>'; ensureVs(dataKey(), () => drawVs(opp)); return; }
+    const v = (V[name] || {})[opp], other = (V[opp] || {})[name];
+    const recentIds = new Set((x.recent || []).map(mt => String(mt.id)));
+    const RES = { W: ['won', 'pos'], L: ['lost', 'neg'], T: ['tied', ''], N: ['no result', 'dim'] };
+    const mrow = m => { const [lab, cls] = RES[m[2]] || ['', ''], txt = `<span class="dim num">${esc(m[0])}</span><span class="mres"><b class="${cls}">${lab}</b>${m[3] ? ` <span class="num">${esc(m[3])}</span> v <span class="num">${esc(m[4])}</span>` : ''}</span>`;
+      return recentIds.has(String(m[1])) ? `<a class="mrow" ${goAttr('match', m[1])}>${txt}</a>` : `<div class="mrow">${txt}</div>`; };
+    const lead = (rows, bowl, tm) => rows && rows.length ? rows.map(r => `<div class="ledrow">${pidLink(pId(x, r[0]), pName(x, r[0]), bowl)}<span class="num">${bowl ? `${r[1]} <span class="dim">wkts</span>` : `${r[1].toLocaleString()} <span class="dim">(SR ${(100 * r[1] / r[2]).toFixed(0)})</span>`}</span></div>`).join('') : '<span class="note">-</span>';
+    const ms = v ? v.m : [];
     vs.innerHTML = `<h2>${esc(name)} <span class="dim">vs</span> ${esc(opp)}</h2><div class="row" style="gap:18px;margin:6px 0 12px"><div><div class="dim" style="font-size:11px">PLAYED</div><b class="num" style="font-size:22px">${h[1]}</b></div><div><div class="dim" style="font-size:11px">${esc(name.toUpperCase())}</div><b class="num pos" style="font-size:22px">${h[2]}</b></div><div><div class="dim" style="font-size:11px">${esc(opp.toUpperCase())}</div><b class="num neg" style="font-size:22px">${h[3]}</b></div></div>
       <div class="bar" style="height:8px;margin-bottom:12px"><span style="width:${h[1] ? 100 * h[2] / h[1] : 0}%;background:var(--pos)"></span></div>
-      ${meet.length ? '<div class="dim" style="font-size:11px;margin-bottom:4px">RECENT MEETINGS</div>' + meet.map(mt => `<a class="mrow" ${goAttr('match', mt.id)}><span class="dim num">${esc(mt.date)}</span><span class="mres">${esc(resultText(mt))}</span></a>`).join('') : '<span class="note">No meetings in the latest matches list.</span>'}
-      <a class="pill" style="margin-top:10px;display:inline-block" ${goAttr('team', opp)}>${esc(opp)} page →</a>`; wireLinks(vs); };
+      ${v ? `<div class="h2hlead"><div><div class="dim h2hk">MOST RUNS FOR ${esc(name.toUpperCase())}</div>${lead(v.bat, false)}</div><div><div class="dim h2hk">MOST WICKETS FOR ${esc(name.toUpperCase())}</div>${lead(v.bowl, true)}</div>
+        ${other ? `<div><div class="dim h2hk">MOST RUNS FOR ${esc(opp.toUpperCase())}</div>${lead(other.bat, false)}</div><div><div class="dim h2hk">MOST WICKETS FOR ${esc(opp.toUpperCase())}</div>${lead(other.bowl, true)}</div>` : ''}</div>` : ''}
+      ${ms.length ? `<div class="dim h2hk" style="margin-top:12px">EVERY MEETING <span style="text-transform:none;letter-spacing:0">(${esc(name)}'s score first)</span></div><div class="h2hm">${ms.slice(0, 10).map(mrow).join('')}</div>${ms.length > 10 ? `<button class="pill h2hmore" style="margin-top:8px">Show all ${ms.length}</button>` : ''}` : '<span class="note">No meetings found.</span>'}
+      <a class="pill" style="margin-top:10px;display:inline-block" ${goAttr('team', opp)}>${esc(opp)} page →</a>`;
+    const more = vs.querySelector('.h2hmore'); if (more) more.onclick = () => { vs.querySelector('.h2hm').innerHTML = ms.map(mrow).join(''); more.remove(); wireLinks(vs); };
+    wireLinks(vs); };
   pane.querySelectorAll('tr[data-opp]').forEach(tr => tr.onclick = () => { state.team2 = tr.dataset.opp; pane.querySelectorAll('tr').forEach(r => r.classList.toggle('on', r === tr)); drawVs(tr.dataset.opp); });
   drawVs(sel);
   g2.appendChild($(`<div class="panel s6"><h2>Top run-scorers for ${esc(name)}</h2>${d.bat.map(b => `<div class="ledrow">${pidLink(pId(x, b[0]), pName(x, b[0]))}<span class="num">${b[1].toLocaleString()} <span class="dim">(SR ${(100 * b[1] / b[2]).toFixed(1)})</span></span></div>`).join('')}</div>`));
@@ -1012,6 +1055,44 @@ function trendsView(app) {
 
 /* ---------- Season review: one season of a competition on one page ---------- */
 const TROPHY_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M8 21h8M9 18h6"/></svg>';
+/* Season review, the rest: more leaderboards, the knockout path, the season's records and every
+   hundred and five-wicket haul. yb rows: [p, yr, balls, runs, outs, inns, 50s, 100s, 4s, 6s, dots];
+   yw rows: [p, yr, balls, runs, wkts, dots, boundaries]. */
+function seasonMore(c, x, y, S, h) {
+  const fmt = c.meta.format, minB = { t20: 100, odi: 250, test: 500 }[fmt] || 100, minW = { t20: 72, odi: 180, test: 360 }[fmt] || 72;
+  const YB = x.yb.filter(r => r[1] === y), YW = x.yw.filter(r => r[1] === y);
+  const mini = (title, rows, val, sub, bowler) => `<div class="panel s4"><h2>${title}</h2>${rows.length ? rows.map((r, i) => { const id = h.idOf(r[0]), nm = h.nameOf(r[0]);
+    return `<div class="sr-row sr-mini"><span class="rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span><span class="sr-who">${pidLink(id, nm, bowler)}<span class="dim">${sub(r)}</span></span><b class="num">${val(r)}</b></div>`; }).join('') : '<span class="note">Nobody qualifies.</span>'}</div>`;
+  const top = (rows, f, n = 5) => rows.filter(f[0]).sort(f[1]).slice(0, n);
+  const boards = [
+    mini('Best average', top(YB, [r => r[2] >= minB && r[4] > 0, (a, b) => b[3] / b[4] - a[3] / a[4]]), r => (r[3] / r[4]).toFixed(1), r => `${r[3]} runs, out ${r[4]}x`),
+    mini('Fastest scorers', top(YB, [r => r[2] >= minB, (a, b) => b[3] / b[2] - a[3] / a[2]]), r => (100 * r[3] / r[2]).toFixed(1), r => `${r[3]} off ${r[2]}`),
+    mini('Most fifty-plus scores', top(YB, [r => r[6] + r[7] > 0, (a, b) => (b[6] + b[7]) - (a[6] + a[7]) || b[3] - a[3]]), r => r[6] + r[7], r => `${r[7]} hundred${r[7] === 1 ? '' : 's'}, ${r[6]} fift${r[6] === 1 ? 'y' : 'ies'}`),
+    mini('Most fours', top(YB, [r => r[8] > 0, (a, b) => b[8] - a[8]]), r => r[8], r => `${r[3]} runs`),
+    mini('Best economy', top(YW, [r => r[2] >= minW, (a, b) => a[3] / a[2] - b[3] / b[2]]), r => (6 * r[3] / r[2]).toFixed(2), r => `${oversOf(r[2])}, ${r[4]} wkts`, true),
+    mini('Best strike rate with the ball', top(YW, [r => r[2] >= minW && r[4] >= 3, (a, b) => a[2] / a[4] - b[2] / b[4]]), r => (r[2] / r[4]).toFixed(1), r => `balls per wicket, ${r[4]} wkts`, true),
+    mini('Most dot balls', top(YW, [r => r[5] > 0, (a, b) => b[5] - a[5]]), r => r[5].toLocaleString(), r => `${Math.round(100 * r[5] / r[2])}% of ${oversOf(r[2])}`, true),
+  ];
+  const lnk = (mid, txt) => (x.recent || []).some(r => String(r.id) === String(mid)) ? `<a ${goAttr('match', mid)}>${txt}</a>` : txt;
+  const score = i => `${esc(i[0] || '')} <b class="num">${i[1]}${i[2] < 10 ? '/' + i[2] : ''}</b>`;
+  const res = (w, t) => w ? `<b>${esc(w)}</b> won` : /tie/i.test(t || '') ? 'Tied' : 'No result';
+  const koRows = (S.ko || []).map(k => `<div class="sr-krow"><span class="dim num">${esc(k[0])}</span><span class="sr-kst">${esc(k[2])}</span><span>${lnk(k[1], `${(k[7] || []).slice(0, 2).map(score).join(' v ')}`)}</span><span class="sr-kres">${res(k[5], k[6])}</span></div>`);
+  const allF = S.finals || [];
+  allF.forEach(f => koRows.push(`<div class="sr-krow sr-kfin"><span class="dim num">${esc(f.date)}</span><span class="sr-kst">Final</span><span>${lnk(f.id, (f.inns || []).slice(0, 2).map(i => score([i[0], i[1], i[2]])).join(' v '))}</span><span class="sr-kres">${res(f.winner, f.result)}</span></div>`));
+  const ko = koRows.length ? `<div class="panel s12"><h2>Knockout path <span class="r">every knockout match of ${y}</span></h2>${koRows.join('')}</div>` : '';
+  const tot = (lab, rows) => rows && rows.length ? `<div class="sr-rec"><div class="dim sr-rk">${lab}</div>${rows.map(r => `<div>${lnk(r[5], `<b class="num">${r[0]}${r[1] < 10 ? '/' + r[1] : ''}</b> ${esc(r[3])} v ${esc(r[4])}`)} <span class="dim">${esc(r[6])}</span></div>`).join('')}</div>` : '';
+  const win = r => `${lnk(r[1], `<b>${esc(r[2])}</b> beat ${esc(r[3])}`)} <span class="dim">by ${r[4] === 'runs' ? `${r[5]} run${r[5] === 1 ? '' : 's'}` : `${r[5]} wicket${r[5] === 1 ? '' : 's'}${r[6] ? `, ${r[6]} ball${r[6] === 1 ? '' : 's'} to spare` : ' off the last ball'}`} · ${esc(r[0])}</span>`;
+  const recs = [tot('Highest totals', S.hi), tot('Lowest all-out totals', S.lo),
+    (S.bigr || []).length || (S.bigw || []).length ? `<div class="sr-rec"><div class="dim sr-rk">Biggest wins</div>${(S.bigr || []).concat(S.bigw || []).map(r => `<div>${win(r)}</div>`).join('')}</div>` : '',
+    (S.close || []).length ? `<div class="sr-rec"><div class="dim sr-rk">Closest finishes</div>${S.close.map(r => `<div>${win(r)}</div>`).join('')}</div>` : ''].filter(Boolean);
+  const recP = recs.length ? `<div class="panel s12"><h2>Records of the season</h2><div class="sr-recs">${recs.join('')}</div></div>` : '';
+  const perf = (rows, bowl) => rows.map(r => { const id = h.idOf(r[0]), nm = h.nameOf(r[0]);
+    return `<div class="sr-row sr-mini">${faceHTML(id, nm, 'sm', h.teamOf(id))}<span class="sr-who">${pidLink(id, nm, bowl)}<span class="dim">${esc(bowl ? r[4] : r[3])} v ${esc(bowl ? r[5] : r[4])}</span></span><b class="num">${lnk(r[bowl ? 6 : 5], bowl ? `${r[1]}/${r[2]}` : `${r[1]} <small class="dim">(${r[2]})</small>`)}</b></div>`; }).join('');
+  const tons = S.tons || [], fives = S.fives || [];
+  const hf = tons.length || fives.length ? `<div class="panel s6"><h2>Hundreds <span class="r">${tons.length}</span></h2>${perf(tons.slice(0, 12), false) || '<span class="note">None this season.</span>'}${tons.length > 12 ? `<div class="note">+${tons.length - 12} more</div>` : ''}</div>
+    <div class="panel s6"><h2>Five-wicket hauls <span class="r">${fives.length}</span></h2>${perf(fives.slice(0, 12), true) || '<span class="note">None this season.</span>'}${fives.length > 12 ? `<div class="note">+${fives.length - 12} more</div>` : ''}</div>` : '';
+  return `<div class="grid bento" style="margin-top:13px">${boards.join('')}</div><div class="grid bento" style="margin-top:13px">${ko}${recP}${hf}</div>`;
+}
 function seasonView(app) {
   const c = cur(), key = dataKey();
   app.appendChild($(`<div><h1>Season review</h1><p class="sub">One season of ${esc(c.meta.label)}: who won, who led the runs and wickets, the standout performances and how the season compared. Seasons are calendar years.</p></div>`));
@@ -1026,8 +1107,8 @@ function seasonView(app) {
       const y = state.season, S = (x.seasons || {})[String(y)] || {}, nameOf = i => pName(x, i), idOf = i => pId(x, i);
       const teamOf = id => ((c.players || {})[id] || (c.bowlers || {})[id] || {}).team;
       // runs and wickets leaders from the per-season totals
-      const bat = x.yb.filter(r => r[1] === y).sort((a, b) => b[3] - a[3]).slice(0, 5);
-      const bowl = x.yw.filter(r => r[1] === y).sort((a, b) => b[4] - a[4] || a[3] - b[3]).slice(0, 5);
+      const bat = x.yb.filter(r => r[1] === y).sort((a, b) => b[3] - a[3]).slice(0, 10);
+      const bowl = x.yw.filter(r => r[1] === y).sort((a, b) => b[4] - a[4] || a[3] - b[3]).slice(0, 10);
       const six = x.yb.filter(r => r[1] === y).sort((a, b) => b[9] - a[9])[0];
       // standings from team results
       const stand = Object.entries(x.teams || {}).map(([t, d]) => { const r = (d.years || []).find(v => v[0] === y); return r ? { t, p: r[1], w: r[2], l: r[3] } : null; })
@@ -1075,7 +1156,8 @@ function seasonView(app) {
       const stTable = stand.length ? `<div class="panel" style="margin-top:13px"><h2>Results table <span class="r">every match in ${y}, not only the league stage</span></h2><div class="tscroll"><table><thead><tr><th>#</th><th>Team</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">Win %</th></tr></thead><tbody>${stand.map((s, i) => `<tr><td class="dim">${i + 1}</td><td><span class="sr-dot" style="background:${faceCol(s.t)}"></span><a ${goAttr('team', s.t)}>${esc(s.t)}</a></td><td class="n">${s.p}</td><td class="n"><b>${s.w}</b></td><td class="n">${s.l}</td><td class="n">${Math.round(100 * s.w / s.p)}%</td></tr>`).join('')}</tbody></table></div></div>` : '';
       body.innerHTML = `${hero}<div class="grid bento" style="margin-top:13px">${tiles}</div>
         <div class="grid bento" style="margin-top:13px">${lead('Most runs', bat, r => r[3].toLocaleString(), r => `${r[5]} inns · SR ${r[2] ? (100 * r[3] / r[2]).toFixed(1) : '-'}`)}
-        ${lead('Most wickets', bowl, r => r[4], r => `${r[2] ? oversOf(r[2]) + ' · ' : ''}econ ${r[2] ? (6 * r[3] / r[2]).toFixed(2) : '-'}`, true)}</div>${stTable}`;
+        ${lead('Most wickets', bowl, r => r[4], r => `${r[2] ? oversOf(r[2]) + ' · ' : ''}econ ${r[2] ? (6 * r[3] / r[2]).toFixed(2) : '-'}`, true)}</div>
+        ${seasonMore(c, x, y, S, { nameOf, idOf, teamOf })}${stTable}`;
       wireLinks(body);
     };
     const pick = $(`<div class="seasonpick">${years.map(v => `<button type="button" data-y="${v}" class="${v === state.season ? 'on' : ''}">${v}</button>`).join('')}</div>`);

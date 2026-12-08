@@ -786,7 +786,23 @@ def split_bundle(b):
             if d:
                 extra[pid] = d
         core[group], detail[group] = slim, extra
+    compact_core(core)
     return core, detail
+
+
+def compact_core(core):
+    """Smaller browser file: record rows and outlier points drop the player name (the browser
+    looks it up in players/bowlers) and become arrays. index.html's __cohortLoaded expands them
+    back to {pid, name, value} and {pid, name, x, y, z, flag}."""
+    core["records"] = {k: [[r["pid"], r["value"]] for r in rows] for k, rows in (core.get("records") or {}).items()}
+    for grp in ("outliers", "bowl_outliers"):
+        out = {}
+        for k, o in (core.get(grp) or {}).items():
+            o = dict(o)
+            o["points"] = [[p["pid"], p["x"], p["y"], p["z"], 1 if p["flag"] else 0] for p in o.get("points", [])]
+            out[k] = o
+        core[grp] = out
+    core["compact"] = 1
 
 
 def write_matchups(jsdir, key, matchups, meta):
@@ -810,7 +826,8 @@ def write_matchups(jsdir, key, matchups, meta):
 
 
 def write_players_index(dashdir, players_ix, names, keys):
-    """players.js: every player -> the competitions they appear in (runs, wickets in each).
+    """players.js: every player -> the competitions they appear in (runs, wickets, and the balls,
+    outs and innings behind them, so profiles can show averages and rates across competitions).
 
     Lazy-loaded by global search and the "Also played in" strip on profiles. Cohorts are
     referenced by position in `k` to keep it small. Skipped when the build reused cached
@@ -818,7 +835,8 @@ def write_players_index(dashdir, players_ix, names, keys):
     if not players_ix:
         return
     pos = {k: i for i, k in enumerate(keys)}
-    p = {pid: [names.get(pid, pid), [[pos[k], v[0], v[1]] for k, v in sorted(cs.items(), key=lambda kv: pos.get(kv[0], 999))
+    # each row: [competition position, runs, wickets, balls faced, outs, innings, balls bowled, runs conceded]
+    p = {pid: [names.get(pid, pid), [[pos[k], *v] for k, v in sorted(cs.items(), key=lambda kv: pos.get(kv[0], 999))
                                      if k in pos]] for pid, cs in players_ix.items()}
     _awrite(os.path.join(dashdir, "players.js"),
             "window.__playersLoaded(" + json.dumps({"k": keys, "p": p}, separators=(",", ":")) + ");")
@@ -955,14 +973,23 @@ def build(db="cil.db", outdir="web/data", jsdir="web/dashboard/cohorts"):
                 rec["team"] = bowl_team[pid]
         write_matchups(jsdir, spec["key"], b.pop("_matchups_all", []), b["meta"])
         xdir = os.path.join(jsdir, "x"); os.makedirs(xdir, exist_ok=True)
-        write_extras(os.path.join(xdir, f"{spec['key']}.js"), spec["key"],
-                     build_extras(conn, names, fmt=spec["format"], rpo=RPO.get(spec["format"], 6.0)), _awrite)
+        ex = build_extras(conn, names, fmt=spec["format"], rpo=RPO.get(spec["format"], 6.0))
+        # head-to-head meetings are only needed on a team's page: their own lazy file (player ids
+        # still index into the extras file's "p" list)
+        vs = {t: d.pop("vs") for t, d in (ex.get("teams") or {}).items() if "vs" in d}
+        write_extras(os.path.join(xdir, f"{spec['key']}.js"), spec["key"], ex, _awrite)
+        vdir = os.path.join(jsdir, "v"); os.makedirs(vdir, exist_ok=True)
+        _awrite(os.path.join(vdir, f"{spec['key']}.js"),
+                f"window.__vsLoaded({json.dumps(spec['key'])},{json.dumps(vs, separators=(',', ':'))});")
         write_innings(jsdir, spec["key"], *innings_log(conn))
         if index_players:
+            # [runs, wickets, balls faced, outs, innings, balls bowled, runs conceded]
             for pid, pl in b["players"].items():
-                players_ix.setdefault(pid, {})[spec["key"]] = [pl.get("runs", 0), 0]
+                players_ix.setdefault(pid, {})[spec["key"]] = [pl.get("runs", 0), 0, pl.get("balls", 0), pl.get("outs", 0),
+                                                               pl.get("innings", 0), 0, 0]
             for pid, bw in b["bowlers"].items():
-                players_ix.setdefault(pid, {}).setdefault(spec["key"], [0, 0])[1] = bw.get("wickets", 0)
+                e = players_ix.setdefault(pid, {}).setdefault(spec["key"], [0, 0, 0, 0, 0, 0, 0])
+                e[1], e[5], e[6] = bw.get("wickets", 0), bw.get("balls", 0), bw.get("runs", 0)
         payload = json.dumps(b, separators=(",", ":"))
         _awrite(jpath, payload)
         core, detail = split_bundle(b)

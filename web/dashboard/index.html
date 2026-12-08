@@ -952,6 +952,29 @@ header #dsline .fmtb+.dot{display:none}
 .dh-num{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:.95;color:var(--fmt);text-shadow:0 0 34px color-mix(in srgb,var(--fmt) 35%,transparent)}
 .dh-unit{font-size:13px;color:var(--muted);margin-top:6px;max-width:120px}
 .dhero.dhero-x:hover{border-color:color-mix(in srgb,var(--fmt) 40%,var(--hair))!important}
+/* season review, more */
+.sr-mini{padding:5px 0}
+.sr-krow{display:grid;grid-template-columns:92px 120px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13px}
+.sr-kst{color:var(--muted);font-weight:600}
+.sr-kfin .sr-kst{color:var(--accent2)}
+.sr-kres{white-space:nowrap}
+.sr-recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px}
+.sr-rk{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.sr-rec>div:not(.sr-rk){font-size:13px;padding:3px 0}
+@media(max-width:640px){.sr-krow{grid-template-columns:1fr;gap:2px}}
+/* team head to head */
+.h2hlead{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.h2hk{font-size:10.5px;letter-spacing:.06em;margin-bottom:4px}
+.h2hlead .ledrow{font-size:12px;gap:6px}
+.h2hm .mrow{display:flex;gap:12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}
+.h2hm .mres b{font-weight:700;margin-right:6px}
+@media(max-width:640px){.h2hlead{grid-template-columns:1fr}}
+/* career across competitions */
+.cxt td,.cxt th{white-space:nowrap}
+.cxt .cx-k{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.cxt .cx-k:hover{color:var(--accent2)}
+.cxt .fmtpill{font-size:9.5px;padding:2px 6px;border-radius:5px;font-weight:700;letter-spacing:.04em}
+.cxt tr.cx-on td{background:color-mix(in srgb,var(--accent2) 8%,transparent)}
 /* hero, compact: headline and body, then one line of career numbers */
 .dhero.dhero-x{padding:20px 24px!important}
 .dhero.dhero-x .dh-head{font-size:23px;margin:4px 0 6px}
@@ -1296,7 +1319,17 @@ function _gateOutliers(d){
     if(p.flag&&((pool[p.pid]||{}).balls||0)<3*(min||0))p.flag=false;}));
   gate(d.outliers,d.players||{},m.rate_min_bat);gate(d.bowl_outliers,d.bowlers||{},m.rate_min_bowl);
 }
-window.__cohortLoaded=(k,d)=>{ _gateOutliers(d); COH[k]=d; };
+/* The build stores record rows and outlier points as arrays without names (smaller files);
+   rebuild the full objects here so every view sees the same shape as before. */
+function _expandCohort(d){
+  if(!d||!d.compact)return;
+  const P=d.players||{},B=d.bowlers||{},nm=pid=>(P[pid]||B[pid]||{}).name||pid;
+  for(const k in d.records||{})d.records[k]=d.records[k].map(r=>Array.isArray(r)?{pid:r[0],name:nm(r[0]),value:r[1]}:r);
+  for(const grp of ['outliers','bowl_outliers'])for(const k in d[grp]||{}){const o=d[grp][k];
+    o.points=(o.points||[]).map(p=>Array.isArray(p)?{pid:p[0],name:nm(p[0]),x:p[1],y:p[2],z:p[3],flag:!!p[4]}:p);}
+  delete d.compact;
+}
+window.__cohortLoaded=(k,d)=>{ _expandCohort(d); _gateOutliers(d); COH[k]=d; };
 
 const ARCH_COLOR={Anchor:"#F2B24C",Accumulator:"#33D17A",Aggressor:"#FF6B7E",Finisher:"#6FA8FF",Rotator:"#9AA0A8"};
 const CRED_NOTE='Rate-stat boards rank by the value shown. A format-aware minimum-ball qualifier (noted above) is applied first, so two-ball wonders are excluded while the order matches the displayed number.';
