@@ -80,11 +80,19 @@ def main():
         return
 
     # full names from Wikidata (Cricsheet often has initials only)
-    r = requests.get("https://query.wikidata.org/sparql", params={"query": QUERY_NAMES}, timeout=180,
-                     headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
-    r.raise_for_status()
+    for attempt in range(4):              # Wikidata sometimes cuts a large response short
+        try:
+            r = requests.get("https://query.wikidata.org/sparql", params={"query": QUERY_NAMES}, timeout=180,
+                             headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+            r.raise_for_status()
+            rows = r.json()["results"]["bindings"]
+            break
+        except (requests.RequestException, ValueError):
+            if attempt == 3:
+                raise
+            time.sleep(20 * (attempt + 1))
     full = {}
-    for b in r.json()["results"]["bindings"]:
+    for b in rows:
         full.setdefault(b["ci"]["value"].strip(), b["name"]["value"])
 
     used = 0

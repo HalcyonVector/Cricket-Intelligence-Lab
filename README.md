@@ -16,7 +16,7 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 ## Disclaimer
 
-This is a personal learning project, not an official statistics source. Figures come only from matches in Cricsheet's ball-by-ball archive, so career totals can be lower than official records (see Honest Limitations). Win probabilities are simple statistical models for exploration, not betting or selection advice. Player photos come from Cricbuzz's CDN (display only) and Wikimedia Commons (credited per file).
+This is a personal learning project, not an official statistics source. Figures come from Cricsheet's ball-by-ball archive, plus Afghanistan's matches that Cricsheet withholds, rebuilt from archived Cricsheet files and ESPNcricinfo's commentary. Career totals can still be lower than official records (see Honest Limitations). Win probabilities are simple statistical models for exploration, not betting or selection advice. Player photos come from Cricbuzz's CDN (display only) and Wikimedia Commons (credited per file).
 
 ---
 
@@ -77,9 +77,10 @@ From the data, using complete seasons up to 2025:
 
 | Source | What it provides | Licence |
 |--------|------------------|---------|
-| [Cricsheet](https://cricsheet.org) match files (`all_json.zip`) | Every delivery of every covered match: batter, bowler, runs, extras, wickets, teams, venue, toss and result | ODbL |
-| [Cricsheet people register](https://cricsheet.org/register/) | Player IDs mapped to ESPNcricinfo IDs, for countries and links | ODbL |
+| [Cricsheet](https://cricsheet.org) match files (`all_json.zip`) | Every delivery of every covered match: batter, bowler, runs, extras, wickets, teams, venue, toss and result | ODC-By |
+| [Cricsheet people register](https://cricsheet.org/register/) | Player IDs mapped to ESPNcricinfo IDs, for countries, links and the Afghanistan matches below | ODC-By |
 | [Wikidata](https://www.wikidata.org) and English Wikipedia | Freely licensed player photos, matched on ESPNcricinfo ID | Per file (Wikimedia Commons) |
+| Afghanistan supplement (`scripts/build_afghanistan_supplement.py`) | 390 Afghanistan matches Cricsheet withholds, to 6 Dec 2026: 292 from archived Cricsheet files (Internet Archive copy, March 2023, and a public mirror of its ODI files), 98 rebuilt from ESPNcricinfo ball-by-ball commentary via [cricdata](https://github.com/arnavbonigala/cricdata) | Cricsheet files ODC-By; ESPNcricinfo data for non-commercial analysis |
 | ICC rankings pages | Current men's and women's player and team rankings | Display only |
 | Cricbuzz | Live scores, fixtures, commentary and headshots | Display only |
 
@@ -93,6 +94,7 @@ From the data, using complete seasons up to 2025:
 - **Win probability:** two logistic models per format and gender (first innings: runs, balls, wickets; chase: runs needed, balls left, wickets), fitted on every end-of-over state. Held-out Brier scores are about 0.21 (first innings) and 0.12 (chase).
 - **Projected total:** runs so far plus the average runs still to come from the same overs completed and wickets lost, across every completed first innings in that format, then scaled by how much the competition has outscored that average over its last three seasons (1.18 for the IPL, 0.95 for men's T20Is). On held-out matches from the last two seasons it is typically 18 runs out at the halfway mark of a men's T20 (19 without the scaling; for the IPL alone, 15 instead of 22) and 33 in a men's ODI.
 - **Team ratings (Elo):** every team starts at 1500; after each match both move by 32 x (result - expected), where a win is 1, a tie or draw 0.5 and the expected score is 1 / (1 + 10^((opponent - team) / 400)). Renamed franchises (Delhi Daredevils to Delhi Capitals, for example) keep one rating.
+- **Afghanistan supplement:** a one-off rebuild of the matches Cricsheet withholds. ESPNcricinfo commentary is converted to Cricsheet's format, players are matched to Cricsheet IDs through its people register (which lists ESPNcricinfo IDs), and a match is kept only if its deliveries add up to ESPNcricinfo's own innings totals (43 of 141 tried failed this or had no ball-by-ball). The weekly build merges it in, and any match Cricsheet publishes itself replaces the rebuilt copy.
 - **Time window:** rebuilt in the browser from per-season totals. Advanced metrics and similarity stay all-time.
 
 ---
@@ -149,6 +151,7 @@ This loads every match into SQLite (`cil.db`), recomputes all the analysis, writ
 | ICC rankings | `python scripts/fetch_icc_rankings.py` (needs Playwright) |
 | Player countries and links | `python scripts/enrich_players_cricinfo.py` |
 | Player photos | `python scripts/build_photo_wikidata.py` (after the step above) |
+| Afghanistan supplement | `python scripts/build_afghanistan_supplement.py` (needs `pip install cricdata`), then `python scripts/build_all.py --zip all_json.zip --supplement afghanistan_supplement.zip` |
 
 If the dashboard says "No data found", run `python scripts/fetch_data.py` first.
 
@@ -234,7 +237,7 @@ All three run in CI on every push.
 ## Honest Limitations
 
 - **Coverage has gaps.** Ball-by-ball data starts in 2001 for men's internationals and 2003 for women's, and leagues from their first covered season. Some matches are [missing from Cricsheet's archive](https://cricsheet.org/missing/), and domestic competitions it doesn't cover (such as the Ranji Trophy) aren't here at all.
-- **No Afghanistan matches.** Cricsheet withholds every match involving Afghanistan ([their explanation](https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/)), so Afghanistan's players and results are missing and their opponents' totals are lower.
+- **Afghanistan stops at 6 December 2026.** Cricsheet withholds Afghanistan's matches ([their explanation](https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/)); they're rebuilt here once, so later Afghanistan matches aren't added until the supplement is rebuilt. About 45 older or messy matches (mostly 2009 to 2016) are left out because their ball-by-ball doesn't match the official totals.
 - **Correlation, not cause.** The findings above, like the 2023 jump in IPL totals, line up with rule changes but the data can't separate the rule from other changes such as pitches or batting depth.
 - **The win-probability models and projected totals don't know the teams,** the pitch, the weather or rain rules. They only see the score, balls and wickets (plus a per-competition scoring factor for projections). The Elo ratings aren't fed into them yet.
 - **Ratings are only as good as the schedule.** Elo can only compare teams that play each other, so associate nations that mostly play other associates can rate higher than their real strength (Uganda sits near the top of men's T20Is). The full-members switch avoids this.
@@ -264,6 +267,6 @@ GitHub: [@HalcyonVector](https://github.com/HalcyonVector)
 
 ## License
 
-**Data:** [Cricsheet](https://cricsheet.org), Open Data Commons Open Database License (ODbL). If you reuse the data, attribute Cricsheet and share alike.
+**Data:** [Cricsheet](https://cricsheet.org), [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/) (ODC-By). If you reuse the data, attribute Cricsheet. Afghanistan matches rebuilt from ESPNcricinfo's commentary are ESPNcricinfo's data, included for non-commercial analysis.
 
 **Code:** MIT License. See [LICENSE](LICENSE).

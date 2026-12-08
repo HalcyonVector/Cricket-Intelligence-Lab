@@ -12,6 +12,15 @@ Run everything from the **project root** (the folder with `serve.py`).
 ## Extra data not in Cricsheet's ball-by-ball files
 These are optional. Without them the dashboard still works; the ICC Rankings tab, country badges, ESPNcricinfo links and some photos just don't appear.
 
+### Afghanistan matches (one-off)
+Cricsheet withholds every match involving Afghanistan. `build_afghanistan_supplement.py` rebuilds them into `afghanistan_supplement.zip`: Cricsheet's own files from the Internet Archive (March 2023) and a public mirror of its ODI files, then ESPNcricinfo ball-by-ball commentary (read with [cricdata](https://github.com/arnavbonigala/cricdata)) converted to Cricsheet's format, up to the `CUTOFF` date in the script. A match is kept only if its deliveries add up to ESPNcricinfo's innings totals. Downloads are cached in `.afg_cache/`, so a rerun only fetches what's missing.
+```
+pip install cricdata
+python scripts/build_afghanistan_supplement.py
+python scripts/build_all.py --zip all_json.zip --supplement afghanistan_supplement.zip
+gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber   # the weekly build downloads it from here
+```
+
 ### ESPNcricinfo links and countries
 ```
 pip install requests

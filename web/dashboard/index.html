@@ -874,12 +874,15 @@ to{transform:rotate(360deg)}
   header #scopeHost .drop-btn .chev{right:9px!important}
   header #dsline.cbar-r{margin-left:12px!important}
 }
-.cfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;line-height:1.55;max-width:1100px;margin-left:auto;margin-right:auto}
-.cfoot .fl-l{display:inline}
-.cfoot a{color:var(--muted)}
+.cfoot{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:1100px;margin:28px auto 0;padding:16px 22px 22px;font-size:12px;line-height:1.5}
+.cfoot .cf-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px}
+.cfoot .cf-k{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.cfoot .cf-sub{gap:4px 22px;font-size:11.5px;color:var(--dim)}
+.cfoot i{font-style:normal;color:var(--dim);opacity:.45;margin:0 2px}
+.cfoot a{color:var(--muted);text-decoration:none}
 .cfoot a:hover{color:var(--accent2)}
-.cfoot b{color:var(--muted);font-weight:600}
-@media(max-width:640px){.cfoot{flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 16px 20px}}
+.cfoot b{color:var(--ink);font-weight:600}
+@media(max-width:640px){.cfoot{padding:16px 16px 20px;text-align:center}.cfoot .cf-sub{flex-direction:column;gap:4px}}
 .bchip{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:12px;font:700 11.5px/1 var(--mono);background:var(--panel3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair2)}
 .bchip.b0{color:var(--dim)}
 .bchip.b4{background:rgba(242,178,76,.18);color:#F2B24C;box-shadow:inset 0 0 0 1px rgba(242,178,76,.45)}
@@ -1266,7 +1269,7 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,#fff)}
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <div class="tooltip" id="tip"></div>
-<footer class="cfoot"><span class="fl-l"><b>Cricket Intelligence Lab</b>: ball-by-ball cricket analysis. Not official statistics: totals cover only matches in Cricsheet's data (<a href="https://cricsheet.org/missing/" target="_blank" rel="noopener">what's missing</a>).</span><span class="fl-l"><span id="srcnote"></span></span><span class="fl-l">Data: <a href="https://cricsheet.org" target="_blank" rel="noopener">Cricsheet</a> (ball-by-ball, ODbL) · <a href="https://www.cricbuzz.com" target="_blank" rel="noopener">Cricbuzz</a> (live scores) · <a href="https://www.icc-cricket.com/rankings" target="_blank" rel="noopener">ICC</a> (rankings) · <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://cricketdata.org" target="_blank" rel="noopener">CricketData.org</a> (photos)</span><span class="fl-l">Built by <b>Sagnik</b> · <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener">GitHub @HalcyonVector</a> · <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab" target="_blank" rel="noopener">Source</a> · <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></span></footer>
+<footer class="cfoot"><div class="cf-row"><span class="cf-k">Data</span><a href="https://cricsheet.org" target="_blank" rel="noopener" title="Ball-by-ball data (ODC-By licence)">Cricsheet</a> <i>·</i> <a href="https://www.espncricinfo.com" target="_blank" rel="noopener" title="Afghanistan matches Cricsheet withholds">ESPNcricinfo</a> <i>·</i> <a href="https://www.cricbuzz.com" target="_blank" rel="noopener" title="Live scores">Cricbuzz</a> <i>·</i> <a href="https://www.icc-cricket.com/rankings" target="_blank" rel="noopener" title="Rankings">ICC</a> <i>·</i> <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" title="Player photos">Wikimedia Commons</a> <i>·</i> <a href="https://cricketdata.org" target="_blank" rel="noopener" title="Player photos">CricketData.org</a></div><div class="cf-row cf-sub"><span>Built by <b>Sagnik</b> <i>·</i> <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener">@HalcyonVector</a></span><span><a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab" target="_blank" rel="noopener">Source</a> <i>·</i> <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> <i>·</i> <span id="srcnote"></span></span></div></footer>
 
 <script src="playermeta.js" async onload="window.__metaReady&&__metaReady()" onerror="window.__noMeta=1"></script>
 <script src="playerimg.js" onerror="window.__noImg=1"></script>

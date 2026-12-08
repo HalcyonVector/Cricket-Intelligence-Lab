@@ -55,3 +55,7 @@ web/index.html
 web/.nojekyll
 
 .vercel
+
+# one-off Afghanistan supplement (scripts/build_afghanistan_supplement.py)
+.afg_cache/
+afghanistan_supplement.zip

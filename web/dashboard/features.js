@@ -1588,6 +1588,7 @@ function decorateCompare(root) {
 /* ===================== data coverage notes (what Cricsheet does and doesn't include) ===================== */
 const CS_MISSING = 'https://cricsheet.org/missing/';
 const CS_AFG = 'https://cricsheet.org/article/explanation-for-withholding-of-afghanistani-matches/';
+const AFG_TO = '6 Dec 2026';   // scripts/build_afghanistan_supplement.py CUTOFF
 const covLink = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const COV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 /* One short line; `kind` picks which gaps matter where it's shown. */
@@ -1596,14 +1597,14 @@ function covNote(c, kind) {
   const bits = [];
   if (kind === 'site') {
     bits.push(`Ball-by-ball data from ${covLink('https://cricsheet.org', 'Cricsheet')}: men's internationals from 2001, women's from 2003, leagues from their first covered season.`);
-    bits.push(`Cricsheet withholds every match involving Afghanistan (${covLink(CS_AFG, 'a protest over Afghan women’s cricket')}) and is missing some games (${covLink(CS_MISSING, 'list')}), so totals can be lower than official career figures.`);
+    bits.push(`Cricsheet withholds Afghanistan's matches (${covLink(CS_AFG, 'a protest over Afghan women’s cricket')}); they're added back here from archived Cricsheet files and ESPNcricinfo's ball-by-ball commentary, up to ${AFG_TO}. Some games are ${covLink(CS_MISSING, 'missing')}, so totals can be lower than official career figures.`);
   } else if (kind === 'profile') {
-    bits.push(intl ? `Totals cover ${esc(m.label)} in Cricsheet's data only: no matches against Afghanistan (${covLink(CS_AFG, 'withheld')}) and none Cricsheet is ${covLink(CS_MISSING, 'missing')}, so they can be below official figures.`
+    bits.push(intl ? `Totals cover ${esc(m.label)} in Cricsheet's data, plus Afghanistan's matches rebuilt from archived Cricsheet files and ESPNcricinfo (to ${AFG_TO}). Games Cricsheet is ${covLink(CS_MISSING, 'missing')} aren't included, so they can be below official figures.`
       : `Totals cover the ${esc(m.label)} seasons in Cricsheet's data; a few matches are ${covLink(CS_MISSING, 'missing')}.`);
   } else if (kind === 'early') {
     bits.push(`This career started before ball-by-ball coverage (${female ? '2003' : '2001'} for internationals), so earlier matches aren't included.`);
   } else if (kind === 'afg') {
-    bits.push(`Matches against Afghanistan aren't included: Cricsheet ${covLink(CS_AFG, 'withholds them')} as a protest over Afghan women's cricket.`);
+    bits.push(`Cricsheet ${covLink(CS_AFG, 'withholds')} Afghanistan's matches; they're added back from archived Cricsheet files and ESPNcricinfo's ball-by-ball commentary, up to ${AFG_TO}.`);
   }
   return `<div class="covnote">${COV_ICON}<span>${bits.join(' ')}</span></div>`;
 }

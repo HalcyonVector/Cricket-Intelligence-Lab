@@ -103,7 +103,9 @@ def parse_dict(raw, match_id):
     return m
 
 
-def ingest_zip(zip_path, db="cil.db", start=0, count=None):
+def ingest_zip(zip_path, db="cil.db", start=0, count=None, supplements=()):
+    """Ingest a Cricsheet zip, then any supplement zips (same format). A supplement match is
+    skipped when the main zip already has a match with the same id, so Cricsheet always wins."""
     conn = connect(db)
     conn.execute("PRAGMA synchronous=OFF")
     conn.execute("PRAGMA temp_store=MEMORY")
@@ -113,11 +115,17 @@ def ingest_zip(zip_path, db="cil.db", start=0, count=None):
     members = sorted(n for n in z.namelist()
                      if n.endswith(".json") and not n.endswith("_info.json"))
     end = len(members) if count is None else min(len(members), start + count)
+    work = [(z, members[i]) for i in range(start, end)]
+    if supplements and count is None:
+        have = {n.rsplit("/", 1)[-1].rsplit(".", 1)[0] for n in members}
+        for sp in supplements:
+            zs = zipfile.ZipFile(sp)
+            work += [(zs, n) for n in sorted(zs.namelist()) if n.endswith(".json")
+                     and n.rsplit("/", 1)[-1].rsplit(".", 1)[0] not in have]
     n_match = n_del = n_skip = 0
     players = {}
     t0 = time.time()
-    for idx in range(start, end):
-        name = members[idx]
+    for z, name in work:
         try:
             raw = orjson.loads(z.read(name))
             info = raw.get("info", {})
@@ -158,7 +166,7 @@ def ingest_zip(zip_path, db="cil.db", start=0, count=None):
     for pid, nm in players.items():
         conn.execute("INSERT OR REPLACE INTO dim_player(player_id,name) VALUES (?,?)", (pid, nm))
     conn.commit(); conn.close()
-    return {"scanned": end - start, "matches": n_match, "deliveries": n_del,
+    return {"scanned": len(work), "matches": n_match, "deliveries": n_del,
             "skipped": n_skip, "players_seen": len(players), "next_start": end,
             "total_members": len(members), "secs": round(time.time() - t0, 1)}
 
@@ -169,5 +177,6 @@ if __name__ == "__main__":
     ap.add_argument("--db", default="cil.db")
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--count", type=int, default=None)
+    ap.add_argument("--supplement", action="append", default=[], help="extra zip(s) merged after the main one")
     a = ap.parse_args()
-    print(ingest_zip(a.zip, a.db, a.start, a.count))
+    print(ingest_zip(a.zip, a.db, a.start, a.count, a.supplement))

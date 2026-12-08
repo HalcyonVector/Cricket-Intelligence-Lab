@@ -42,6 +42,8 @@ def _finalize_db(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", default=None, help="path to Cricsheet zip (default: first *.zip found)")
+    ap.add_argument("--supplement", action="append", default=[],
+                    help="extra Cricsheet-format zip(s) merged in; Cricsheet's own copy of a match wins")
     ap.add_argument("--db", default=os.path.join(ROOT, "cil.db"))
     ap.add_argument("--outdir", default=os.path.join(ROOT, "web", "data"))
     ap.add_argument("--jsdir", default=os.path.join(ROOT, "web", "dashboard", "cohorts"))
@@ -55,7 +57,8 @@ def main():
         if not a.skip_ingest:
             zip_path = a.zip
             if not zip_path:
-                cands = glob.glob(os.path.join(ROOT, "*.zip")) + glob.glob("*.zip")
+                cands = [c for c in glob.glob(os.path.join(ROOT, "*.zip")) + glob.glob("*.zip")
+                         if "supplement" not in os.path.basename(c)]
                 if not cands:
                     sys.exit("No zip found. Pass --zip path/to/all_json.zip")
                 zip_path = cands[0]
@@ -65,7 +68,11 @@ def main():
                     os.remove(tmp + ext)
             print(f"[1/3] Ingesting {os.path.basename(zip_path)} -> {os.path.basename(tmp)} (atomic)...")
             from cil_etl.ingest_zip import ingest_zip
-            info = ingest_zip(zip_path, tmp)
+            sup = [p for p in a.supplement if os.path.exists(p)]
+            for p in a.supplement:
+                if p not in sup:
+                    print(f"      (supplement {p} not found, skipped)")
+            info = ingest_zip(zip_path, tmp, supplements=sup)
             _finalize_db(tmp)
             os.replace(tmp, a.db)  # atomic swap; readers see old or new db, never a half-write
             print(f"      matches={info['matches']:,}  deliveries={info['deliveries']:,}  "

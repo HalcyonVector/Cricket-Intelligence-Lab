@@ -76,8 +76,11 @@ jobs:
           done
           [ "$ok" -eq 1 ] || { echo "::error::Could not download a valid all_json.zip from Cricsheet."; exit 1; }
 
+      - name: Get the Afghanistan supplement (matches Cricsheet withholds; see scripts/build_afghanistan_supplement.py)
+        run: gh release download supplement-afghanistan -p afghanistan_supplement.zip || echo "No supplement release; building without it."
+
       - name: Build (ingest -> SQLite -> bundles -> verify)
-        run: python scripts/build_all.py --zip all_json.zip
+        run: python scripts/build_all.py --zip all_json.zip --supplement afghanistan_supplement.zip
 
       - name: Cross-check all data files (blocks publishing on any inconsistency)
         run: python tests/data_consistency.py
