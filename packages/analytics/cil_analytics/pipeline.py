@@ -786,6 +786,11 @@ OVERVIEW_FIELDS = {
                 "phases", "qualified", "team", "wickets"),
 }
 REST_TOP = ("bowl_outliers",)
+# Of each batter's percentiles the Overview reads only these two (discovery cards, archetype
+# galaxy); the full set goes in the rest file and replaces the short one when it merges.
+OVERVIEW_PCT = ("avg", "sr")
+# Of the batting outlier sets the Overview draws only this one; the others move to the rest file.
+OVERVIEW_OUTLIERS = ("avg_vs_sr",)
 
 
 def split_rest(core):
@@ -798,12 +803,19 @@ def split_rest(core):
         for pid, rec in (core.get(group) or {}).items():
             slim[pid] = {k: v for k, v in rec.items() if k in keep}
             r = {k: v for k, v in rec.items() if k not in keep}
+            if "pct" in keep and isinstance(rec.get("pct"), dict) and set(rec["pct"]) - set(OVERVIEW_PCT):
+                slim[pid]["pct"] = {k: v for k, v in rec["pct"].items() if k in OVERVIEW_PCT}
+                r["pct"] = rec["pct"]       # the full set; overwrites the short one on merge
             if r:
                 extra[pid] = r
         core[group], rest[group] = slim, extra
     for k in REST_TOP:
         if k in core:
             rest[k] = core.pop(k)
+    outl = core.get("outliers") or {}
+    moved = {k: outl.pop(k) for k in list(outl) if k not in OVERVIEW_OUTLIERS}
+    if moved:
+        rest["outliers"] = moved     # merged into core["outliers"] by the browser
     core["rest"] = 1        # tells the browser to fetch cohorts/r/<key>.js before other views
     return rest
 

@@ -84,7 +84,7 @@ def test_full_build():
         assert any(v.get("archetype") for v in b["bowlers"].values()), "bowler archetypes missing"
         assert not any("context" in v for v in b["bowlers"].values()), "detail fields should not be in the core bundle"
         # the core carries only the Overview's fields; cohorts/r/ holds the rest, with no overlap
-        from cil_analytics.pipeline import OVERVIEW_FIELDS
+        from cil_analytics.pipeline import OVERVIEW_FIELDS, OVERVIEW_PCT
         assert b.get("rest") == 1 and "bowl_outliers" not in b
         for g, keep in OVERVIEW_FIELDS.items():
             assert all(set(v) <= set(keep) for v in b[g].values()), f"{g}: core has a non-Overview field"
@@ -92,7 +92,10 @@ def test_full_build():
         assert "bowl_outliers" in rest and any("consistency" in v for v in rest["players"].values())
         for g in ("players", "bowlers"):
             for pid, extra in rest[g].items():
-                assert pid in b[g] and not set(extra) & set(b[g][pid])
+                assert pid in b[g] and not (set(extra) & set(b[g][pid])) - {"pct"}
+                if "pct" in extra:      # the core keeps the Overview's percentiles, the rest file all of them
+                    assert set(b[g][pid].get("pct") or {}) <= set(OVERVIEW_PCT) and set(b[g][pid].get("pct") or {}) <= set(extra["pct"])
+        assert set(b["outliers"]) == {"avg_vs_sr"} and set(rest["outliers"]) == {"boundary_vs_dot", "avg_vs_consistency"}
         det = load(os.path.join(cohorts, "d", "t20i_men.js"))
         assert any("context" in v for v in det["bowlers"].values()), "bowler context splits missing"
         assert any("phases" in v for v in det["players"].values()), "player phases missing from detail"
@@ -161,7 +164,9 @@ def check_browser_files_round_trip(full_path, core, det, rest):
     # compact records [pid, value] and outlier points [pid, x, y, z, flag] expand to the originals
     for k, rows in full["records"].items():
         assert core["records"][k] == [[r["pid"], r["value"]] for r in rows], k
-    for grp, src in (("outliers", core), ("bowl_outliers", rest)):
+    merged = {"outliers": {**core["outliers"], **rest.get("outliers", {})}, "bowl_outliers": rest["bowl_outliers"]}
+    for grp in ("outliers", "bowl_outliers"):
+        src = merged
         for k, o in full[grp].items():
             pts = [[p["pid"], p["x"], p["y"], p["z"], 1 if p["flag"] else 0] for p in o["points"]]
             assert src[grp][k]["points"] == pts, f"{grp} {k}"

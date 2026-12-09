@@ -59,13 +59,16 @@ def main():
             rest, odd = rest or {}, []
             for g in ("players", "bowlers"):
                 for pid, extra in (rest.get(g) or {}).items():
-                    if pid not in core[g] or set(extra) & set(core[g][pid]):
+                    # pct is the one field in both: the core's short set, replaced by the full one
+                    if pid not in core[g] or (set(extra) & set(core[g][pid])) - {"pct"}                             or ("pct" in extra and not set(core[g][pid].get("pct") or {}) <= set(extra["pct"])):
                         odd.append(pid)
                     else:
                         core[g][pid].update(extra)
             check("rest file adds fields only to players in the core, without overlap", not odd, f"{key} {odd[:3]}")
             if "bowl_outliers" in rest:
                 core["bowl_outliers"] = rest["bowl_outliers"]
+            if "outliers" in rest:
+                core["outliers"] = {**(core.get("outliers") or {}), **rest["outliers"]}
         det = js(os.path.join(DASH, "cohorts", "d", f"{key}.js")) or {"players": {}, "bowlers": {}}
         x = js(os.path.join(DASH, "cohorts", "x", f"{key}.js"))
         mu = js(os.path.join(DASH, "cohorts", "matchups", f"{key}.js"))

@@ -1898,3 +1898,27 @@ document.addEventListener('click', e => {
     .observe(app, { childList: true, subtree: true });
   scan(app);
 })();
+
+/* ---------- keyboard access: anything that opens on click but isn't a link or button (cards, chips,
+   rows, the discovery hero) gets a tab stop, and Enter or Space clicks it. Rows that already hold a
+   link are left alone: the link is the keyboard route. Chart dots stay mouse-only. ---------- */
+(function () {
+  const NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|OPTION)$/;
+  const fix = () => {
+    document.querySelectorAll('body *').forEach(e => {
+      if (!e.onclick || e.dataset.kb || NATIVE.test(e.tagName) || e instanceof SVGElement || e.hasAttribute('tabindex')) return;
+      if (e.tagName === 'TR' && e.querySelector('a[href]')) return;
+      if (/(^|\s|-)(ov|overlay|backdrop)(\s|$)/.test(String(e.className))) return; // click-outside-to-close layers
+      e.tabIndex = 0; e.dataset.kb = '1';
+      if (!/^(TR|TH|TD|LI)$/.test(e.tagName) && !e.getAttribute('role')) e.setAttribute('role', 'button');
+    });
+  };
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fix(); }); } })
+    .observe(document.body, { childList: true, subtree: true });
+  fix();
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t && t.dataset && t.dataset.kb === '1') { e.preventDefault(); t.click(); }
+  });
+})();

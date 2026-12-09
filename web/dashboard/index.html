@@ -1338,7 +1338,8 @@ window.__cohortLoaded=(k,d)=>{ _expandCohort(d); _gateOutliers(d); COH[k]=d; };
 const REST={};
 window.__restLoaded=(k,r)=>{const c=COH[k];if(!c)return;
   ['players','bowlers'].forEach(g=>{const src=r[g]||{},dst=c[g]||{};for(const id in src)if(dst[id])Object.assign(dst[id],src[id]);});
-  if(r.bowl_outliers){c.bowl_outliers=r.bowl_outliers;c.compact=1;_expandCohort(c);_gateOutliers(c);}
+  if(r.bowl_outliers||r.outliers){if(r.bowl_outliers)c.bowl_outliers=r.bowl_outliers;
+    if(r.outliers)c.outliers=Object.assign(c.outliers||{},r.outliers);c.compact=1;_expandCohort(c);_gateOutliers(c);}
   delete c.rest;const x=typeof _X!=='undefined'&&_X[k];if(x)x._flt=null;};
 const needRest=k=>!!(COH[k]&&COH[k].rest&&REST[k]!==true);
 function ensureRest(key,cb){
