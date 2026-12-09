@@ -808,6 +808,21 @@ def split_rest(core):
     return rest
 
 
+def home_slice(ex, coverage_to):
+    """The small part of the extras file the Overview reads: season totals for the glance strip,
+    the last 30 days, the names those rows point at, and who was active in the last two seasons
+    (for the milestone watch). Written to cohorts/h/<key>.js so the Overview can skip the full
+    extras file; the browser loads that one in the background."""
+    wk = ex.get("week") or {}
+    used = {r[0] for r in (wk.get("innings") or []) + (wk.get("spells") or [])}
+    years = [r[1] for r in (ex.get("yb") or []) + (ex.get("yw") or [])]
+    last = int(str(coverage_to)[:4]) if str(coverage_to or "")[:4].isdigit() else max(years or [0])
+    act = lambda rows: sorted({ex["p"][r[0]][0] for r in rows if r[1] >= last - 1})
+    return {"trend": ex.get("trend"), "trend_cols": ex.get("trend_cols"), "week": ex.get("week"),
+            "p": {i: ex["p"][i] for i in sorted(used)},
+            "ab": act(ex.get("yb") or []), "aw": act(ex.get("yw") or [])}
+
+
 def split_bundle(b):
     """Return (core, detail): core is the bundle minus DETAIL_FIELDS, detail holds them by player id."""
     core, detail = dict(b), {}
@@ -1012,6 +1027,10 @@ def build(db="cil.db", outdir="web/data", jsdir="web/dashboard/cohorts"):
         # still index into the extras file's "p" list)
         vs = {t: d.pop("vs") for t, d in (ex.get("teams") or {}).items() if "vs" in d}
         write_extras(os.path.join(xdir, f"{spec['key']}.js"), spec["key"], ex, _awrite)
+        hdir = os.path.join(jsdir, "h"); os.makedirs(hdir, exist_ok=True)
+        _awrite(os.path.join(hdir, f"{spec['key']}.js"),
+                f"window.__homeLoaded({json.dumps(spec['key'])},"
+                f"{json.dumps(home_slice(ex, b['meta'].get('coverage_to')), separators=(',', ':'))});")
         vdir = os.path.join(jsdir, "v"); os.makedirs(vdir, exist_ok=True)
         _awrite(os.path.join(vdir, f"{spec['key']}.js"),
                 f"window.__vsLoaded({json.dumps(spec['key'])},{json.dumps(vs, separators=(',', ':'))});")

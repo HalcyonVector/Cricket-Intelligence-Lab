@@ -39,6 +39,17 @@ function ensureExtras(key, cb) {
     cb(_X[key]._missing ? null : _X[key]);
   });
 }
+/* The Overview's slice of the extras file (cohorts/h/<key>.js): season totals, the last 30 days and
+   who was active recently. The full extras file follows in the background. */
+const _H = {};
+window.__homeLoaded = (k, d) => { d._ab = new Set(d.ab || []); d._aw = new Set(d.aw || []); _H[k] = d; };
+function ensureHome(key, cb) {
+  const full = () => _X[key] && !_X[key]._missing ? _X[key] : null;
+  if (full() || _H[key]) return cb(full() || _H[key]);
+  lazyScript('cohorts/h/' + key + '.js', () => !!_H[key], () => {
+    if (full() || _H[key]) cb(full() || _H[key]); else ensureExtras(key, cb); // older data without h/: use the full file
+  });
+}
 const _VS = {};
 window.__vsLoaded = (k, d) => { _VS[k] = d; };
 function ensureVs(key, cb) { lazyScript('cohorts/v/' + key + '.js', () => !!_VS[key], () => cb(_VS[key] || {})); }
@@ -1525,8 +1536,9 @@ homeView = function (app) {
   const c = cur(), key = c.meta.key, slot = $('<div class="grid bento homex" style="margin-top:13px"></div>');
   const first = app.firstElementChild; if (first && first.nextSibling) app.insertBefore(slot, first.nextSibling); else app.appendChild(slot);
   slot.before($(`<div style="margin-top:10px">${covNote(c, 'site')}</div>`));
-  ensureExtras(key, x => {
+  ensureHome(key, x => {
     if (!x || dataKey() !== key) { slot.remove(); return; }
+    setTimeout(() => { if (dataKey() === key) ensureExtras(key, () => {}); }, 2500); // warm the full file for other views
     { const g = glanceStrip(c, x), hero = app.querySelector('.dhero'); if (g && hero && !app.querySelector('.glance')) { hero.after(g); wireLinks(g); } }
     // "Full members only" also applies here: keep performances where both sides are full members
     const fmOn = !!(state.fm && x.fm), FM = new Set(fmOn ? x.fm.teams : []);
@@ -1551,14 +1563,16 @@ homeView = function (app) {
     // milestone watch: active players (played in the last two seasons) close to a round number
     const lastY = +String(c.meta.coverage_to || '').slice(0, 4), RUN = 1000, WKS = c.meta.format === 'test' ? 100 : 50;
     const active = rows => rows && rows.some(r => r[1] >= lastY - 1);
+    // the full extras file has per-year rows; the Overview slice lists who was active in the last two seasons
+    const isAct = (id, w) => x._byB ? active((w ? x._byW : x._byB)[id]) : (w ? x._aw : x._ab).has(id);
     const near = [];
     // totals: all matches, or only matches between full members when that filter is on
     const S = scopeRows(x), tot = (rows, i) => (rows || []).reduce((a, r) => a + r[i], 0);
     for (const id in c.players) { const p = c.players[id], have = fmOn ? tot(S.byB[id], 3) : p.runs;
-      if (have < RUN * 0.75 || !active(x._byB[id])) continue;
+      if (have < RUN * 0.75 || !isAct(id, 0)) continue;
       const next = (Math.floor(have / RUN) + 1) * RUN, need = next - have; if (need <= RUN * 0.2) near.push({ id, name: p.name, have, need, next, unit: 'run', r: need / RUN }); }
     for (const id in (c.bowlers || {})) { const b = c.bowlers[id], have = fmOn ? tot(S.byW[id], 4) : b.wickets;
-      if (have < WKS * 0.75 || !active(x._byW[id])) continue;
+      if (have < WKS * 0.75 || !isAct(id, 1)) continue;
       const next = (Math.floor(have / WKS) + 1) * WKS, need = next - have; if (need <= WKS * 0.2) near.push({ id, name: b.name, have, need, next, unit: 'wicket', r: need / WKS, bowler: 1 }); }
     near.sort((a, b) => a.r - b.r);
     if (near.length) slot.appendChild($(`<div class="panel s6 hx-mile"><h2>Milestone watch <span class="r">active in ${lastY - 1} or ${lastY}${fmOn ? ' · vs full members' : ''}</span></h2>

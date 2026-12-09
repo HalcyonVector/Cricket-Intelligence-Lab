@@ -103,6 +103,15 @@ def test_full_build():
         assert x["yb"] and x["recent"] and x["teams"]
         assert {r[1] for r in x["yb"]} >= {2019, 2024}
         assert x["trend"] and x["trend_cols"][0] == "yr"
+        # cohorts/h/ is the Overview's slice of the extras file: same totals and week, the names
+        # the week's rows point at, and players active in the last two seasons
+        h = load(os.path.join(cohorts, "h", "t20i_men.js"))
+        assert h["trend"] == x["trend"] and h["week"] == x["week"]
+        for r in h["week"]["innings"] + h["week"]["spells"]:
+            assert h["p"][str(r[0])] == x["p"][r[0]]
+        last = max(r[1] for r in x["yb"])
+        assert set(h["ab"]) == {x["p"][r[0]][0] for r in x["yb"] if r[1] >= last - 1} and h["ab"]
+        assert set(h["aw"]) == {x["p"][r[0]][0] for r in x["yw"] if r[1] >= last - 1} and h["aw"]
         assert sum(r[1] for r in x["trend"]) == b["meta"]["matches"], "trend seasons should cover every match"
         fdir = os.path.join(cohorts, "f", "t20i_men")
         assert len(os.listdir(fdir)) == 16, "innings log is sharded like careers/"
