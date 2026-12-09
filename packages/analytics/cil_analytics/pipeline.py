@@ -774,6 +774,40 @@ DETAIL_FIELDS = {"players": ("phases", "similar", "context", "venues"), "bowlers
 BROWSER_DROP = {"players": ("matchups",)}
 
 
+# The fields the Overview reads (found by recording every field access while it renders, over
+# many discovery shuffles and several competitions). Everything else in the core bundle moves to
+# cohorts/r/<key>.js, which the browser merges in before any other view draws, and in the
+# background once the Overview has painted. Keep these lists in step with homeView / discoveries.
+OVERVIEW_FIELDS = {
+    "players": ("archetype", "avg", "balls", "boundary_dep", "collapse_avg", "collapse_balls", "collapse_sr",
+                "dot_pct", "fifties", "highest", "hundreds", "innings", "n_partners", "name", "pct",
+                "pressure_balls", "qualified", "runs", "sixes", "sr", "team", "top_partner", "top_partner_share"),
+    "bowlers": ("archetype", "balls", "bowl_avg", "bowl_sr", "dot_pct", "economy", "name", "phase_share",
+                "phases", "qualified", "team", "wickets"),
+}
+REST_TOP = ("bowl_outliers",)
+
+
+def split_rest(core):
+    """Move the fields the Overview doesn't read out of the core bundle. Returns the rest file's
+    payload: {players: {pid: {...}}, bowlers: {pid: {...}}, bowl_outliers: {...}}. Merging it back
+    gives the core bundle exactly as before (tests/data_consistency.py checks this)."""
+    rest = {}
+    for group, keep in OVERVIEW_FIELDS.items():
+        slim, extra = {}, {}
+        for pid, rec in (core.get(group) or {}).items():
+            slim[pid] = {k: v for k, v in rec.items() if k in keep}
+            r = {k: v for k, v in rec.items() if k not in keep}
+            if r:
+                extra[pid] = r
+        core[group], rest[group] = slim, extra
+    for k in REST_TOP:
+        if k in core:
+            rest[k] = core.pop(k)
+    core["rest"] = 1        # tells the browser to fetch cohorts/r/<key>.js before other views
+    return rest
+
+
 def split_bundle(b):
     """Return (core, detail): core is the bundle minus DETAIL_FIELDS, detail holds them by player id."""
     core, detail = dict(b), {}
@@ -993,8 +1027,12 @@ def build(db="cil.db", outdir="web/data", jsdir="web/dashboard/cohorts"):
         payload = json.dumps(b, separators=(",", ":"))
         _awrite(jpath, payload)
         core, detail = split_bundle(b)
+        rest = split_rest(core)
         _awrite(os.path.join(jsdir, f"{spec['key']}.js"),
                 f"window.__cohortLoaded({json.dumps(spec['key'])},{json.dumps(core, separators=(',', ':'))});")
+        os.makedirs(os.path.join(jsdir, "r"), exist_ok=True)
+        _awrite(os.path.join(jsdir, "r", f"{spec['key']}.js"),
+                f"window.__restLoaded({json.dumps(spec['key'])},{json.dumps(rest, separators=(',', ':'))});")
         os.makedirs(os.path.join(jsdir, "d"), exist_ok=True)
         _awrite(os.path.join(jsdir, "d", f"{spec['key']}.js"),
                 f"window.__detailLoaded({json.dumps(spec['key'])},{json.dumps(detail, separators=(',', ':'))});")

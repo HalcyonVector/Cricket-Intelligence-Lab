@@ -83,6 +83,16 @@ def test_full_build():
         assert "_matchups_all" not in b
         assert any(v.get("archetype") for v in b["bowlers"].values()), "bowler archetypes missing"
         assert not any("context" in v for v in b["bowlers"].values()), "detail fields should not be in the core bundle"
+        # the core carries only the Overview's fields; cohorts/r/ holds the rest, with no overlap
+        from cil_analytics.pipeline import OVERVIEW_FIELDS
+        assert b.get("rest") == 1 and "bowl_outliers" not in b
+        for g, keep in OVERVIEW_FIELDS.items():
+            assert all(set(v) <= set(keep) for v in b[g].values()), f"{g}: core has a non-Overview field"
+        rest = load(os.path.join(cohorts, "r", "t20i_men.js"))
+        assert "bowl_outliers" in rest and any("consistency" in v for v in rest["players"].values())
+        for g in ("players", "bowlers"):
+            for pid, extra in rest[g].items():
+                assert pid in b[g] and not set(extra) & set(b[g][pid])
         det = load(os.path.join(cohorts, "d", "t20i_men.js"))
         assert any("context" in v for v in det["bowlers"].values()), "bowler context splits missing"
         assert any("phases" in v for v in det["players"].values()), "player phases missing from detail"
@@ -125,7 +135,58 @@ def test_full_build():
         players = json.loads(open(os.path.join(dash, "players.js"), encoding="utf-8").read()[len("window.__playersLoaded("):-2])
         assert players["k"] == keys and players["p"]
         assert os.path.exists(os.path.join(dash, "winprob.js"))  # too few matches to train here, but always written
+        check_browser_files_round_trip(os.path.join(d, "data", "t20i_men.json"), b, det, rest)
+
+
+def check_browser_files_round_trip(full_path, core, det, rest):
+    """The browser gets one bundle in pieces: the compact Overview core, cohorts/r/ (the rest of
+    each player's fields), cohorts/d/ (profile detail). Put back together the way index.html does,
+    they must equal the full bundle the build wrote (minus fields deliberately not shipped)."""
+    from cil_analytics.pipeline import BROWSER_DROP
+    full = json.load(open(full_path, encoding="utf-8"))
+    for g in ("players", "bowlers"):
+        drop = set(BROWSER_DROP.get(g, ()))
+        got = {pid: {**v, **rest[g].get(pid, {}), **det.get(g, {}).get(pid, {})} for pid, v in core[g].items()}
+        want = {pid: {k: x for k, x in v.items() if k not in drop} for pid, v in full[g].items()}
+        assert got == want, f"{g} don't round-trip"
+    # compact records [pid, value] and outlier points [pid, x, y, z, flag] expand to the originals
+    for k, rows in full["records"].items():
+        assert core["records"][k] == [[r["pid"], r["value"]] for r in rows], k
+    for grp, src in (("outliers", core), ("bowl_outliers", rest)):
+        for k, o in full[grp].items():
+            pts = [[p["pid"], p["x"], p["y"], p["z"], 1 if p["flag"] else 0] for p in o["points"]]
+            assert src[grp][k]["points"] == pts, f"{grp} {k}"
+    names = {**{p: v["name"] for p, v in full["players"].items()}, **{p: v["name"] for p, v in full["bowlers"].items()}}
+    assert all(r["name"] == names[r["pid"]] for rows in full["records"].values() for r in rows), \
+        "the browser rebuilds record names from players/bowlers, so they must agree"
+
+
+def test_supplement_never_overrides_cricsheet():
+    """A supplement match with an id Cricsheet already has is skipped; new ids are added."""
+    from cil_etl.ingest_zip import ingest_zip
+    import sqlite3
+    with tempfile.TemporaryDirectory() as d:
+        main, sup, db = (os.path.join(d, n) for n in ("all.zip", "sup.zip", "cil.db"))
+        make_zip(main, n=4)
+        with zipfile.ZipFile(main) as src:
+            m = json.loads(src.read("1000.json"))
+        with zipfile.ZipFile(sup, "w") as z:
+            clash = json.loads(json.dumps(m)); clash["info"]["venue"] = "Supplement Ground, Nowhere"
+            z.writestr("1000.json", json.dumps(clash))                 # same id as Cricsheet's: must lose
+            new = json.loads(json.dumps(m)); new["info"]["dates"] = ["2026-11-05"]
+            z.writestr("2000.json", json.dumps(new))                   # new id: must be added
+            z.writestr("skipped.txt", "1555123\t2026-11-05\tnot fetched\n")   # bookkeeping, not a match
+            z.writestr("README.txt", "not a match")
+        ingest_zip(main, db, supplements=[sup])
+        con = sqlite3.connect(db)
+        ids = {r[0] for r in con.execute("SELECT match_id FROM dim_match")}
+        assert ids == {"1000", "1001", "1002", "1003", "2000"}, ids
+        assert con.execute("SELECT venue FROM dim_match WHERE match_id='1000'").fetchone()[0] == m["info"]["venue"]
+        n2000 = con.execute("SELECT COUNT(*) FROM fact_delivery WHERE match_id='2000'").fetchone()[0]
+        n1000 = con.execute("SELECT COUNT(*) FROM fact_delivery WHERE match_id='1000'").fetchone()[0]
+        assert n2000 == n1000 > 0, "the supplement match brings its balls, and Cricsheet's aren't doubled"
+        con.close()
 
 
 if __name__ == "__main__":
-    test_full_build(); print("pipeline smoke test OK")
+    test_full_build(); test_supplement_never_overrides_cricsheet(); print("pipeline smoke test OK")

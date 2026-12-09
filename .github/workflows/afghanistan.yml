@@ -39,14 +39,18 @@ jobs:
       - name: Add newer Afghanistan matches (up to where Cricsheet's data reaches)
         id: build
         run: |
+          set -o pipefail   # a failure in the script must fail the run, not hide behind grep
           cut=$(python -c "import json,re;t=open('web/dashboard/index.js',encoding='utf-8').read();d=json.JSONDecoder().raw_decode(t,t.index('{'))[0];print(max(c.get('coverage_to') or '' for c in d['cohorts']))")
           echo "Cutoff: $cut"
+          if [ -z "$cut" ]; then echo "::error::no coverage date in index.js"; exit 1; fi
           python -u scripts/build_afghanistan_supplement.py --update base.zip --cutoff "$cut" --out afghanistan_supplement.zip | grep -v fetched
       - name: Publish if anything changed
         run: |
+          # the zip also remembers skipped matches, so upload it whenever its contents change
+          same=$(python -c "import sys,zipfile;f=lambda p:{n:zipfile.ZipFile(p).read(n) for n in zipfile.ZipFile(p).namelist() if n!='README.txt'};print(int(f('base.zip')==f('afghanistan_supplement.zip')))")
+          if [ "$same" = "0" ]; then gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber; fi
           git add web/dashboard/rebuilt.js
           if git diff --cached --quiet; then echo "No new Afghanistan matches."; exit 0; fi
-          gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber
           git -c user.name="Sagnik" -c user.email="basu.sagnik0606@gmail.com" commit -m "data(afghanistan): monthly supplement update"
           git push
           gh workflow run site.yml --ref main -f rebuild=true

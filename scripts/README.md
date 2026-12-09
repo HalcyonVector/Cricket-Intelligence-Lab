@@ -20,7 +20,7 @@ python scripts/build_afghanistan_supplement.py
 python scripts/build_all.py --zip all_json.zip --supplement afghanistan_supplement.zip
 gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber   # the weekly build downloads it from here
 ```
-The `afghanistan.yml` workflow does this monthly with `--update`, which starts from the current release and only fetches newer matches.
+The `afghanistan.yml` workflow does this monthly with `--update`, which starts from the current release and only fetches newer matches. The zip also lists the matches it skipped (`skipped.txt`), and the next run retries any that failed for a reason that can pass later, such as a feed error. The run fails, instead of quietly adding nothing, when Statsguru's match list comes back short, every ESPN request fails, or no fetched match converts. Single skipped matches show as warnings on the run page. ESPN's paged feed sometimes repeats a ball across two pages, so repeated balls are dropped before the totals check.
 
 ### ESPNcricinfo links and countries
 ```

@@ -20,7 +20,8 @@ player's ESPNcricinfo id), so they line up with the rest of the data.
     python scripts/build_afghanistan_supplement.py            # writes afghanistan_supplement.zip
 """
 from __future__ import annotations
-import argparse, csv, datetime as dt, io, json, os, re, sys, time, zipfile
+import argparse
+import csv, datetime as dt, io, json, os, re, sys, time, zipfile
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,7 +86,14 @@ class Cricinfo:
         """Every Afghanistan Test, ODI and T20I from Statsguru: (match id, format class, date)."""
         out = []
         for cls in FORMATS:
-            html = self.ci._statsguru._fetch_url(SG.format(AFG, cls))
+            for k in range(5):                # Statsguru sometimes answers 403 for a minute or two
+                try:
+                    html = self.ci._statsguru._fetch_url(SG.format(AFG, cls))
+                    break
+                except Exception as e:
+                    if k == 4:
+                        raise RuntimeError(f"Statsguru kept failing: {e}")
+                    time.sleep(30 * (k + 1))
             for row in re.findall(r'<tr class="data1">(.*?)</tr>', html, re.S):
                 m = re.search(r"/ci/engine/match/(\d+)\.html", row)
                 cells = [re.sub("<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
@@ -134,10 +142,14 @@ def convert(mid, mi, items, fmt_cls, reg_by_ci, names):
         people[nm] = ident
         return nm
 
-    inns = {}
+    inns, seen = {}, set()
     for it in items:
         if not it.get("over") or not it.get("bowler") or not it.get("batsman"):
             continue
+        if it.get("id") is not None:          # the paged feed sometimes repeats a ball across two pages
+            if it["id"] in seen:
+                continue
+            seen.add(it["id"])
         n = (it.get("innings") or {}).get("number") or it.get("period")
         inns.setdefault(n, []).append(it)
     limited = mt != "Test"
@@ -226,6 +238,11 @@ def convert(mid, mi, items, fmt_cls, reg_by_ci, names):
     return {"meta": meta, "info": info, "innings": out_inns}, None
 
 
+def fail(msg):
+    print(f"::error::{msg}", flush=True)
+    sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "afghanistan_supplement.zip"))
@@ -236,10 +253,16 @@ def main():
     os.makedirs(a.cache, exist_ok=True)
     files = {}                                              # match id -> (json bytes, source)
     since = None
+    retry = set()                                           # matches skipped last time for a reason that may pass now
     if a.update:                                            # monthly refresh: keep everything already built
         zb = zipfile.ZipFile(a.update)
         for nm in zb.namelist():
-            if nm.endswith(".json"):
+            if nm == "skipped.txt":
+                for line in zb.read(nm).decode("utf-8").splitlines():
+                    mid, _, why = (line.split("\t") + ["", ""])[:3]
+                    if mid and not why.startswith("no ball-by-ball"):
+                        retry.add(mid)
+            elif nm.endswith(".json"):
                 raw = zb.read(nm)
                 src = "espncricinfo" if "ESPNcricinfo" in json.loads(raw).get("meta", {}).get("source", "") else "cricsheet"
                 files[nm[:-5]] = (raw, src)
@@ -288,8 +311,13 @@ def main():
             if r.get(k):
                 reg.setdefault(r[k], (r["identifier"], r["name"]))
     ci = Cricinfo()
-    todo = [(mid, cls, d, res) for mid, cls, d, res in ci.match_list() if str(mid) not in files and d <= a.cutoff and (since is None or d >= since)]
-    print(f"  {len(todo)} Afghanistan internationals to try from ESPNcricinfo", flush=True)
+    listed = ci.match_list()
+    if len(listed) < 100:   # Afghanistan has played well over 300 internationals: a short list means Statsguru changed
+        fail(f"Statsguru listed only {len(listed)} Afghanistan internationals; its page layout may have changed")
+    todo = [(mid, cls, d, res) for mid, cls, d, res in listed
+            if str(mid) not in files and d <= a.cutoff and (since is None or d >= since or str(mid) in retry)]
+    print(f"  {len(todo)} Afghanistan internationals to try from ESPNcricinfo"
+          + (f" ({len(retry)} retried from last time)" if retry else ""), flush=True)
     # fetch four matches at a time (ESPN's feed is slow and often fails), caching each success
     from concurrent.futures import ThreadPoolExecutor, as_completed
     import threading
@@ -338,6 +366,16 @@ def main():
     print(f"  {done} converted from ESPNcricinfo, {len(skipped)} skipped")
     for s in skipped:
         print(f"    skipped {s[0]} ({s[1]}): {s[2]}")
+    # Health checks, so a broken source fails the run instead of quietly adding nothing.
+    fetch_failed = [s for s in skipped if s[2].startswith(("fetch failed", "not fetched"))]
+    unavailable = [s for s in skipped if s[2].startswith("no ball-by-ball")]
+    bad_convert = [s for s in skipped if s not in fetch_failed and s not in unavailable]
+    if todo and len(fetch_failed) == len(todo):
+        fail(f"all {len(todo)} ESPN requests failed; the feed may be down or have moved")
+    if len(bad_convert) >= 2 and done == 0:
+        fail(f"none of {len(bad_convert)} fetched matches converted; ESPN's feed format may have changed")
+    for s in fetch_failed + bad_convert:   # shows as a warning on the run page; retried next month
+        print(f"::warning::Afghanistan match {s[0]} ({s[1]}) skipped: {s[2]}")
 
     with zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED) as zo:
         for mid, (raw, src) in sorted(files.items()):
@@ -345,9 +383,11 @@ def main():
         src_n = {}
         for raw, src in files.values():
             src_n[src] = src_n.get(src, 0) + 1
+        # skipped matches are remembered so the next monthly run retries them
+        zo.writestr("skipped.txt", "".join(f"{m}\t{d}\t{w}\n" for m, d, w in skipped))
         zo.writestr("README.txt", f"Afghanistan matches withheld by Cricsheet, rebuilt up to {a.cutoff}.\n"
                     f"Sources: {json.dumps(src_n)}\nCricsheet data is under the Open Data Commons Attribution License.\n")
-    print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(files)} matches")
+    print(f"wrote {a.out}: {len(files)} matches")
     # the dashboard tags these matches as rebuilt from ESPNcricinfo
     ids = sorted(mid for mid, (raw, src) in files.items() if src == "espncricinfo")
     with open(os.path.join(ROOT, "web", "dashboard", "rebuilt.js"), "w", encoding="utf-8") as fh:

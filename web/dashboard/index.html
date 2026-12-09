@@ -975,6 +975,8 @@ header #dsline .fmtb+.dot{display:none}
 .cxt .cx-k:hover{color:var(--accent2)}
 .cxt .fmtpill{font-size:9.5px;padding:2px 6px;border-radius:5px;font-weight:700;letter-spacing:.04em}
 .cxt tr.cx-on td{background:color-mix(in srgb,var(--accent2) 8%,transparent)}
+.cxseg{display:none;margin:0 0 10px}
+@media (max-width:640px){.cxseg{display:inline-flex}.cxt.show-bat .cb2,.cxt.show-bowl .cb1{display:none}.cxt td:first-child{white-space:normal;min-width:140px}.cxt .cx-k{gap:6px}}
 /* hero, compact: headline and body, then one line of career numbers */
 .dhero.dhero-x{padding:20px 24px!important}
 .dhero.dhero-x .dh-head{font-size:23px;margin:4px 0 6px}
@@ -1330,6 +1332,22 @@ function _expandCohort(d){
   delete d.compact;
 }
 window.__cohortLoaded=(k,d)=>{ _expandCohort(d); _gateOutliers(d); COH[k]=d; };
+/* The core bundle carries only what the Overview reads; cohorts/r/<key>.js has the rest of each
+   player's fields and the bowling outliers. It is merged in place before any other view draws,
+   and fetched in the background once the Overview has painted. Bundles without "rest" are whole. */
+const REST={};
+window.__restLoaded=(k,r)=>{const c=COH[k];if(!c)return;
+  ['players','bowlers'].forEach(g=>{const src=r[g]||{},dst=c[g]||{};for(const id in src)if(dst[id])Object.assign(dst[id],src[id]);});
+  if(r.bowl_outliers){c.bowl_outliers=r.bowl_outliers;c.compact=1;_expandCohort(c);_gateOutliers(c);}
+  delete c.rest;const x=typeof _X!=='undefined'&&_X[k];if(x)x._flt=null;};
+const needRest=k=>!!(COH[k]&&COH[k].rest&&REST[k]!==true);
+function ensureRest(key,cb){
+  if(!needRest(key))return cb();
+  if(Array.isArray(REST[key])){REST[key].push(cb);return;}
+  const q=REST[key]=[cb],s=document.createElement('script');s.src='cohorts/r/'+encodeURIComponent(key)+'.js';
+  const done=()=>{REST[key]=true;const c=COH[key];if(c)delete c.rest;q.forEach(f=>f());};
+  s.onload=done;s.onerror=done;document.head.appendChild(s);
+}
 
 const ARCH_COLOR={Anchor:"#F2B24C",Accumulator:"#33D17A",Aggressor:"#FF6B7E",Finisher:"#6FA8FF",Rotator:"#9AA0A8"};
 const CRED_NOTE='Rate-stat boards rank by the value shown. A format-aware minimum-ball qualifier (noted above) is applied first, so two-ball wonders are excluded while the order matches the displayed number.';
@@ -1568,6 +1586,15 @@ function render(){
       if(!d&&dk!==state.cohort){FM_MISSING[state.cohort]=1;render();return;}   // not built yet: fall back
       if(!d){app.innerHTML='<div class="cov">Could not load this cohort bundle.</div>';return;} render(); });
     return;
+  }
+  if(needRest(dk)){
+    if(state.view!=='home'||state.since){
+      const key=dk;
+      app.innerHTML='<div class="loadbox"><div class="spinner"></div><div>Loading '+esc(meta(state.cohort).label||'')+'…</div></div>';
+      ensureRest(key,()=>{if(dataKey()===key)render();});
+      return;
+    }
+    const key=dk;setTimeout(()=>ensureRest(key,()=>{}),1200);   // ready before the next click
   }
   if((state.player||state.view==='compare')&&!_MU_TRIED[dk]){
     const key=dk;_MU_TRIED[key]=1;

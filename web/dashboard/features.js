@@ -328,12 +328,16 @@ function careerAcrossPanel(pid) {
     const f = (v, d = 1) => v == null || !isFinite(v) ? '-' : v.toFixed(d);
     const anyBowl = rows.some(r => r.bb > 0), anyBat = rows.some(r => r.balls > 0);
     const tr = r => `<tr class="${r.k === state.cohort ? 'cx-on' : ''}"><td><a class="cx-k" data-k="${esc(r.k)}" href="#c=${encodeURIComponent(r.k)}&p=${encodeURIComponent(pid)}"><span class="fmtpill" style="background:${(FMT_COLOR[r.fmt] || '#888')}22;color:${FMT_COLOR[r.fmt] || '#aaa'}">${esc((r.fmt || '').toUpperCase())}</span>${esc(cohortLabel(r.k))}</a></td>
-      ${anyBat ? `<td class="n">${r.inns || '-'}</td><td class="n">${r.balls ? r.runs.toLocaleString() : '-'}</td><td class="n">${r.outs ? f(r.runs / r.outs) : r.balls ? '-' : ''}</td><td class="n">${r.balls ? f(100 * r.runs / r.balls) : ''}</td>` : ''}
-      ${anyBowl ? `<td class="n">${r.bb ? r.wk : '-'}</td><td class="n">${r.bb ? f(6 * r.rc / r.bb, 2) : ''}</td><td class="n">${r.wk ? f(r.rc / r.wk) : ''}</td>` : ''}</tr>`;
-    el.innerHTML = `<h2>Across competitions <span class="r">every competition in the data, internationals first</span></h2><div class="tablewrap"><table class="cxt"><thead><tr><th>Competition</th>
-      ${anyBat ? '<th class="n">Inns</th><th class="n">Runs</th><th class="n">Avg</th><th class="n">SR</th>' : ''}${anyBowl ? '<th class="n">Wkts</th><th class="n">Econ</th><th class="n">Bowl avg</th>' : ''}</tr></thead>
+      ${anyBat ? `<td class="n cb1">${r.inns || '-'}</td><td class="n cb1">${r.balls ? r.runs.toLocaleString() : '-'}</td><td class="n cb1">${r.outs ? f(r.runs / r.outs) : r.balls ? '-' : ''}</td><td class="n cb1">${r.balls ? f(100 * r.runs / r.balls) : ''}</td>` : ''}
+      ${anyBowl ? `<td class="n cb2">${r.bb ? r.wk : '-'}</td><td class="n cb2">${r.bb ? f(6 * r.rc / r.bb, 2) : ''}</td><td class="n cb2">${r.wk ? f(r.rc / r.wk) : ''}</td>` : ''}</tr>`;
+    /* On a phone the eight columns don't fit, so a Batting / Bowling switch shows one half at a time. */
+    const both = anyBat && anyBowl, tot = rows.reduce((a, r) => [a[0] + r.runs, a[1] + r.wk], [0, 0]), bowlFirst = both && 25 * tot[1] > tot[0];
+    el.innerHTML = `<h2>Across competitions <span class="r">every competition in the data, internationals first</span></h2>${both ? `<div class="seg cxseg" role="group" aria-label="Columns"><button data-cx="bat" class="${bowlFirst ? '' : 'on'}">Batting</button><button data-cx="bowl" class="${bowlFirst ? 'on' : ''}">Bowling</button></div>` : ''}<div class="tablewrap"><table class="cxt${both ? (bowlFirst ? ' show-bowl' : ' show-bat') : ''}"><thead><tr><th>Competition</th>
+      ${anyBat ? '<th class="n cb1">Inns</th><th class="n cb1">Runs</th><th class="n cb1">Avg</th><th class="n cb1">SR</th>' : ''}${anyBowl ? '<th class="n cb2">Wkts</th><th class="n cb2">Econ</th><th class="n cb2">Bowl avg</th>' : ''}</tr></thead>
       <tbody>${rows.map(tr).join('')}</tbody></table></div>`;
     el.style.display = '';
+    el.querySelectorAll('.cxseg button').forEach(b => b.onclick = () => { el.querySelectorAll('.cxseg button').forEach(x => x.classList.toggle('on', x === b));
+      const t = el.querySelector('.cxt'); t.classList.toggle('show-bat', b.dataset.cx === 'bat'); t.classList.toggle('show-bowl', b.dataset.cx === 'bowl'); });
     el.querySelectorAll('.cx-k').forEach(a => a.onclick = ev => { if (ev.ctrlKey || ev.metaKey || ev.button) return; ev.preventDefault();
       const r = rows.find(x => x.k === a.dataset.k), asB = !r.balls && r.bb > 0;
       state.cohort = r.k; state.player = asB ? null : pid; state.bowler = asB ? pid : null; render(); });
