@@ -18,6 +18,7 @@ when exactly one CricketData player passes that check. Images every unmatched pl
 """
 from __future__ import annotations
 import argparse, collections, json, os, re, sys, time, unicodedata, urllib.parse
+import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DASH = os.path.join(ROOT, "web", "dashboard")
@@ -65,7 +66,7 @@ def main():
     a = ap.parse_args()
     key = api_key()
 
-    meta = load_js(META, "CIL_PLAYERMETA")
+    meta = playermeta.load()
     byid = load_js(IMG, "CIL_PLAYERIMG_BYID")
     idx = load_js(PLAYERS)
     cache = json.load(open(CACHE, encoding="utf-8")) if os.path.exists(CACHE) else {}
@@ -100,7 +101,7 @@ def main():
         if used >= a.max:
             break
         m = meta.get(pid, {})
-        ours = full.get(str(m.get("cricinfo_id") or "")) or m.get("name") or idx["p"][pid][0]
+        ours = full.get(str(m.get("cricinfo_id") or "")) or idx["p"][pid][0]
         resp = requests.get(API, params={"apikey": key, "offset": 0, "search": ours}, timeout=30, headers={"User-Agent": UA})
         used += 1
         d = resp.json()
@@ -130,8 +131,7 @@ def main():
         if v and v[1] not in shared and pid in meta and not meta[pid].get("photo"):
             meta[pid]["photo"], meta[pid]["photo_src"] = v[0], "cricapi"
             added += 1
-    with open(META, "w", encoding="utf-8") as fh:
-        fh.write("window.CIL_PLAYERMETA=" + json.dumps(meta, separators=(",", ":"), ensure_ascii=False) + ";\n")
+    playermeta.save_photos(meta)
     print(f"added {added} CricketData.org photos -> {os.path.relpath(META, ROOT)}")
 
 

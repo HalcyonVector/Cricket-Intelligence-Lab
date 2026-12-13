@@ -331,11 +331,12 @@ def main():
         # within tolerance: backfill the handful of missing tables from last-good
         # so the dashboard never loses a section over a transient blip
         if failed:
-            prev, _ = _load_previous()
+            prev, prev_date = _load_previous()
             have = {t["title"] for t in tables}
             for title in failed:
                 if title in prev and title not in have:
-                    tables.append(prev[title]); print(f"  ~ kept last-good: {title}")
+                    # keep the date it was really fetched, not today's
+                    tables.append({**prev[title], "as_of": prev[title].get("as_of") or prev_date}); print(f"  ~ kept last-good: {title}")
 
     if not tables:
         sys.exit("No tables parsed. Try --demo to preview the tab, or re-run with --debug.")

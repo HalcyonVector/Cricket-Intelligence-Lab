@@ -175,7 +175,7 @@ Cricket-Intelligence-Lab/
 │   ├── verify_build.py            # Post-build integrity check
 │   ├── fetch_data.py              # Download the latest built data
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
-│   ├── enrich_players_cricinfo.py # Countries + ESPNcricinfo links -> playermeta.js
+│   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
@@ -184,7 +184,7 @@ Cricket-Intelligence-Lab/
 │       ├── index.html             # The dashboard
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary
 │       ├── sw.js, manifest.webmanifest, config.js
-│       ├── playermeta.js, playerimg.js
+│       ├── playermeta.js, playerimg.js, playerids/
 │       └── (generated, not in git) index.js, rankings.js, players.js, winprob.js,
 │           cohorts/<key>.js, cohorts/<key>__fm.js (full members), d/, matchups/, x/, f/ (innings), careers/, rivals/
 ├── api/, vercel.json, vercel/     # Vercel: live-scores API (wraps serve.py) and the pass-through to GitHub Pages

@@ -26,7 +26,7 @@ PAGES = [
     ("batters", "/dashboard/index.html#c=t20i_men&v=players", "#pt tbody tr"),
     ("batters, time window", "/dashboard/index.html#c=t20i_men&v=players&since=2023", ".sinceban"),
     ("bowlers, full members", "/dashboard/index.html#c=t20i_men&v=bowlers&fm=1", "#bt tbody tr"),
-    ("batter profile", "/dashboard/index.html#c=t20i_men&p=ba607b88", "text=Phase profile"),
+    ("batter profile", "/dashboard/index.html#c=t20i_men&p=ba607b88", "#cilink[href]"),
     ("bowler profile", "/dashboard/index.html#c=t20i_men&v=bowlers&b=249d60c9", "text=Form by year"),
     ("bowler profile, direct link", "/dashboard/index.html#c=t20i_men&b=249d60c9", "text=Form by year"),
     ("compare", "/dashboard/index.html#c=t20i_men&v=compare", "text=Side by side"),

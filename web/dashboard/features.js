@@ -1281,7 +1281,7 @@ const _homeView = homeView;
 /* ---------- Overview, livelier: photos, a big headline number, an at-a-glance strip ---------- */
 function photoOf(pid, name) {
   const m = (window.CIL_PLAYERMETA || {})[pid] || {};
-  return playerImg(name, m.name, pid) || m.photo || '';
+  return playerImg(name, '', pid) || m.photo || '';
 }
 /* a steady colour for teams without one of their own, picked from the name */
 const _FACE_PAL = ['#60A5FA', '#F472B6', '#34D399', '#FBBF24', '#A78BFA', '#F87171', '#22D3EE', '#FB923C', '#4ADE80', '#C084FC'];

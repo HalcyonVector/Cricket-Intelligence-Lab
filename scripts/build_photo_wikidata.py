@@ -7,8 +7,8 @@ knows a player only by initials ("MD Shanaka") while Cricbuzz files the photo un
 and looked up in the Cricbuzz map. Players still without a photo then get the one on their Wikidata
 item (P18), or the freely licensed lead image of their English Wikipedia article.
 
-Cricsheet's people register gives every player an ESPNcricinfo ID (stored as cricinfo_id in
-playermeta.js by enrich_players_cricinfo.py). Wikidata links those IDs (property P2697) to a
+Cricsheet's people register gives every player an ESPNcricinfo ID (stored in
+playerids/ by enrich_players_cricinfo.py). Wikidata links those IDs (property P2697) to a
 photo on Wikimedia Commons (P18). This fills profile photos for players the Cricbuzz photo map
 (playerimg.js) doesn't cover - no live search at page load, no scraping.
 
@@ -19,6 +19,7 @@ Photos keep their Commons licence; the dashboard links each one back to its Comm
 """
 from __future__ import annotations
 import json, os, re, time, urllib.parse
+import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META = os.path.join(ROOT, "web", "dashboard", "playermeta.js")
@@ -122,7 +123,7 @@ def main():
         photos.setdefault(ci, f)
     print(f"Wikidata: {len(photos):,} cricketers with a Commons photo")
 
-    meta = load_js_object(META, "CIL_PLAYERMETA")
+    meta = playermeta.load()
     try:
         byid = load_js_object(IMG, "CIL_PLAYERIMG_BYID")
     except Exception:
@@ -159,8 +160,7 @@ def main():
             meta[pid]["photo"], meta[pid]["photo_page"] = lead[title]
             added_wp += 1
     print(f"Added Wikipedia lead images (free licences only) for {added_wp:,} more players")
-    with open(META, "w", encoding="utf-8") as fh:
-        fh.write("window.CIL_PLAYERMETA=" + json.dumps(meta, separators=(",", ":"), ensure_ascii=False) + ";\n")
+    playermeta.save_photos(meta)
     print(f"Added Commons photos for {added:,} players without a Cricbuzz headshot -> {os.path.relpath(META, ROOT)}")
 
 

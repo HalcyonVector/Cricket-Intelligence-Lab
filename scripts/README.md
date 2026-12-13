@@ -22,12 +22,12 @@ gh release upload supplement-afghanistan afghanistan_supplement.zip --clobber   
 ```
 The `afghanistan.yml` workflow does this monthly with `--update`, which starts from the current release and only fetches newer matches. The zip also lists the matches it skipped (`skipped.txt`), and the next run retries any that failed for a reason that can pass later, such as a feed error. The run fails, instead of quietly adding nothing, when Statsguru's match list comes back short, every ESPN request fails, or no fetched match converts. Single skipped matches show as warnings on the run page. ESPN's paged feed sometimes repeats a ball across two pages, so repeated balls are dropped before the totals check.
 
-### ESPNcricinfo links and countries
+### ESPNcricinfo links
 ```
 pip install requests
 python scripts/enrich_players_cricinfo.py
 ```
-Uses Cricsheet's people register (`cricsheet.org/register/people.csv`), keyed on the same player IDs as the match data, so matching is exact. Writes `web/dashboard/playermeta.js`.
+Uses Cricsheet's people register (`cricsheet.org/register/people.csv`), keyed on the same player IDs as the match data, so matching is exact. Writes `web/dashboard/playerids/`, 16 small files a profile loads one of.
 
 ### Player photos
 ```

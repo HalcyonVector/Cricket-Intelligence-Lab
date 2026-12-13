@@ -1299,7 +1299,7 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,#fff)}
 <div class="tooltip" id="tip"></div>
 <footer class="cfoot"><div class="cf-row"><span class="cf-k">Data</span><a href="https://cricsheet.org" target="_blank" rel="noopener" title="Ball-by-ball data (ODC-By licence)">Cricsheet</a> <i>·</i> <a href="https://www.espncricinfo.com" target="_blank" rel="noopener" title="Afghanistan matches Cricsheet withholds">ESPNcricinfo</a> <i>·</i> <a href="https://www.cricbuzz.com" target="_blank" rel="noopener" title="Live scores">Cricbuzz</a> <i>·</i> <a href="https://www.icc-cricket.com/rankings" target="_blank" rel="noopener" title="Rankings">ICC</a> <i>·</i> <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" title="Player photos">Wikimedia Commons</a> <i>·</i> <a href="https://cricketdata.org" target="_blank" rel="noopener" title="Player photos">CricketData.org</a></div><div class="cf-row cf-sub"><span>Built by <b>Sagnik</b> <i>·</i> <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener">@HalcyonVector</a></span><span><a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab" target="_blank" rel="noopener">Source</a> <i>·</i> <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> <i>·</i> <span id="srcnote"></span></span></div></footer>
 
-<script src="playermeta.js" async onload="window.__metaReady&&__metaReady()" onerror="window.__noMeta=1"></script>
+<script src="playermeta.js" onerror="0"></script>
 <script src="playerimg.js" onerror="window.__noImg=1"></script>
 <script src="live.js" onerror="window.__noLive=1"></script>
 <script src="schedule.js" onerror="window.__noSched=1"></script>
@@ -1833,7 +1833,7 @@ function bowlerProfile(id){
   const meta=(window.CIL_PLAYERMETA||{})[id]||{};
   const isHttp=location.protocol.indexOf('http')===0;
   /* Cricbuzz headshots first; Wikimedia Commons (via Wikidata, credited) fills the gaps. */
-  const photo=playerImg(b.name,meta.unique_name||meta.name,id)||meta.photo||'';
+  const photo=playerImg(b.name,"",id)||meta.photo||'';
   const credit=photo&&photo===meta.photo&&meta.photo_page?`<a class="pcredit" href="${meta.photo_page}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a>`:'';
   w.appendChild($(`<div class="row" style="margin-top:20px;align-items:center"><button class="pill" id="bback">← back</button>${avatarHTML(b.name,photo)}<div><div class="row" style="gap:9px"><h1 style="margin:0">${esc(b.name)}</h1><span class="badge">Bowler</span>${b.qualified?'':'<span class="badge">below rate qualifier</span>'}</div><div class="dim" style="margin-top:2px">${esc(c.meta.label)}${credit?` · ${credit}`:''}</div></div></div>`));
   const tiles=[["Wickets",b.wickets],["Economy",b.economy],["Average",b.bowl_avg],["Strike Rate",b.bowl_sr],["Balls",b.balls],["Runs",b.runs],["Dot %",b.dot_pct],["Boundary %",b.bnd_pct]];
@@ -1854,6 +1854,16 @@ function bowlerProfile(id){
   w.querySelector('#bback').onclick=()=>{state.bowler=null;render();};
   return w;
 }
+/* ESPNcricinfo IDs, in 16 small files by the first character of the player ID; cb gets the ID or nothing. */
+const _CI={},_CIQ={};
+window.__playerIds=(h,ids)=>{_CI[h]=ids;};
+function cricinfoId(pid,cb){
+  const h=String(pid)[0],done=()=>cb((_CI[h]||{})[pid]);
+  if(_CI[h])return done();
+  if(_CIQ[h]){_CIQ[h].push(done);return;}
+  const q=_CIQ[h]=[done],s=document.createElement('script'),end=()=>{delete _CIQ[h];q.forEach(f=>f());};
+  s.src='playerids/'+encodeURIComponent(h)+'.js';s.onload=end;s.onerror=end;document.head.appendChild(s);
+}
 /* ================= PLAYER DETAIL ================= */
 function playerView(pid){
   const c=cur(),p=c.players[pid];if(!p){state.player=null;state.bowler=null;state.venue=state.team=state.match=null;return $('<div>not found</div>');}
@@ -1861,10 +1871,11 @@ function playerView(pid){
   const meta=(window.CIL_PLAYERMETA||{})[pid]||{};
   const isHttp=location.protocol.indexOf('http')===0;
   /* Cricbuzz headshots first; Wikimedia Commons (via Wikidata, credited) fills the gaps. */
-  const photo=playerImg(p.name,meta.unique_name||meta.name,pid)||meta.photo||'';
+  const photo=playerImg(p.name,"",pid)||meta.photo||'';
   const credit=photo&&photo===meta.photo&&meta.photo_page?`<a class="pcredit" href="${meta.photo_page}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a>`:'';
-  const ciLink=meta.cricinfo_id?`<a class="pill" href="https://www.espncricinfo.com/ci/content/player/${meta.cricinfo_id}.html" target="_blank" rel="noopener">ESPNcricinfo ↗</a>`:'';
+  const ciLink=`<a class="pill" id="cilink" target="_blank" rel="noopener" hidden>ESPNcricinfo ↗</a>`;
   w.appendChild($(`<div class="row" style="margin-top:20px;align-items:center"><button class="pill" id="back">← back</button>${avatarHTML(p.name,photo)}<div><div class="row" style="gap:9px"><h1 style="margin:0">${esc(p.name)}</h1>${archPill(p.archetype)}${p.qualified?'':'<span class="badge">below rate qualifier</span>'}${meta.country?`<span class="badge">${esc(meta.country)}</span>`:''}${ciLink}</div><div class="dim" style="margin-top:2px">${esc(c.meta.label)}${credit?` · ${credit}`:''}</div></div></div>`));
+  cricinfoId(pid,ci=>{const a=w.querySelector('#cilink');if(ci){a.href=`https://www.espncricinfo.com/ci/content/player/${encodeURIComponent(ci)}.html`;a.hidden=false;}else a.remove();});
   const tiles=[["Runs",p.runs],["Average",p.avg],["Strike Rate",p.sr],["Innings",p.innings],["50/100",`${p.fifties}/${p.hundreds}`],["Highest",p.highest],["Boundary %",p.boundary_pct],["Sixes",p.sixes]];
   const g=$(`<div class="grid bento" style="margin-top:14px"></div>`);
   g.innerHTML=tiles.map(t=>`<div class="s3"><div class="panel kpi"><div class="l">${t[0]}</div><div class="n"${typeof t[1]==='number'?' data-count':''}>${fmtN(t[1])}</div></div></div>`).join('');
@@ -2204,15 +2215,16 @@ function venuesView(app){
 /* ================= ICC RANKINGS (optional, from fetch script) ================= */
 function rankingsView(app){
   const R=window.CIL_RANKINGS||{tables:[]};
-  app.appendChild($(`<div><h1>ICC Rankings</h1><p class="sub">External data via <span class="num">scripts/fetch_icc_rankings.py</span>${R.generated?` · updated ${esc(String(R.generated).slice(0,10))}`:''}.</p></div>`));
+  app.appendChild($(`<div><h1>ICC Rankings</h1><p class="sub">The official rankings from <a href="https://www.icc-cricket.com/rankings" target="_blank" rel="noopener">icc-cricket.com</a>, refreshed about once a week.</p></div>`));
   const tabs=R.tables||[];
   if(!tabs.length){app.appendChild($('<div class="cov">No rankings loaded. Run the fetch script, then reload.</div>'));return;}
   const ritems=[];tabs.forEach((t,i)=>{const title=String(t.title);const g=/teams/i.test(title)?'Teams':(/^\s*women/i.test(title)?"Women's":"Men's");ritems.push({v:String(i),label:title,group:g});});
   const bar=$(`<div class="row" style="gap:11px;align-items:center;margin:2px 0 16px;position:relative;z-index:40"><span class="dsctx-k">Category</span></div>`);
   const out=$('<div></div>');
-  function show(i){const t=tabs[i],rows=(t.rows||[]).slice(0,25);
+  const asOf=t=>t.as_of||R.generated, day=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});};
+  function show(i){const t=tabs[i],rows=(t.rows||[]).slice(0,25),on=day(asOf(t)),age=Math.floor((Date.now()-new Date(asOf(t)))/864e5);
     out.innerHTML='';
-    out.appendChild($(`<div class="panel"><h2>${esc(t.title)} <span class="r">top ${rows.length}</span></h2><table class="rtbl"><thead><tr><th style="width:54px">#</th><th>${t.kind==='team'?'Team':'Player'}</th>${t.kind==='team'?'':'<th>Team</th>'}<th class="n">Rating</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="rank ${r.rank<=3?'r'+r.rank:''}">${r.rank}</span></td><td>${esc(r.player||r.team||'')}</td>${t.kind==='team'?'':`<td class="muted">${esc(r.team||'')}</td>`}<td class="n">${esc(String(r.rating??r.points??''))}</td></tr>`).join('')}</tbody></table></div>`));
+    out.appendChild($(`<div class="panel"><h2>${esc(t.title)} <span class="r">top ${rows.length}${on?` · as of ${on}`:''}</span></h2>${age>10?`<div class="note" style="margin-bottom:9px">This table is ${age} days old because the last refresh didn't go through, so the ICC's site may show newer ratings.</div>`:''}<table class="rtbl"><thead><tr><th style="width:54px">#</th><th>${t.kind==='team'?'Team':'Player'}</th>${t.kind==='team'?'':'<th>Team</th>'}<th class="n">Rating</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="rank ${r.rank<=3?'r'+r.rank:''}">${r.rank}</span></td><td>${esc(r.player||r.team||'')}</td>${t.kind==='team'?'':`<td class="muted">${esc(r.team||'')}</td>`}<td class="n">${esc(String(r.rating??r.points??''))}</td></tr>`).join('')}</tbody></table></div>`));
   }
   bar.appendChild(dropdown(ritems,'0',v=>show(+v)));
   app.appendChild(bar);app.appendChild(out);
@@ -2708,8 +2720,6 @@ function mountVenues(app,pid){
       venues.map(v=>`<div class="minibar norank"><span title="${esc(v.venue)}${v.city?', '+esc(v.city):''}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.venue)}</span><div class="bar"><span style="width:${(v.runs/mx*100).toFixed(1)}%"></span></div><span class="num" title="${v.inns} inns · ${v.balls} balls · avg ${v.avg} · SR ${v.sr}">${v.runs}</span></div>`).join('');
   });
 }
-/* playermeta.js loads async (1 MB); if a profile rendered before it arrived, redraw once for flags/links. */
-window.__metaReady=()=>{if(state.player||state.bowler)render();};
 /* Offline + installable (served over http only; file:// can't register a service worker). */
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>

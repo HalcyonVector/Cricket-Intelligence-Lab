@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Map every Cricsheet player in the dashboard to their ESPNcricinfo id (and a
-canonical name / unique name), using Cricsheet's OWN people register - which is
+"""Map every Cricsheet player in the dashboard to their ESPNcricinfo id,
+using Cricsheet's OWN people register - which is
 authoritative and already keyed on the exact 8-hex identifiers the dashboard uses.
 
-It writes  web/dashboard/playermeta.js  which the dashboard loads automatically to
-show an "ESPNcricinfo ↗" link (and country badge) on each player's profile.
+It writes  web/dashboard/playerids/*.js , which the dashboard loads to show an
+"ESPNcricinfo ↗" link on a player's profile. Photos (playermeta.js) are left alone.
 
 USAGE (from the project root):
     pip install requests
@@ -14,10 +14,10 @@ No API key needed. Re-run whenever you rebuild cohorts.
 """
 from __future__ import annotations
 import csv, io, json, os, re, sys, glob, urllib.request
+import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COHORT_DIR = os.path.join(ROOT, "web", "dashboard", "cohorts")
-OUT = os.path.join(ROOT, "web", "dashboard", "playermeta.js")
 REGISTER_URL = "https://cricsheet.org/register/people.csv"
 
 
@@ -52,10 +52,8 @@ def main():
         sys.exit("Empty register.")
     cols = rows[0].keys()
     id_col = next((c for c in cols if c.lower() in ("identifier", "id")), None)
-    name_col = next((c for c in cols if c.lower() == "name"), None)
-    uniq_col = next((c for c in cols if "unique" in c.lower()), None)
     ci_col = next((c for c in cols if "cricinfo" in c.lower()), None)
-    print(f"register columns -> id:{id_col} name:{name_col} cricinfo:{ci_col}")
+    print(f"register columns -> id:{id_col} cricinfo:{ci_col}")
     if not id_col:
         sys.exit(f"Could not find an identifier column. Columns were: {list(cols)}")
 
@@ -64,21 +62,10 @@ def main():
         pid = r.get(id_col)
         if pid not in ids:
             continue
-        entry = {}
-        if name_col and r.get(name_col):
-            entry["name"] = r[name_col]
-        if uniq_col and r.get(uniq_col):
-            entry["unique_name"] = r[uniq_col]
         if ci_col and r.get(ci_col):
-            entry["cricinfo_id"] = r[ci_col]
-        if entry:
-            meta[pid] = entry
+            meta[pid] = {"cricinfo_id": r[ci_col]}
 
-    matched = sum(1 for v in meta.values() if v.get("cricinfo_id"))
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("window.CIL_PLAYERMETA=" + json.dumps(meta, separators=(",", ":")) + ";")
-    print(f"Wrote {OUT}")
-    print(f"  {len(meta):,} players enriched · {matched:,} with an ESPNcricinfo id.")
+    print(f"Wrote web/dashboard/playerids/: {playermeta.save_ids(meta):,} players with an ESPNcricinfo id.")
     print("Reload the dashboard - player profiles now show an ESPNcricinfo link.")
 
 
