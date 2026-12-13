@@ -785,12 +785,34 @@ OVERVIEW_FIELDS = {
     "bowlers": ("archetype", "balls", "bowl_avg", "bowl_sr", "dot_pct", "economy", "name", "phase_share",
                 "phases", "qualified", "team", "wickets"),
 }
+# The Overview also ranks players by these (Trending research, Explore by trait, discoveries).
+# _board() in index.html ranks only the BOARD_POOL biggest run-scorers or wicket-takers that have
+# the stat, so the core carries each value for those players alone. {field: field that must be > 0}
+# tests/test_pipeline_smoke.py checks this list against the boards the JavaScript asks for.
+OVERVIEW_BOARDS = {
+    "players": {"clutch_index": None, "collapse_resist": "collapse_balls", "pressure_sr": None, "accel_index": None,
+                "win_sr_ratio": None, "partner_dep": None, "era_index": None, "strike_rot": None, "conversion": None,
+                "boundary_pct": None, "consistency": None},
+    "bowlers": {"era_index": None, "bnd_pct": None},
+}
+BOARD_POOL = 160
 REST_TOP = ("bowl_outliers",)
 # Of each batter's percentiles the Overview reads only these two (discovery cards, archetype
 # galaxy); the full set goes in the rest file and replaces the short one when it merges.
 OVERVIEW_PCT = ("avg", "sr")
 # Of the batting outlier sets the Overview draws only this one; the others move to the rest file.
 OVERVIEW_OUTLIERS = ("avg_vs_sr",)
+
+
+def board_pool(recs, field, need, volume):
+    """Ids of the players _board() ranks for a field, including any tied at the cut-off."""
+    pool = [(rec.get(volume) or 0, pid) for pid, rec in recs.items()
+            if rec.get("qualified") and rec.get(field) is not None and (not need or (rec.get(need) or 0) > 0)
+            and not re.fullmatch(r"[0-9a-f]{6,}", (rec.get("name") or "").strip(), re.I)]
+    if len(pool) <= BOARD_POOL:
+        return {pid for _, pid in pool}
+    cut = sorted((v for v, _ in pool), reverse=True)[BOARD_POOL - 1]
+    return {pid for v, pid in pool if v >= cut}
 
 
 def split_rest(core):
@@ -800,9 +822,12 @@ def split_rest(core):
     rest = {}
     for group, keep in OVERVIEW_FIELDS.items():
         slim, extra = {}, {}
-        for pid, rec in (core.get(group) or {}).items():
-            slim[pid] = {k: v for k, v in rec.items() if k in keep}
-            r = {k: v for k, v in rec.items() if k not in keep}
+        recs = core.get(group) or {}
+        volume = "wickets" if group == "bowlers" else "runs"
+        boards = {f: board_pool(recs, f, need, volume) for f, need in OVERVIEW_BOARDS[group].items()}
+        for pid, rec in recs.items():
+            slim[pid] = {k: v for k, v in rec.items() if k in keep or pid in boards.get(k, ())}
+            r = {k: v for k, v in rec.items() if k not in slim[pid]}
             if "pct" in keep and isinstance(rec.get("pct"), dict) and set(rec["pct"]) - set(OVERVIEW_PCT):
                 slim[pid]["pct"] = {k: v for k, v in rec["pct"].items() if k in OVERVIEW_PCT}
                 r["pct"] = rec["pct"]       # the full set; overwrites the short one on merge

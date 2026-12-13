@@ -1340,6 +1340,7 @@ window.__restLoaded=(k,r)=>{const c=COH[k];if(!c)return;
   ['players','bowlers'].forEach(g=>{const src=r[g]||{},dst=c[g]||{};for(const id in src)if(dst[id])Object.assign(dst[id],src[id]);});
   if(r.bowl_outliers||r.outliers){if(r.bowl_outliers)c.bowl_outliers=r.bowl_outliers;
     if(r.outliers)c.outliers=Object.assign(c.outliers||{},r.outliers);c.compact=1;_expandCohort(c);_gateOutliers(c);}
+  for(const b in _boardCache)if(b.startsWith(k+'|'))delete _boardCache[b];   // boards ranked before the merge
   delete c.rest;const x=typeof _X!=='undefined'&&_X[k];if(x)x._flt=null;};
 const needRest=k=>!!(COH[k]&&COH[k].rest&&REST[k]!==true);
 function ensureRest(key,cb){
@@ -2542,10 +2543,10 @@ function homeView(app){
   if(d&&d.pid)hero.onclick=()=>{state.player=d.pid;render();};
   if(d){hero._disc=d;}
   app.appendChild(hero);
-  const cols=[{ic:icn('bolt'),t:'Most clutch',u:'knockout SR vs overall, ×100',b:['bat','clutch_index','desc']},{ic:icn('shield'),t:'Collapse-proof',u:'SR after a collapse vs overall, ×100',b:['bat','collapse_resist','desc','collapse_balls']},{ic:icn('target'),t:'Strike bowlers',u:'balls per wicket',b:['bowl','bowl_sr','asc']}];
+  const cols=[{ic:icn('bolt'),t:'Most clutch',u:'knockout SR vs overall, ×100',b:['bat','clutch_index','desc'],none:'No batter has faced enough balls in knockout matches here.'},{ic:icn('shield'),t:'Collapse-proof',u:'SR after a collapse vs overall, ×100',b:['bat','collapse_resist','desc','collapse_balls'],none:'Not calculated for this competition.'},{ic:icn('target'),t:'Strike bowlers',u:'balls per wicket',b:['bowl','bowl_sr','asc']}];
   const trend=$(`<div class="panel" style="margin-top:14px"><div class="sechead" style="margin:0 0 12px">Trending research ${infoIcon(SHRINK_TIP)}</div><div class="trend"></div></div>`);
   trend.querySelector('.trend').innerHTML=cols.map(col=>{const rows=_board(c,col.b[0],col.b[1],col.b[2],col.b[3]).slice(0,5);
-    return `<div class="trcol"><div class="trh">${col.ic} ${col.t}</div>${col.u?`<div class="tru">${col.u}</div>`:''}${rows.map((x,i)=>`<div class="trrow"><span class="rank ${i<3?'r'+(i+1):''}">${i+1}</span><a class="plink" data-pid="${x.pid}">${esc(x.name)}</a><b class="num">${x.value}</b></div>`).join('')}</div>`;}).join('');
+    return `<div class="trcol"><div class="trh">${col.ic} ${col.t}</div>${col.u?`<div class="tru">${col.u}</div>`:''}${rows.map((x,i)=>`<div class="trrow"><span class="rank ${i<3?'r'+(i+1):''}">${i+1}</span><a class="plink" data-pid="${x.pid}">${esc(x.name)}</a><b class="num">${x.value}</b></div>`).join('')||`<div class="note">${col.none||'No data for this competition.'}</div>`}</div>`;}).join('');
   app.appendChild(trend);
   const viz=$(`<div class="grid bento" style="margin-top:14px"></div>`);
   viz.appendChild($(`<div class="panel s6"><h2>Outlier map <span class="r">average ↔ strike rate · red = outlier</span></h2>${scatterSVG(c)}</div>`));

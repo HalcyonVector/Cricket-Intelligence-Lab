@@ -84,10 +84,11 @@ def test_full_build():
         assert any(v.get("archetype") for v in b["bowlers"].values()), "bowler archetypes missing"
         assert not any("context" in v for v in b["bowlers"].values()), "detail fields should not be in the core bundle"
         # the core carries only the Overview's fields; cohorts/r/ holds the rest, with no overlap
-        from cil_analytics.pipeline import OVERVIEW_FIELDS, OVERVIEW_PCT
+        from cil_analytics.pipeline import OVERVIEW_BOARDS, OVERVIEW_FIELDS, OVERVIEW_PCT
         assert b.get("rest") == 1 and "bowl_outliers" not in b
         for g, keep in OVERVIEW_FIELDS.items():
-            assert all(set(v) <= set(keep) for v in b[g].values()), f"{g}: core has a non-Overview field"
+            allowed = set(keep) | set(OVERVIEW_BOARDS[g])
+            assert all(set(v) <= allowed for v in b[g].values()), f"{g}: core has a non-Overview field"
         rest = load(os.path.join(cohorts, "r", "t20i_men.js"))
         assert "bowl_outliers" in rest and any("consistency" in v for v in rest["players"].values())
         for g in ("players", "bowlers"):
@@ -173,6 +174,37 @@ def check_browser_files_round_trip(full_path, core, det, rest):
     names = {**{p: v["name"] for p, v in full["players"].items()}, **{p: v["name"] for p, v in full["bowlers"].items()}}
     assert all(r["name"] == names[r["pid"]] for rows in full["records"].values() for r in rows), \
         "the browser rebuilds record names from players/bowlers, so they must agree"
+
+
+def test_overview_boards_are_in_the_core():
+    """Every board the Overview ranks must work from the core file alone. The list is read from the
+    JavaScript, so a board added there without its field in the core fails here, not on the site."""
+    import re
+    from cil_analytics.pipeline import BOARD_POOL, OVERVIEW_BOARDS, OVERVIEW_FIELDS, split_rest
+    dash = os.path.join(ROOT, "web", "dashboard")
+    html = open(os.path.join(dash, "index.html"), encoding="utf-8").read()
+    feat = open(os.path.join(dash, "features.js"), encoding="utf-8").read()
+    need = r"(?:,\s*'(\w+)')?"
+    asked = set(re.findall(r"kind:'(\w+)',f:'(\w+)',dir:'\w+'(?:,need:'(\w+)')?", html))
+    asked |= set(re.findall(r"b:\['(\w+)','(\w+)','\w+'" + need + r"\]", html))
+    asked |= set(re.findall(r"top\('(\w+)', '(\w+)', '\w+'" + need + r"\)", feat))
+    assert len(asked) >= 15, "the board patterns no longer match the JavaScript"
+    assert f".slice(0,{BOARD_POOL})" in html, "BOARD_POOL differs from _board() in index.html"
+    for kind, field, req in asked:
+        g = "bowlers" if kind == "bowl" else "players"
+        if field in OVERVIEW_FIELDS[g]:
+            continue
+        assert field in OVERVIEW_BOARDS[g], f"{kind} {field} is ranked on the Overview but not in the core"
+        assert (OVERVIEW_BOARDS[g][field] or "") == req, f"{kind} {field}: different 'need' field"
+
+    # the biggest run-scorers keep the value, ties at the cut-off included; the rest file has the others
+    recs = {f"p{i}": {"name": f"Player {i}", "qualified": True, "runs": 1000 - i, "clutch_index": i} for i in range(200)}
+    recs["p160"]["runs"] = recs["p159"]["runs"]
+    core = {"players": recs, "bowlers": {}}
+    rest = split_rest(core)
+    has = {pid for pid, r in core["players"].items() if "clutch_index" in r}
+    assert has == {f"p{i}" for i in range(161)}
+    assert {pid for pid, r in rest["players"].items() if "clutch_index" in r} == set(recs) - has
 
 
 def test_supplement_never_overrides_cricsheet():
