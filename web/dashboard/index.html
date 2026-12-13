@@ -1590,7 +1590,7 @@ function render(){
     return;
   }
   if(needRest(dk)){
-    if(state.view!=='home'||state.since){
+    if(state.view!=='home'||state.since||state.player||state.bowler){   // a linked profile keeps view 'home'
       const key=dk;
       app.innerHTML='<div class="loadbox"><div class="spinner"></div><div>Loading '+esc(meta(state.cohort).label||'')+'…</div></div>';
       ensureRest(key,()=>{if(dataKey()===key)render();});

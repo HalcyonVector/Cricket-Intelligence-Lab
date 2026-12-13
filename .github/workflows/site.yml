@@ -135,6 +135,18 @@ jobs:
       - name: Add the latest data
         if: steps.ready.outputs.ok == 'true'
         run: tar -xzf /tmp/site-data.tar.gz -C web/dashboard
+      - uses: actions/setup-python@v7
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          python-version: "3.11"
+      - name: Open every page in a browser (blocks the deploy on blank panels or errors)
+        if: steps.ready.outputs.ok == 'true'
+        timeout-minutes: 15
+        env:
+          SMOKE_CHANNEL: chrome   # already installed on the runner
+        run: |
+          pip install -q playwright requests
+          python tests/browser/smoke.py
       - name: Site config
         if: steps.ready.outputs.ok == 'true'
         env:

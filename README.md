@@ -230,7 +230,7 @@ pip install playwright && python -m playwright install chromium && python tests/
 
 - **Pipeline tests:** run a synthetic Cricsheet zip through ingest and the full build, then check every output file, including the full-members versions.
 - **Data audit (about 650,000 checks across 49 competitions and their full-members versions):** season totals add up to career totals, phase balls never exceed total balls, matchup players exist, record holders match the leaderboards, venue runs never exceed competition runs, full-members figures never exceed all-match figures, season trends add up to the competition, every player's innings log adds up to their totals, and every rivalry pair is complete and consistent. The weekly build won't publish if any check fails.
-- **Browser test:** opens 25 views in headless Chromium against the real data and fails on any JavaScript error or missing content.
+- **Browser test:** opens 39 pages in headless Chromium against the real data and fails on any JavaScript error, blank panel, broken value, or page that changes once all its data has loaded. It also runs on the exact files about to be published, and the site isn't updated if any page fails.
 
 All three run in CI on every push.
 
