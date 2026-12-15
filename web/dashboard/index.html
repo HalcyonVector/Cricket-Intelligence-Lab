@@ -1268,24 +1268,24 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,#fff)}
 
 /* ---------- backgrounds: three themes, one strength. Each has its light at the top and a faint echo at the foot ---------- */
 body[data-bg="lab"]{background:
-  radial-gradient(1150px 760px at 50% 2%,rgba(229,154,47,.36),rgba(229,154,47,.13) 45%,transparent 72%),
-  radial-gradient(1300px 620px at 50% 112%,rgba(229,154,47,.20),transparent 65%),
+  radial-gradient(1150px 760px at 50% 2%,rgba(229,154,47,.27),rgba(229,154,47,.10) 45%,transparent 72%),
+  radial-gradient(1300px 620px at 50% 112%,rgba(229,154,47,.15),transparent 65%),
   linear-gradient(180deg,#100f10,#141312)!important;background-attachment:fixed!important}
 body[data-bg="night"]{background:
-  radial-gradient(700px 480px at 12% 4%,rgba(255,226,160,.27),transparent 70%),
-  radial-gradient(700px 480px at 88% 4%,rgba(190,215,255,.25),transparent 70%),
-  radial-gradient(1300px 620px at 50% 112%,rgba(40,160,95,.32),transparent 65%),
+  radial-gradient(700px 480px at 12% 4%,rgba(255,226,160,.20),transparent 70%),
+  radial-gradient(700px 480px at 88% 4%,rgba(190,215,255,.19),transparent 70%),
+  radial-gradient(1300px 620px at 50% 112%,rgba(40,160,95,.24),transparent 65%),
   linear-gradient(180deg,#0c121e,#0c1718)!important;background-attachment:fixed!important}
 body[data-bg="dusk"]{background:
-  radial-gradient(760px 500px at 14% 4%,rgba(255,170,90,.29),transparent 70%),
-  radial-gradient(820px 520px at 86% 5%,rgba(255,92,140,.25),transparent 70%),
-  radial-gradient(1300px 620px at 50% 112%,rgba(70,90,255,.28),transparent 65%),
+  radial-gradient(760px 500px at 14% 4%,rgba(255,170,90,.22),transparent 70%),
+  radial-gradient(820px 520px at 86% 5%,rgba(255,92,140,.19),transparent 70%),
+  radial-gradient(1300px 620px at 50% 112%,rgba(70,90,255,.21),transparent 65%),
   linear-gradient(180deg,#15101e,#111222)!important;background-attachment:fixed!important}
 body[data-bg="lab"] .bgglow{display:none}
 /* solid headers, so nothing shows through while scrolling; each takes its theme's tint */
-body[data-bg] header,body[data-bg="lab"] header{background:linear-gradient(180deg,#16130f,#251b10)!important}
-body[data-bg="night"] header{background:linear-gradient(180deg,#0e1522,#1a222e)!important}
-body[data-bg="dusk"] header{background:linear-gradient(180deg,#191323,#2a1a2c)!important}
+body[data-bg] header,body[data-bg="lab"] header{background:linear-gradient(180deg,#151210,#1f1810)!important}
+body[data-bg="night"] header{background:linear-gradient(180deg,#0d141f,#161e29)!important}
+body[data-bg="dusk"] header{background:linear-gradient(180deg,#17121f,#231727)!important}
 /* neutral tiles: the discovery card keeps the colour */
 .gl-t{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:none!important}
 .gl-t:hover{transform:none;background:rgba(255,255,255,.055)!important}
@@ -1461,7 +1461,8 @@ function archPill(a){return a?`<span class="arch" style="background:${(ARCH_COLO
 function pctColor(p){return p>=66?'var(--pos)':p<=33?'var(--neg)':'var(--accent2)';}
 function gLabel(m){return m.gender==='female'?"Women's":m.gender==='male'?"Men's":'';}
 /* How to name the competition in a sentence: "Men's T20" for internationals, the league's own name otherwise. */
-function compLabel(m){return m.intl?`${gLabel(m)} ${(m.format||'').toUpperCase()}`:(m.label||`${gLabel(m)} ${(m.format||'').toUpperCase()}`);}
+function _fmtName(f){return f==='test'?'Test':(f||'').toUpperCase();}
+function compLabel(m){return m.intl?`${gLabel(m)} ${_fmtName(m.format)}`:(m.label||`${gLabel(m)} ${_fmtName(m.format)}`);}
 
 function loadCohort(key,cb){
   if(COH[key])return cb(COH[key]);

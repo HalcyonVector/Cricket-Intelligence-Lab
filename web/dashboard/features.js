@@ -1314,8 +1314,10 @@ function glanceStrip(c, x) {
 const _up = (a, b) => b ? Math.round(100 * a / b - 100) : 0;
 const _ORD = ['', 'second', 'third', 'fourth', 'fifth'];
 const _n = v => typeof v === 'number' ? v.toLocaleString() : v;
+/* internationals go back further than the ball-by-ball data does, so claims about them say from when */
+const sinceLabel = m => m.intl && m.coverage_from ? `${compLabel(m)} since ${String(m.coverage_from).slice(0, 4)}` : compLabel(m);
 function discoveries(c) {
-  const m = c.meta, lab = compLabel(m), P = c.players || {}, BW = c.bowlers || {}, lim = m.format !== 'test', R = c.records || {};
+  const m = c.meta, lab0 = compLabel(m), lab = sinceLabel(m), P = c.players || {}, BW = c.bowlers || {}, lim = m.format !== 'test', R = c.records || {};
   const top = (k, f, d, need) => (_board(c, k, f, d, need) || [])[0];
   const rec = k => (R[k] || []).find(r => !_isId(r.name));
   const out = [], add = (x, kind, o) => { if (x && x.name && !_isId(x.name)) out.push({ pid: x.pid, name: x.name, kind, ...o }); };
@@ -1328,7 +1330,7 @@ function discoveries(c) {
   /* batting traits */
   if ((x = top('bat', 'collapse_resist', 'desc', 'collapse_balls')) && x.value > 105) { p = P[x.pid] || {};
     add(x, 'bat', { field: 'collapse_resist', tag: 'Collapse-proof', head: `${x.name} barely flinches in a collapse`, num: `+${x.value - 100}%`, unit: 'strike rate at 3+ down, vs their own norm',
-      body: `Once the innings is 3 or more wickets down, ${x.name} scores at <b>${p.collapse_sr}</b> per 100 balls and averages <b>${p.collapse_avg}</b>, ${x.value - 100}% quicker than their usual rate. Nobody in ${lab} holds up better.`, conf: _conf(p.collapse_balls || 0, 800, 300) }); }
+      body: `Once the innings is 3 or more wickets down, ${x.name} scores at <b>${p.collapse_sr}</b> per 100 balls${p.collapse_avg == null ? '' : ` and averages <b>${p.collapse_avg}</b>`}, ${x.value - 100}% quicker than their usual rate. Nobody in ${lab} holds up better.`, conf: _conf(p.collapse_balls || 0, 800, 300) }); }
   if ((x = top('bat', 'pressure_sr', 'desc')) && (p = P[x.pid] || {}) && x.value > (p.sr || 0) * 1.05)
     add(x, 'bat', { field: 'pressure_sr', tag: 'Under pressure', head: `${x.name} speeds up when the chase gets steep`, num: `${Math.round(x.value)}`, unit: 'strike rate chasing a steep asking rate',
       body: `When the required rate climbs well above par, ${x.name} strikes at <b>${x.value}</b>, ${_up(x.value, p.sr)}% faster than their overall ${p.sr}. The best pressure strike rate in ${lab}.`, conf: _conf(p.pressure_balls || 0, 1500, 500) });
@@ -1365,7 +1367,7 @@ function discoveries(c) {
 
   /* batting records */
   if ((x = rec('most_runs'))) { p = P[x.pid] || {};
-    add(x, 'bat', { field: 'avg', tag: 'Run machine', head: `${x.name} has scored more runs than anyone`, num: _n(x.value), unit: `runs in ${lab}`,
+    add(x, 'bat', { field: 'avg', tag: 'Run machine', head: `${x.name} has scored more runs than anyone`, num: _n(x.value), unit: `runs in ${lab0}`,
       body: `<b>${_n(x.value)} runs</b> from ${p.innings || '?'} innings at an average of ${p.avg} and a strike rate of ${p.sr}, the most in ${lab}.`, conf: 'High' }); }
   if ((x = rec('most_sixes'))) { p = P[x.pid] || {};
     add(x, 'bat', { field: 'boundary_pct', tag: 'Six machine', head: `${x.name} has cleared the rope more than anyone`, num: _n(x.value), unit: 'sixes',
@@ -1384,7 +1386,7 @@ function discoveries(c) {
       body: `A strike rate of <b>${x.value}</b> over ${_n(p.balls)} balls, the quickest among qualified batters in ${lab}.`, conf: bc(p) }); }
   if ((x = rec('best_chase_avg'))) { p = P[x.pid] || {};
     add(x, 'bat', { field: 'avg', tag: 'Chase master', head: `${x.name} is the one you want in a chase`, num: `${x.value}`, unit: 'average batting second',
-      body: `Batting second, ${x.name} averages <b>${x.value}</b>, against ${p.avg} overall. The best chasing average in ${lab}.`, conf: 'Medium' }); }
+      body: `Batting second, ${x.name} averages <b>${x.value}</b>, against ${p.avg} overall. The best chasing average in ${lab}.`, conf: (p.innings || 0) >= 25 ? 'Medium' : 'Low' }); }
   if (lim && (x = rec('best_death_sr'))) { p = P[x.pid] || {};
     add(x, 'bat', { field: 'sr', tag: 'Finisher', head: `${x.name} is the deadliest finisher`, num: `${x.value}`, unit: 'strike rate at the death',
       body: `In the final overs ${x.name} strikes at <b>${x.value}</b>, the best death-overs rate in ${lab}.`, conf: 'Medium' }); }
@@ -1419,7 +1421,7 @@ function discoveries(c) {
     add(x, 'bowl', { field: 'economy', tag: 'Boundary-proof', head: `${x.name} is the hardest bowler to hit to the rope`, num: `${x.value}%`, unit: 'of balls go for four or six',
       body: `Only <b>${x.value}%</b> of ${x.name}'s deliveries reach the boundary, the lowest share among frontline bowlers in ${lab}.`, conf: wc(b) }); }
   if ((x = rec('most_wickets'))) { b = BW[x.pid] || {};
-    add(x, 'bowl', { field: 'bowl_sr', tag: 'Wicket machine', head: `${x.name} has taken more wickets than anyone`, num: _n(x.value), unit: `wickets in ${lab}`,
+    add(x, 'bowl', { field: 'bowl_sr', tag: 'Wicket machine', head: `${x.name} has taken more wickets than anyone`, num: _n(x.value), unit: `wickets in ${lab0}`,
       body: `<b>${_n(x.value)} wickets</b> at an average of ${b.bowl_avg} and an economy of ${b.economy}, the most in ${lab}.`, conf: 'High' }); }
   if (lim) {
     const ph = (k, min) => wq.filter(([id, b]) => b.phases && b.phases[k] && b.phases[k].balls >= min);
@@ -1454,7 +1456,7 @@ function discoveries(c) {
     body: `${fast.n1} and ${fast.n2} added <b>${fast.runs} in ${fast.balls} balls</b>, the fastest hundred-plus partnership in ${lab}.`, conf: 'High' });
   (c.spells || []).filter(s => !_isId(s.name)).slice(0, 3).forEach((s, i) =>
     add(s, 'bowl', { field: 'bowl_sr', tag: 'Best spell', head: `${s.name} took ${s.wkts} for ${s.runs}`, num: `${s.wkts}/${s.runs}`, unit: `in ${s.overs} overs`,
-      body: `<b>${s.wkts} for ${s.runs}</b> in ${s.overs} overs (economy ${s.econ}), the ${_ORD[i] ? _ORD[i] + '-' : ''}best spell recorded in ${lab}.`, conf: 'High' }));
+      body: `<b>${s.wkts} for ${s.runs}</b> in ${s.overs} overs (economy ${s.econ}), the ${_ORD[i] ? _ORD[i] + '-' : ''}best ${lim ? 'spell' : 'unbroken spell'} recorded in ${lab}.${lim ? '' : ' A long rest between overs starts a new spell, so full innings figures can be higher.'}`, conf: 'High' }));
   const MU = (c.matchups_top || []).filter(r => r.balls >= (lim ? 36 : 120) && !_isId(r.batter_name) && !_isId(r.bowler_name));
   MU.slice().sort((a, b) => b.dominance - a.dominance).slice(0, 2).forEach(r =>
     add({ pid: r.batter, name: r.batter_name }, 'bat', { field: 'avg', tag: 'Matchup', head: `${r.batter_name} has ${r.bowler_name}'s number`, num: `${r.sr}`, unit: `strike rate against ${r.bowler_name}`,
@@ -1469,32 +1471,129 @@ function discoveries(c) {
   if (V.length >= 3) {
     const hi = best(V, v => v.avg_first), lo = best(V, v => -v.avg_first), ch = best(V, v => v.chase_win_pct || 0), df = best(V, v => v.bat_first_win_pct || 0);
     vadd(hi, { tag: 'Venue', head: `${hi.venue} is a batting paradise`, num: `${Math.round(hi.avg_first)}`, unit: 'average first-innings score',
-      body: `Teams batting first at ${hi.venue}${hi.city ? ` (${esc(hi.city)})` : ''} average <b>${hi.avg_first}</b> over ${hi.matches} matches, the highest of any regular ${lab} venue.`, conf: _conf(hi.matches, 30, 15) });
+      body: `Teams batting first at ${hi.venue}${hi.city ? ` (${esc(hi.city)})` : ''} average <b>${hi.avg_first}</b> over ${hi.matches} matches, the highest of any regular ${lab0} venue.`, conf: _conf(hi.matches, 30, 15) });
     vadd(lo, { tag: 'Venue', head: `${lo.venue} is where bowlers rule`, num: `${Math.round(lo.avg_first)}`, unit: 'average first-innings score',
-      body: `First-innings totals at ${lo.venue} average just <b>${lo.avg_first}</b> across ${lo.matches} matches, the lowest of any regular ${lab} venue.`, conf: _conf(lo.matches, 30, 15) });
+      body: `First-innings totals at ${lo.venue} average just <b>${lo.avg_first}</b> across ${lo.matches} matches, the lowest of any regular ${lab0} venue.`, conf: _conf(lo.matches, 30, 15) });
     if (ch.chase_win_pct > 50) vadd(ch, { tag: 'Venue', head: `Win the toss at ${ch.venue}? Chase.`, num: `${Math.round(ch.chase_win_pct)}%`, unit: 'of matches won by the chasing side',
-      body: `Sides batting second have won <b>${ch.chase_win_pct}%</b> of ${ch.matches} matches at ${ch.venue}, the best chasing record of any regular ${lab} venue.`, conf: _conf(ch.matches, 30, 15) });
+      body: `Sides batting second have won <b>${ch.chase_win_pct}%</b> of ${ch.matches} matches at ${ch.venue}, the best chasing record of any regular ${lab0} venue.`, conf: _conf(ch.matches, 30, 15) });
     if (df.bat_first_win_pct > 50) vadd(df, { tag: 'Venue', head: `At ${df.venue}, runs on the board win`, num: `${Math.round(df.bat_first_win_pct)}%`, unit: 'of matches won batting first',
-      body: `Teams setting a target have won <b>${df.bat_first_win_pct}%</b> of ${df.matches} matches at ${df.venue}, the best defending record of any regular ${lab} venue.`, conf: _conf(df.matches, 30, 15) });
+      body: `Teams setting a target have won <b>${df.bat_first_win_pct}%</b> of ${df.matches} matches at ${df.venue}, the best defending record of any regular ${lab0} venue.`, conf: _conf(df.matches, 30, 15) });
   }
   const TM = (Array.isArray(c.teams) ? c.teams : []).filter(t => t.matches >= (m.intl ? 40 : 25));
   if (TM.length >= 3) { const t = best(TM, t => t.winpct), w = best(TM, t => -t.winpct), n = best(TM, t => t.matches);
     out.push({ kind: 'team', name: t.team, go: ['team', t.team], tag: 'Team', head: `${t.team} win more often than anyone`, num: `${Math.round(t.winpct)}%`, unit: 'of matches won',
       body: `<b>${t.wins} wins from ${t.matches}</b> matches, a ${t.winpct}% win rate, the best in ${lab}.`, conf: 'High' });
-    out.push({ kind: 'team', name: n.team, go: ['team', n.team], tag: 'Team', head: `${n.team} have played the most ${lab} cricket`, num: _n(n.matches), unit: 'matches',
+    out.push({ kind: 'team', name: n.team, go: ['team', n.team], tag: 'Team', head: `${n.team} have played the most ${lab0} cricket`, num: _n(n.matches), unit: 'matches',
       body: `<b>${_n(n.matches)} matches</b> in the record, winning ${n.wins} of them (${n.winpct}%).`, conf: 'High' });
     if (w !== t) out.push({ kind: 'team', name: w.team, go: ['team', w.team], tag: 'Team', head: `${w.team} are still searching for a winning formula`, num: `${Math.round(w.winpct)}%`, unit: 'of matches won',
-      body: `Only <b>${w.wins} wins in ${w.matches}</b> matches (${w.winpct}%), the lowest win rate among regular ${lab} sides.`, conf: 'High' });
+      body: `Only <b>${w.wins} wins in ${w.matches}</b> matches (${w.winpct}%), the lowest win rate among regular ${lab0} sides.`, conf: 'High' });
+  }
+
+  /* longer looks: careers, styles, pairs, duels and grounds */
+  if ((x = rec('most_innings'))) { p = P[x.pid] || {};
+    add(x, 'bat', { head: `${x.name} has batted more often than anyone`, num: _n(x.value), unit: 'innings',
+      body: `<b>${_n(x.value)} innings</b> in ${lab}, for ${_n(p.runs)} runs at an average of ${p.avg} with a best of ${p.highest}.`, conf: 'High' }); }
+  if ((b = best(bq.filter(([, p]) => !p.hundreds), ([, p]) => p.runs || 0))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} has the runs, but never a hundred`, num: _n(p.runs), unit: 'runs without a hundred',
+      body: `<b>${_n(p.runs)} runs</b> in ${p.innings} innings with ${p.fifties} fifties and a best of ${p.highest}. Nobody in ${lab} has more without reaching three figures.`, conf: 'High' }); }
+  if ((b = best(bq.filter(([, p]) => p.top_partner && p.top_partner_runs && !_isId(p.top_partner)), ([, p]) => p.top_partner_runs))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} scores most with ${p.top_partner} at the other end`, num: _n(p.top_partner_runs), unit: 'runs alongside one partner',
+      body: `<b>${_n(p.top_partner_runs)}</b> of ${p.name}'s ${_n(p.runs)} runs (${p.top_partner_share}%) came with ${esc(p.top_partner)} batting too, the most anyone in ${lab} has made alongside one partner.`, conf: 'High' }); }
+  const minBat = lim ? 600 : 2500, minBowl = lim ? 900 : 4000;
+  if ((b = best(bq.filter(([, p]) => p.pct && p.balls >= minBat && p.pct.avg >= 90 && p.pct.sr <= 40), ([, p]) => p.avg))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} takes their time, and it works`, num: `${p.avg}`, unit: `average at a strike rate of ${p.sr}`,
+      body: `Their strike rate of ${p.sr} is in the slower part of the field, but an average of <b>${p.avg}</b> is in the top 10% in ${lab}.`, conf: bc(p) }); }
+  if ((b = best(bq.filter(([, p]) => p.pct && p.balls >= minBat / 2 && p.pct.sr >= 90 && p.pct.avg <= 50), ([, p]) => p.sr))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} is all or nothing`, num: `${p.sr}`, unit: `strike rate, averaging ${p.avg}`,
+      body: `A top-10% strike rate of <b>${p.sr}</b> comes with an average of just ${p.avg}, in the lower half of ${lab}.`, conf: bc(p) }); }
+  if ((b = best(wq.filter(([, w]) => w.pct && w.balls >= minBowl && w.pct.economy <= 35 && w.pct.bowl_sr >= 70), ([, w]) => w.wickets))) { const [id, w] = b;
+    add({ pid: id, name: w.name }, 'bowl', { head: `${w.name} goes for runs but gets the wickets`, num: `${w.bowl_sr}`, unit: `balls per wicket, at ${w.economy} an over`,
+      body: `An economy of ${w.economy} is on the expensive side, yet a wicket every <b>${w.bowl_sr} balls</b> is among the best 30% in ${lab}: ${w.wickets} wickets so far.`, conf: wc(w) }); }
+  if ((b = best(wq.filter(([, w]) => w.pct && w.balls >= minBowl && w.pct.economy >= 80 && w.pct.bowl_sr <= 35), ([, w]) => -w.economy))) { const [id, w] = b;
+    add({ pid: id, name: w.name }, 'bowl', { head: `${w.name} dries up runs, not wickets`, num: `${w.economy}`, unit: 'runs an over',
+      body: `Conceding <b>${w.economy} an over</b> puts ${w.name} in the top 20% in ${lab}, but a wicket comes only every ${w.bowl_sr} balls. The job is keeping it tight.`, conf: wc(w) }); }
+  if ((b = best(wq, ([, w]) => w.balls || 0))) { const [id, w] = b;
+    add({ pid: id, name: w.name }, 'bowl', { head: `${w.name} has bowled more than anyone`, num: _n(Math.floor(w.balls / 6)), unit: 'overs bowled',
+      body: `<b>${_n(w.balls)} balls</b> in ${lab}, for ${_n(w.wickets)} wickets at ${w.bowl_avg} and ${w.economy} an over.`, conf: 'High' }); }
+  if (lim) [['death', 'at the death', 'takes more wickets at the death than anyone'], ['middle', 'in the middle overs', 'takes more middle-overs wickets than anyone']].forEach(([k, when, h]) => {
+    const r = best(wq.filter(([, w]) => w.phases && w.phases[k] && w.phases[k].balls >= 120), ([, w]) => w.phases[k].wickets);
+    if (r) { const [id, w] = r, d = w.phases[k];
+      add({ pid: id, name: w.name }, 'bowl', { head: `${w.name} ${h}`, num: `${d.wickets}`, unit: `wickets ${when}`,
+        body: `<b>${d.wickets}</b> of ${w.name}'s ${w.wickets} wickets came ${when}, the most in ${lab}, at ${d.economy} an over.`, conf: _conf(d.balls, 900, 360) }); } });
+  const PS = (c.partnerships || []).filter(s => !_isId(s.n1) && !_isId(s.n2));
+  if (PS.length >= 50) { const n = {}; PS.forEach(s => [[s.p1, s.n1], [s.p2, s.n2]].forEach(([id, nm]) => { (n[id] = n[id] || { pid: id, name: nm, k: 0 }).k++; }));
+    const s = best(Object.values(n), r => r.k);
+    if (s.k >= 4) add(s, 'bat', { head: `${s.name} is in the big partnerships`, num: `${s.k}`, unit: `of the ${PS.length} biggest stands`,
+      body: `<b>${s.k}</b> of the ${PS.length} biggest partnerships in ${lab} had ${s.name} at one end, more than anyone else.`, conf: 'High' }); }
+  if (MU.length) {
+    const long = best(MU, r => r.balls), most = best(MU, r => r.outs);
+    add({ pid: long.batter, name: long.batter_name }, 'bat', { head: `${long.batter_name} and ${long.bowler_name} know each other well`, num: _n(long.balls), unit: 'balls between them',
+      body: `No batter has faced one bowler more in ${lab}: <b>${_n(long.runs)} runs</b> off ${_n(long.balls)} balls for ${long.outs} dismissal${long.outs === 1 ? '' : 's'}.`, conf: 'High' });
+    if (most.outs >= 5) add({ pid: most.bowler, name: most.bowler_name }, 'bowl', { head: `${most.bowler_name} keeps getting ${most.batter_name} out`, num: `${most.outs}`, unit: 'dismissals in one duel',
+      body: `<b>${most.outs} dismissals</b> in ${_n(most.balls)} balls, the most among the long-running duels in ${lab}.`, conf: 'High' });
+  }
+  if (V.length >= 3) {
+    const busy = best(V, v => v.matches), even = best(V.filter(v => v.matches >= 15 && v.chase_win_pct != null), v => -Math.abs(v.chase_win_pct - 50)), drop = best(V.filter(v => v.avg_second), v => v.avg_first - v.avg_second);
+    vadd(busy, { head: `${busy.venue} is the busiest ground`, num: _n(busy.matches), unit: 'matches hosted',
+      body: `<b>${_n(busy.matches)} matches</b> in ${lab}, more than any other ground, with first innings averaging ${busy.avg_first}.`, conf: 'High' });
+    vadd(even, { head: `${even && even.venue} gives neither side an edge`, num: even && `${Math.round(even.chase_win_pct)}%`, unit: 'won batting second',
+      body: even && `Of the matches decided here, the side batting first has won <b>${even.bat_first_win_pct}%</b> and the side batting second <b>${even.chase_win_pct}%</b>, the closest split in ${lab}.`, conf: even && _conf(even.matches, 30, 15) });
+    if (drop && drop.avg_first - drop.avg_second >= (lim ? 15 : 40)) vadd(drop, { head: `${drop.venue} gets harder second time around`, num: `${Math.round(drop.avg_first - drop.avg_second)}`, unit: 'fewer runs in the second innings',
+      body: `The first innings averages <b>${drop.avg_first}</b> and the second <b>${drop.avg_second}</b> over ${drop.matches} matches, the biggest drop in ${lab}.${lim ? ' Chases that end early are part of it.' : ''}`, conf: _conf(drop.matches, 30, 15) });
   }
   return out;
 }
+/* finds that need the season-by-season file, which loads after the page: they join the pool once it's here (any later visit to the Overview) */
+function seasonFinds(c, x) {
+  if (!x || !x.yb || filtersOn()) return [];
+  const lab0 = compLabel(c.meta), lab = sinceLabel(c.meta), P = c.players || {}, BW = c.bowlers || {}, lim = c.meta.format !== 'test', out = [];
+  const best = (rows, f) => rows.reduce((a, r) => (a == null || f(r) > f(a)) ? r : a, null);
+  const sum = (rows, i) => rows.reduce((a, r) => a + r[i], 0);
+  const add = (i, kind, o) => { const name = pName(x, i); if (!_isId(name) && name !== '?') out.push({ pid: pId(x, i), name, kind, conf: 'High', ...o }); };
+  let r;
+  if ((r = best(x.yb, r => r[3]))) { const nm = pName(x, r[0]);
+    add(r[0], 'bat', { head: `${nm} owns the biggest year: ${r[1]}`, num: _n(r[3]), unit: `runs in ${r[1]}`,
+      body: `<b>${_n(r[3])} runs</b> in ${r[5]} innings, with ${r[6]} fift${r[6] === 1 ? 'y' : 'ies'} and ${r[7]} hundred${r[7] === 1 ? '' : 's'}. The most by anyone in a calendar year of ${lab0} in this data.` }); }
+  if ((r = best(x.yb, r => r[9])) && r[9] >= 10) { const nm = pName(x, r[0]);
+    add(r[0], 'bat', { head: `${nm} cleared the rope ${r[9]} times in ${r[1]}`, num: `${r[9]}`, unit: `sixes in ${r[1]}`,
+      body: `<b>${r[9]} sixes</b> from ${_n(r[2])} balls, the most by anyone in a calendar year of ${lab0} in this data.` }); }
+  if ((r = best(x.yw, r => r[4]))) { const nm = pName(x, r[0]);
+    add(r[0], 'bowl', { head: `${nm} had the best wicket-taking year`, num: `${r[4]}`, unit: `wickets in ${r[1]}`,
+      body: `<b>${r[4]} wickets</b> in ${r[1]} at ${(r[3] / r[4]).toFixed(1)} runs each, the most by anyone in a calendar year of ${lab0} in this data.` }); }
+  const span = rows => Math.max(...rows.map(r => r[1])) - Math.min(...rows.map(r => r[1])) + 1;
+  const idx = rows => rows[0][0];
+  const B = Object.values(x._byB || {}).filter(rows => (P[pId(x, idx(rows))] || {}).qualified && sum(rows, 2) >= (lim ? 500 : 2000));
+  if ((r = best(B, span)) && span(r) >= 8) { const ys = r.map(q => q[1]), a = Math.min(...ys), z = Math.max(...ys), nm = pName(x, idx(r));
+    add(idx(r), 'bat', { head: `${nm} has lasted longer than anyone`, num: `${z - a}`, unit: `years from first innings to latest`,
+      body: `${nm} batted in ${lab0} from <b>${a} to ${z}</b>, making ${_n(sum(r, 3))} runs. The longest span of any regular batter in the data.` }); }
+  // the latest two seasons against everything before them
+  const last = +String(c.meta.coverage_to || '').slice(0, 4), part = (rows, now) => rows.filter(q => (q[1] >= last - 1) === now), min = lim ? 200 : 600;
+  const up = B.map(rows => { const n = part(rows, true), o = part(rows, false), nb = sum(n, 2), ob = sum(o, 2);
+    return nb >= min && ob >= min ? { i: idx(rows), n: 100 * sum(n, 3) / nb, o: 100 * sum(o, 3) / ob, nb, runs: sum(n, 3) } : null; }).filter(Boolean);
+  const u = best(up, q => q.n - q.o);
+  if (u && u.n - u.o >= 8) { const nm = pName(x, u.i);
+    add(u.i, 'bat', { head: `${nm} has found another gear`, num: `+${Math.round(u.n - u.o)}`, unit: 'on their earlier strike rate', conf: _conf(u.nb, 600, 200),
+      body: `Since ${last - 1} they strike at <b>${u.n.toFixed(1)}</b>, up from ${u.o.toFixed(1)} before that, over ${_n(u.runs)} runs. The biggest jump among regular ${lab0} batters.` }); }
+  const W = Object.values(x._byW || {}).filter(rows => (BW[pId(x, idx(rows))] || {}).qualified).map(rows => { const n = part(rows, true), o = part(rows, false), nb = sum(n, 2), ob = sum(o, 2);
+    return nb >= min * 1.5 && ob >= min * 1.5 ? { i: idx(rows), n: 6 * sum(n, 3) / nb, o: 6 * sum(o, 3) / ob, nb, w: sum(n, 4) } : null; }).filter(Boolean);
+  const t = best(W, q => q.o - q.n);
+  if (t && t.o - t.n >= .4) { const nm = pName(x, t.i);
+    add(t.i, 'bowl', { head: `${nm} is harder to hit than before`, num: t.n.toFixed(2), unit: `runs an over since ${last - 1}`, conf: _conf(t.nb, 900, 300),
+      body: `Down from ${t.o.toFixed(2)} an over in earlier years to <b>${t.n.toFixed(2)}</b>, with ${t.w} wickets in that time. The biggest improvement among regular ${lab0} bowlers.` }); }
+  const yrs = []; for (const tm in (x.teams || {})) ((x.teams[tm] || {}).years || []).forEach(q => { if (q[1] >= 8) yrs.push([tm, ...q]); });
+  const ty = best(yrs, q => q[3] / q[2] + q[2] / 1e4);
+  if (ty) out.push({ kind: 'team', name: ty[0], go: ['team', ty[0]], conf: 'High', head: `${ty[0]} had the best year: ${ty[1]}`, num: `${ty[3]}/${ty[2]}`, unit: `won in ${ty[1]}`,
+    body: `<b>${ty[3]} wins from ${ty[2]} matches</b> (${Math.round(100 * ty[3] / ty[2])}%), the best year by any ${lab0} side that played at least eight in this data.` });
+  return out;
+}
+
 /* a fresh shuffle each time the Overview is drawn. In internationals, finds about full-member
    players lead so the card isn't mostly associates. */
 const FULL_MEMBERS = new Set(['India', 'Australia', 'England', 'South Africa', 'New Zealand', 'Pakistan', 'Sri Lanka', 'West Indies', 'Bangladesh', 'Zimbabwe', 'Afghanistan', 'Ireland']);
 let _picks = [];
 const _teamOf = (c, t) => t.kind === 'team' ? t.name : t.kind === 'venue' ? null : ((((t.kind === 'bowl' ? c.bowlers : c.players) || {})[t.pid]) || {}).team;
 function shufflePicks(c) {
-  const all = discoveries(c), good = all.filter(t => t.conf !== 'Low'), pool = good.length >= 6 ? good : all, seen = new Set();
+  const all = discoveries(c).concat(seasonFinds(c, xNow())), good = all.filter(t => t.conf !== 'Low'), pool = good.length >= 6 ? good : all, seen = new Set();
   const fm = t => c.meta.intl && t.kind !== 'venue' && !FULL_MEMBERS.has(_teamOf(c, t)) ? 1 : 0;
   _picks = pool.map(t => [fm(t), Math.random(), t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2])
     .filter(t => { const k = t.pid || t.name; return !seen.has(k) && seen.add(k); });
