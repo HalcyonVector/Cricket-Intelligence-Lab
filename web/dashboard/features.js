@@ -228,7 +228,7 @@ function filterBanner() {
   const m = meta(state.cohort), bits = [];
   if (state.fm && fmAvailable()) bits.push('matches between ICC full members only');
   if (state.since) bits.push(`${state.since}–${String(m.coverage_to || '').slice(0, 4)}`);
-  return `<div class="cov sinceban"><b>Showing ${bits.join(', ')}.</b> Totals, rates, percentiles and archetypes are recomputed for this selection; advanced metrics, similar players and matchup lists on profiles stay unfiltered. <a href="#" class="clrsince">Clear filters</a></div>`;
+  return `<div class="cov sinceban"><b>Showing ${bits.join(', ')}.</b> Totals, rates, percentiles and archetypes are recomputed for this selection; advanced metrics, similar players and matchup lists on profiles stay unfiltered. <button type="button" class="clrsince">Clear filters</button></div>`;
 }
 function _wireClear(b) { b.querySelector('.clrsince').onclick = e => { e.preventDefault(); state.since = 0; state.fm = false; render(); }; }
 /* Run a view against the filtered cohort (swapped in only for the synchronous render). */
@@ -420,7 +420,7 @@ function rollingSVG(rows, def, n) {
   const X = i => padL + (i - 1) / Math.max(1, rows.length - 1) * (W - padL - padR), Y = v => H - padB - (v - y0) / ((y1 - y0) || 1) * (H - padT - padB);
   let g = axisTicksSVG(null, Y, null, [y0, y1], [padL, padT, W - padR, H - padB]);
   let lastYr = null, lastX = -99;
-  rows.forEach((r, i) => { if (r[0] !== lastYr) { const x = X(i + 1); g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#1D2026"/>`; if (x - lastX > 34) { g += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#8A6A5C" font-size="9">${r[0]}</text>`; lastX = x; } lastYr = r[0]; } });
+  rows.forEach((r, i) => { if (r[0] !== lastYr) { const x = X(i + 1); g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#1D2026"/>`; if (x - lastX > 34) { g += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#A0A3AC" font-size="9">${r[0]}</text>`; lastX = x; } lastYr = r[0]; } });
   if (all != null) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(all).toFixed(1)}" y2="${Y(all).toFixed(1)}" stroke="#5a5d66" stroke-dasharray="4 4"><title>Whole career: ${all.toFixed(def.d)}</title></line>`;
   g += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#F2B24C" stroke-width="2"/>`;
   const best = pts.reduce((a, p) => (def.low ? p[1] < a[1] : p[1] > a[1]) ? p : a, pts[0]), lastP = pts[pts.length - 1];
@@ -546,7 +546,7 @@ bowlerProfile = function (id) {
   const shRows = ['powerplay', 'middle', 'death'].filter(k => sh[k]).map(k => `<div class="minibar norank"><span style="text-transform:capitalize">${k}</span><div class="bar"><span style="width:${sh[k]}%"></span></div><span class="num">${sh[k]}%</span></div>`).join('');
   g.appendChild($(`<div class="panel s4"><h2>When they bowl <span class="r">share of balls</span></h2>${shRows || '<span class="note">Phase data applies to limited-overs cohorts.</span>'}${b.archetype ? `<div class="note" style="margin-top:8px"><b style="color:var(--ink)">${esc(b.archetype)}:</b> ${esc(GLOSSARY[b.archetype.toLowerCase()] || '')}</div>` : ''}</div>`));
   const sims = (b.similar || []).map(s => `<div class="ledrow">${pidLink(s.pid, s.name, true)}<span class="num muted">${(s.score * 100).toFixed(0)}%</span></div>`).join('');
-  g.appendChild($(`<div class="panel s4"><h2>Most similar</h2>${sims || '<span class="note">n/a (needs rate qualifier)</span>'}<div class="note" style="margin-top:6px">Cosine similarity on economy, strike rate, dot % and boundary %.</div></div>`));
+  g.appendChild($(`<div class="panel s4"><h2>Most similar</h2>${sims || '<span class="note">n/a (needs rate qualifier)</span>'}<div class="note" style="margin-top:6px">Closest economy, strike rate, dot % and boundary %, each measured against the rest of the competition</div></div>`));
   w.appendChild(g);
 
   if (b.qualified) {
@@ -631,7 +631,7 @@ function matchesView(app) {
     box.appendChild(q);
     const list = q.querySelector('#ml');
     const draw = f => { list.innerHTML = x.recent.filter(mt => !f || (mt.teams.join(' ') + ' ' + (mt.venue || '')).toLowerCase().includes(f)).map(mt =>
-      `<a class="mrow" ${goAttr('match', mt.id)}><span class="dim num">${esc(mt.date)}</span><span><b>${esc(mt.teams[0])}</b> <span class="dim">vs</span> <b>${esc(mt.teams[1])}</b>${mt.stage ? ` <span class="badge">${esc(mt.stage)}</span>` : ''}<div class="dim" style="font-size:11.5px">${esc(mt.venue || '')}</div></span><span class="mres">${esc(resultText(mt))}<div class="dim num" style="font-size:11.5px">${mt.inns.map(i => `${i.runs}/${i.wkts}`).join(' · ')}</div></span></a>`).join('') || '<span class="note">No matches match.</span>'; wireLinks(list); };
+      `<a class="mrow" ${goAttr('match', mt.id)}><span class="dim num">${esc(mt.date)}</span><span><b>${esc(mt.teams[0])}</b> <span class="dim">vs</span> <b>${esc(mt.teams[1])}</b>${mt.stage ? ` <span class="badge">${esc(mt.stage)}</span>` : ''}<div class="dim" style="font-size:12px">${esc(mt.venue || '')}</div></span><span class="mres">${esc(resultText(mt))}<div class="dim num" style="font-size:12px">${mt.inns.map(i => `${i.runs}/${i.wkts}`).join(' · ')}</div></span></a>`).join('') || '<span class="note">No matches match.</span>'; wireLinks(list); };
     draw(''); q.querySelector('#mq').oninput = e => draw(e.target.value.toLowerCase().trim());
   });
 }
@@ -740,7 +740,7 @@ function matchDetail(app, x, id) {
   back.querySelector('#mback').onclick = () => { state.match = null; render(); };
   app.appendChild($(`<div style="margin-top:10px"><h1 style="margin:0">${esc(mt.teams[0])} <span class="dim">vs</span> ${esc(mt.teams[1])}</h1><p class="sub">${esc(mt.date)} · <a ${goAttr('venue', (mt.venue || '').split(',')[0].trim())}>${esc(mt.venue || '')}</a>${mt.stage ? ' · ' + esc(mt.stage) : ''} · toss: ${esc(mt.toss[0] || '-')} chose to ${esc(mt.toss[1] || '-')}</p>${(window.CIL_REBUILT || []).includes(String(mt.id)) ? `<div class="covnote">${COV_ICON}<span>Rebuilt from ESPNcricinfo's ball-by-ball commentary: Cricsheet ${covLink(CS_AFG, 'withholds')} Afghanistan's matches.</span></div>` : ''}</div>`));
   const g = $('<div class="grid bento"></div>');
-  g.appendChild($(`<div class="panel s12" style="background:linear-gradient(120deg,rgba(229,154,47,.13),transparent)"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:17px">${esc(resultText(mt))}</h2><div class="row" style="gap:16px;flex-wrap:wrap">${mt.inns.map((i, k) => `<span class="num"><span class="sw" style="background:${INN_COL[k % 4]};display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>${esc(i.team || '')} <b>${i.runs}/${i.wkts}</b> <span class="dim">(${i.overs.length} ov)</span></span>`).join('')}</div></div></div>`));
+  g.appendChild($(`<div class="panel s12" style="background:linear-gradient(120deg,rgba(229,154,47,.13),transparent)"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:18px">${esc(resultText(mt))}</h2><div class="row" style="gap:16px;flex-wrap:wrap">${mt.inns.map((i, k) => `<span class="num"><span class="sw" style="background:${INN_COL[k % 4]};display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>${esc(i.team || '')} <b>${i.runs}/${i.wkts}</b> <span class="dim">(${i.overs.length} ov)</span></span>`).join('')}</div></div></div>`));
   if (mt.elo) { const [ra, rb] = mt.elo, pa = eloWinPct(ra, rb), fav = pa >= 50 ? 0 : 1, won = mt.winner ? mt.winner === mt.teams[fav] : null;
     g.appendChild($(`<div class="panel s12"><h2>Before the match <span class="r">Elo ratings</span></h2><div class="row" style="gap:18px;flex-wrap:wrap;align-items:center"><span><b>${esc(mt.teams[0])}</b> ${ra}</span><span><b>${esc(mt.teams[1])}</b> ${rb}</span><span class="dim">${esc(mt.teams[fav])} favoured, ${Math.round(Math.max(pa, 100 - pa))}% from ratings alone${won == null ? '' : won ? ' · the favourite won' : ' · an upset'}</span></div></div>`)); }
   const wpSlot = $('<div class="panel s12" style="display:none"></div>'); g.appendChild(wpSlot);
@@ -983,11 +983,11 @@ function teamDetail(app, x, name) {
       return recentIds.has(String(m[1])) ? `<a class="mrow" ${goAttr('match', m[1])}>${txt}</a>` : `<div class="mrow">${txt}</div>`; };
     const lead = (rows, bowl, tm) => rows && rows.length ? rows.map(r => `<div class="ledrow">${pidLink(pId(x, r[0]), pName(x, r[0]), bowl)}<span class="num">${bowl ? `${r[1]} <span class="dim">wkts</span>` : `${r[1].toLocaleString()} <span class="dim">(SR ${(100 * r[1] / r[2]).toFixed(0)})</span>`}</span></div>`).join('') : '<span class="note">-</span>';
     const ms = v ? v.m : [];
-    vs.innerHTML = `<h2>${esc(name)} <span class="dim">vs</span> ${esc(opp)}</h2><div class="row" style="gap:18px;margin:6px 0 12px"><div><div class="dim" style="font-size:11px">PLAYED</div><b class="num" style="font-size:22px">${h[1]}</b></div><div><div class="dim" style="font-size:11px">${esc(name.toUpperCase())}</div><b class="num pos" style="font-size:22px">${h[2]}</b></div><div><div class="dim" style="font-size:11px">${esc(opp.toUpperCase())}</div><b class="num neg" style="font-size:22px">${h[3]}</b></div></div>
+    vs.innerHTML = `<h2>${esc(name)} <span class="dim">vs</span> ${esc(opp)}</h2><div class="row" style="gap:18px;margin:6px 0 12px"><div><div class="dim" style="font-size:11px">Played</div><b class="num" style="font-size:24px">${h[1]}</b></div><div><div class="dim" style="font-size:11px">${esc(name)}</div><b class="num pos" style="font-size:24px">${h[2]}</b></div><div><div class="dim" style="font-size:11px">${esc(opp)}</div><b class="num neg" style="font-size:24px">${h[3]}</b></div></div>
       <div class="bar" style="height:8px;margin-bottom:12px"><span style="width:${h[1] ? 100 * h[2] / h[1] : 0}%;background:var(--pos)"></span></div>
-      ${v ? `<div class="h2hlead"><div><div class="dim h2hk">MOST RUNS FOR ${esc(name.toUpperCase())}</div>${lead(v.bat, false)}</div><div><div class="dim h2hk">MOST WICKETS FOR ${esc(name.toUpperCase())}</div>${lead(v.bowl, true)}</div>
-        ${other ? `<div><div class="dim h2hk">MOST RUNS FOR ${esc(opp.toUpperCase())}</div>${lead(other.bat, false)}</div><div><div class="dim h2hk">MOST WICKETS FOR ${esc(opp.toUpperCase())}</div>${lead(other.bowl, true)}</div>` : ''}</div>` : ''}
-      ${ms.length ? `<div class="dim h2hk" style="margin-top:12px">EVERY MEETING <span style="text-transform:none;letter-spacing:0">(${esc(name)}'s score first)</span></div><div class="h2hm">${ms.slice(0, 10).map(mrow).join('')}</div>${ms.length > 10 ? `<button class="pill h2hmore" style="margin-top:8px">Show all ${ms.length}</button>` : ''}` : '<span class="note">No meetings found.</span>'}
+      ${v ? `<div class="h2hlead"><div><div class="dim h2hk">Most runs for ${esc(name)}</div>${lead(v.bat, false)}</div><div><div class="dim h2hk">Most wickets for ${esc(name)}</div>${lead(v.bowl, true)}</div>
+        ${other ? `<div><div class="dim h2hk">Most runs for ${esc(opp)}</div>${lead(other.bat, false)}</div><div><div class="dim h2hk">Most wickets for ${esc(opp)}</div>${lead(other.bowl, true)}</div>` : ''}</div>` : ''}
+      ${ms.length ? `<div class="dim h2hk" style="margin-top:12px">Every meeting <span style="text-transform:none;letter-spacing:0">(${esc(name)}'s score first)</span></div><div class="h2hm">${ms.slice(0, 10).map(mrow).join('')}</div>${ms.length > 10 ? `<button class="pill h2hmore" style="margin-top:8px">Show all ${ms.length}</button>` : ''}` : '<span class="note">No meetings found.</span>'}
       <a class="pill" style="margin-top:10px;display:inline-block" ${goAttr('team', opp)}>${esc(opp)} page →</a>`;
     const more = vs.querySelector('.h2hmore'); if (more) more.onclick = () => { vs.querySelector('.h2hm').innerHTML = ms.map(mrow).join(''); more.remove(); wireLinks(vs); };
     wireLinks(vs); };
@@ -1016,7 +1016,7 @@ function trendLineSVG(series, opt) {
   const X = x => padL + (x - x0) / ((x1 - x0) || 1) * (W - padL - padR), Y = y => H - padB - (y - y0) / ((y1 - y0) || 1) * (H - padT - padB);
   let g = axisTicksSVG(null, Y, null, [y0, y1], [padL, padT, W - padR, H - padB]);
   const step = Math.max(1, Math.ceil((x1 - x0) / 7));
-  for (let x = x0; x <= x1; x += step) g += `<text x="${X(x).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#8A6A5C" font-size="9">${x}</text>`;
+  for (let x = x0; x <= x1; x += step) g += `<text x="${X(x).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#A0A3AC" font-size="9">${x}</text>`;
   if (opt.ref != null) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(opt.ref).toFixed(1)}" y2="${Y(opt.ref).toFixed(1)}" stroke="#5a5d66" stroke-dasharray="4 4"/>`;
   for (const s of series) {
     g += `<polyline points="${s.pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
@@ -1052,7 +1052,7 @@ function trendsView(app) {
     let hl = '';
     if (full.length >= 6) {
       const a = full.slice(0, 3), b = full.slice(-3), span = rs => `${rs[0].yr}–${rs[rs.length - 1].yr}`;
-      const kp = (lab, f, fmt) => `<div class="s3"><div class="panel kpi" style="padding:12px"><div class="l">${lab}</div><div class="n" style="font-size:20px">${fmt(f(b))}</div><div class="dim" style="font-size:11.5px">${fmt(f(a))} in ${span(a)}</div></div></div>`;
+      const kp = (lab, f, fmt) => `<div class="s3"><div class="panel kpi" style="padding:12px"><div class="l">${lab}</div><div class="n" style="font-size:20px">${fmt(f(b))}</div><div class="dim" style="font-size:12px">${fmt(f(a))} in ${span(a)}</div></div></div>`;
       hl = `<p class="sub" style="margin:4px 0 8px">${span(b)} compared with ${span(a)}:</p><div class="grid bento">`
         + kp(test ? 'Runs per over' : 'Run rate', rs => rr(sum(rs, 'runs'), sum(rs, 'balls')), v => v.toFixed(2))
         + kp('First-innings total', rs => sum(rs, 'inn1_runs') / Math.max(1, sum(rs, 'inn1_n')), v => v.toFixed(1))
@@ -1266,7 +1266,7 @@ matchupsView = function (app) {
   const c = cur();
   if (c.meta.intl) setTimeout(() => { const h = app.querySelector('.sub'); if (h && !app.querySelector('.covnote')) h.insertAdjacentHTML('afterend', covNote(c, 'afg')); }, 0);
   if (!(state.fm && meta(c.meta.key).intl)) return _matchupsView(app);
-  const intro = $(`<div><h1>Matchup Intelligence</h1><p class="sub">Any batter vs any bowler, <b>matches between full members only</b>. <span id="mucount" class="dim">Loading…</span></p></div>`);
+  const intro = $(`<div><h1>Matchups</h1><p class="sub">Any batter vs any bowler, <b>matches between full members only</b>. <span id="mucount" class="dim">Loading…</span></p></div>`);
   app.appendChild(intro);
   getMatchups(c, st => { if (state.view !== 'matchups' || cur() !== c || !intro.parentNode) return;
     const all = st.rows || c.matchups_top; intro.querySelector('#mucount').textContent = `${all.length.toLocaleString()} pairs with ${st.min}+ balls.`;
@@ -1536,6 +1536,7 @@ homeView = function (app) {
   const c = cur(), key = c.meta.key, slot = $('<div class="grid bento homex" style="margin-top:13px"></div>');
   const first = app.firstElementChild; if (first && first.nextSibling) app.insertBefore(slot, first.nextSibling); else app.appendChild(slot);
   slot.before($(`<div style="margin-top:10px">${covNote(c, 'site')}</div>`));
+  app.prepend($(`<h1 class="sr-only">${esc(compLabel(c.meta))} overview</h1>`));
   ensureHome(key, x => {
     if (!x || dataKey() !== key) { slot.remove(); return; }
     setTimeout(() => { if (dataKey() === key) ensureExtras(key, () => {}); }, 2500); // warm the full file for other views
@@ -1629,7 +1630,7 @@ setupSearch = function () {
       out.sort((a, b) => b[3] - a[3]);
       if (!out.length) return;
       res.querySelectorAll('.muted, .sr-x').forEach(m => m.remove()); // a repeated query must not append twice
-      res.insertAdjacentHTML('beforeend', out.slice(0, 6).map(o => `<div class="sr sr-x" data-pid="${esc(o[1])}" data-k="${esc(o[2])}" data-b="${o[4] ? 1 : 0}"><span class="srt">OTHER</span>${esc(o[0])} <span class="dim">· ${esc(cohortLabel(o[2]))} · ${esc([o[5][1] ? o[5][1].toLocaleString() + ' runs' : '', o[5][2] ? o[5][2] + (o[5][2] === 1 ? ' wkt' : ' wkts') : ''].filter(Boolean).join(', '))}</span></div>`).join(''));
+      res.insertAdjacentHTML('beforeend', out.slice(0, 6).map(o => `<div class="sr sr-x" data-pid="${esc(o[1])}" data-k="${esc(o[2])}" data-b="${o[4] ? 1 : 0}"><span class="srt">Other</span>${esc(o[0])} <span class="dim">· ${esc(cohortLabel(o[2]))} · ${esc([o[5][1] ? o[5][1].toLocaleString() + ' runs' : '', o[5][2] ? o[5][2] + (o[5][2] === 1 ? ' wkt' : ' wkts') : ''].filter(Boolean).join(', '))}</span></div>`).join(''));
       res.style.display = 'block';
       res.querySelectorAll('.sr-x').forEach(d => d.onclick = () => { res.style.display = 'none'; inp.value = '';
         state.cohort = d.dataset.k; state.player = d.dataset.b === '1' ? null : d.dataset.pid; state.bowler = d.dataset.b === '1' ? d.dataset.pid : null;
@@ -1867,7 +1868,7 @@ document.addEventListener('click', e => {
     const target = parseFloat(m[2].replace(/,/g, '')); if (!isFinite(target) || Math.abs(target) < 2) return;
     const dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(','), t0 = performance.now(), dur = 700;
     const fmt = v => { let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); return m[1] + s + m[3]; };
-    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); // a frame can start before t0
       el.textContent = fmt(target * e); if (k < 1) requestAnimationFrame(step); else el.textContent = raw; };
     requestAnimationFrame(step);
   }
@@ -1897,6 +1898,34 @@ document.addEventListener('click', e => {
   new MutationObserver(() => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; scan(app); }); })
     .observe(app, { childList: true, subtree: true });
   scan(app);
+})();
+
+/* ---------- chart text: charts scale with their panel, so set their labels to 11-13px as shown on
+   screen, then thin out rows of labels that would touch, evenly ---------- */
+(function () {
+  const app = document.getElementById('app'); if (!app) return;
+  function fit(svg) {
+    const m = svg.getScreenCTM(); if (!m || !m.a || svg.querySelector('.netn')) return;
+    const T = [...svg.querySelectorAll('text')]; if (!T.length) return;
+    T.forEach(t => { if (!t.dataset.fs) t.dataset.fs = t.getAttribute('font-size') || parseFloat(getComputedStyle(t).fontSize);
+      const shown = t.dataset.fs * m.a; t.style.visibility = '';
+      t.style.fontSize = +t.dataset.fs > 12 ? '' : (Math.max(11, Math.min(13, shown)) / m.a).toFixed(2) + 'px'; });
+    const rows = {};
+    T.forEach(t => { if (!t.getAttribute('transform')) (rows[t.getAttribute('y')] = rows[t.getAttribute('y')] || []).push([t, t.getBoundingClientRect()]); });
+    Object.values(rows).forEach(R => {
+      if (R.length < 3) return;
+      R.sort((a, b) => a[1].left - b[1].left);
+      const fits = n => { const K = R.filter((_, i) => i % n === 0); return K.every((k, i) => !i || k[1].left >= K[i - 1][1].right + 4); };
+      let n = 1; while (n < R.length && !fits(n)) n++;
+      R.forEach(([t], i) => { if (i % n) t.style.visibility = 'hidden'; });
+    });
+  }
+  let pend = 0;
+  const all = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; app.querySelectorAll('svg[viewBox]').forEach(fit); }); };
+  new MutationObserver(all).observe(app, { childList: true, subtree: true });
+  window.addEventListener('resize', all);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  all();
 })();
 
 /* ---------- keyboard access: anything that opens on click but isn't a link or button (cards, chips,

@@ -8,7 +8,7 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Dashboard overview for the Indian Premier League: a discovery about Sunil Narine with his photo, his career line and the headline number, then matches, runs, sixes and wickets at a glance, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
+![Dashboard overview for the Indian Premier League: a discovery about V Kohli, the top run-scorer with 9,346, with a photo and career line, then matches, runs, sixes and wickets at a glance, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
 ![IPL 2026 season review: Royal Challengers Bengaluru as champions with the final's scores, the season's best innings, best spell, most sixes and scoring rate, and the top run-scorers and wicket-takers](docs/screenshots/season.png)
 
@@ -230,7 +230,7 @@ pip install playwright && python -m playwright install chromium && python tests/
 
 - **Pipeline tests:** run a synthetic Cricsheet zip through ingest and the full build, then check every output file, including the full-members versions.
 - **Data audit (about 650,000 checks across 49 competitions and their full-members versions):** season totals add up to career totals, phase balls never exceed total balls, matchup players exist, record holders match the leaderboards, venue runs never exceed competition runs, full-members figures never exceed all-match figures, season trends add up to the competition, every player's innings log adds up to their totals, and every rivalry pair is complete and consistent. The weekly build won't publish if any check fails.
-- **Browser test:** opens 39 pages in headless Chromium against the real data and fails on any JavaScript error, blank panel, broken value, or page that changes once all its data has loaded. It also runs on the exact files about to be published, and the site isn't updated if any page fails.
+- **Browser test:** opens 39 pages in headless Chromium against the real data and fails on any JavaScript error, blank panel, broken value, page that changes once all its data has loaded, or headline number that doesn't settle on its true value after counting up. It also runs on the exact files about to be published, and the site isn't updated if any page fails.
 
 All three run in CI on every push.
 

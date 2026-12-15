@@ -66,9 +66,9 @@ nav.shrink{padding:11px 34px;background:rgba(14,15,18,.88);border-color:var(--li
 
 /* hero */
 .hero{text-align:center;padding:140px 30px 20px;position:relative;z-index:2;max-width:1120px;margin:0 auto}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line2);padding:7px 16px;border-radius:999px}
+.eyebrow{display:block;font:500 15px var(--sans);color:var(--muted)}
 .eyebrow:empty{display:none}
-.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ember)}
+.eyebrow .dot{display:none}
 .hero h1{font-size:clamp(42px,7.4vw,92px);margin:26px auto 0;color:#F4F5F6}
 .hero h1 .l{display:block}
 .disp-i{font-style:italic;font-weight:400;color:var(--gold)}
@@ -201,7 +201,7 @@ footer a{color:var(--muted)}
   nav{padding:14px 18px;gap:8px}
   nav.shrink{padding:10px 18px}
   .btn{padding:11px 18px}
-  .eyebrow{letter-spacing:.1em;font-size:11px;padding:7px 13px}
+  .eyebrow{font-size:14px}
   .navlinks a.btn-primary{padding:10px 16px}
   .statgrid .n{font-size:clamp(26px,9vw,40px)}
 }
@@ -215,7 +215,7 @@ footer a{color:var(--muted)}
 }
 .statgrid{padding-bottom:40px!important}
 .covrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;border-top:1px solid var(--line);padding:22px 0 30px}
-.covrow .ck{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin-bottom:6px}
+.covrow .ck{font-size:11px;color:var(--ember);margin-bottom:6px}
 .covrow .cv{font-size:13.5px;line-height:1.55;color:var(--muted)}
 .covrow a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);white-space:nowrap}
 @media(max-width:860px){.covrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
@@ -247,7 +247,7 @@ footer a{color:var(--muted)}
   <figure class="heroshot rise" style="--d:.45s">
     <picture>
       <source media="(max-width:700px)" srcset="shots/compare-m.webp" width="780" height="1680">
-      <img src="shots/compare-d.webp" width="1520" height="895" alt="Comparison Lab with two batters selected, V Kohli and RG Sharma: a percentile radar chart beside a table of runs, average, strike rate and other measures.">
+      <img src="shots/compare-d.webp" width="1520" height="895" alt="Compare page with two batters selected, V Kohli and RG Sharma: a percentile radar chart beside a table of runs, average, strike rate and other measures.">
     </picture>
     <figcaption><b>Compare.</b> Up to four players on one radar, with the bowlers they have all faced.</figcaption>
   </figure>
@@ -259,11 +259,11 @@ footer a{color:var(--muted)}
     <div class="shead reveal"><h2>What's in the dashboard</h2><p>Pick a competition first. Every page after that is about the players and matches in it.</p></div>
     <div class="bento">
       <div class="card span3 reveal">
-        <div class="thumb"><img src="shots/outlier-d.webp" width="745" height="535" loading="lazy" alt="Scatter plot of every rated batter by average and strike rate, with outliers in red."></div>
+        <div class="thumb"><img src="shots/outlier-d.webp" width="963" height="659" loading="lazy" alt="Scatter plot of every rated batter by average and strike rate, with outliers in red."></div>
         <div class="cb"><h3>Outliers</h3><p>Average against strike rate for every rated batter. The red dots are the ones furthest from the pack.</p></div>
       </div>
       <div class="card span3 reveal" style="--d:.06s">
-        <div class="thumb"><img src="shots/research-d.webp" width="1520" height="970" loading="lazy" alt="Research Lab scatter plot of 60 batters with a dashed trend line and a list of flagged outliers."></div>
+        <div class="thumb"><img src="shots/research-d.webp" width="1520" height="970" loading="lazy" alt="Research Lab scatter plot of 75 batters with a dashed trend line and a list of flagged outliers."></div>
         <div class="cb"><h3>Research lab</h3><p>Put any stat on either axis. Players far from the trend line are listed with how many standard deviations out they are.</p></div>
       </div>
       <div class="card span2 reveal">

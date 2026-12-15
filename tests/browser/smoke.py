@@ -114,6 +114,30 @@ def late_data(pg):
     return [f"changes once all data has loaded: {before[i:i + 3]} became {after[i:i + 3]}"]
 
 
+# Pages whose big numbers count up. The other checks run with reduced motion, which skips that, so
+# these are read once with motion on: what it settles on must be the number shown without it.
+COUNTED = [
+    ("batter profile", "/dashboard/index.html#c=t20i_men&p=ba607b88"),
+    ("bowler profile", "/dashboard/index.html#c=t20i_men&v=bowlers&b=249d60c9"),
+    ("team page", "/dashboard/index.html#c=t20i_men&v=teams&tm=India"),
+    ("trends", "/dashboard/index.html#c=t20i_men&v=trends"),
+    ("overview", "/dashboard/index.html#c=t20i_men"),
+]
+
+
+def counted_numbers(browser, path):
+    """The tiles' numbers without motion, and after the count-up has finished."""
+    out = []
+    for motion in ("reduce", "no-preference"):
+        pg = browser.new_page(viewport={"width": 1280, "height": 2400}, reduced_motion=motion)
+        pg.goto(BASE + path)
+        pg.wait_for_selector("#app .kpi .n, #app .gl-v", timeout=30000)
+        pg.wait_for_timeout(3000)
+        out.append(pg.evaluate("[...document.querySelectorAll('#app .kpi .n, #app .gl-v')].map(e => e.textContent.trim())"))
+        pg.close()
+    return out
+
+
 def check(browser, path, sel):
     """Open one page fresh (no cache) and return what is wrong with it."""
     pg, errs = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"), []
@@ -145,6 +169,12 @@ def main():
                 print(("FAIL " if errs else "ok   ") + name + ("" if not errs else f"  -> {errs}"), flush=True)
                 if errs:
                     failures.append(name)
+            for name, path in COUNTED:
+                still, moved = counted_numbers(b, path)
+                ok = bool(still) and still == moved
+                print(("ok   " if ok else "FAIL ") + f"numbers after counting up, {name}" + ("" if ok else f"  -> {still} became {moved}"), flush=True)
+                if not ok:
+                    failures.append(f"numbers, {name}")
             b.close()
     finally:
         srv.terminate()
