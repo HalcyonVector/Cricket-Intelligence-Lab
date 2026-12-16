@@ -78,20 +78,23 @@ def main():
         # season rows (time window, form charts, milestones) add up to the competition totals
         if x:
             pid_of = [p[0] for p in x["p"]]
-            sb, sw = defaultdict(lambda: [0, 0, 0]), defaultdict(lambda: [0, 0, 0])
+            sb, sw = defaultdict(lambda: [0, 0, 0]), defaultdict(lambda: [0, 0, 0, 0])
             for r in x["yb"]:
                 a = sb[pid_of[r[0]]]; a[0] += r[2]; a[1] += r[3]; a[2] += r[5]
             for r in x["yw"]:
-                a = sw[pid_of[r[0]]]; a[0] += r[2]; a[1] += r[3]; a[2] += r[4]
+                a = sw[pid_of[r[0]]]; a[0] += r[2]; a[1] += r[3]; a[2] += r[4]; a[3] += r[5]
             for pid, p in P.items():
                 s = sb.get(pid, [0, 0, 0])
                 check("season batting = competition totals", (s[0], s[1]) == (p["balls"], p["runs"]),
                       tag(pid, f"seasons {s[0]}b/{s[1]}r vs {p['balls']}b/{p['runs']}r"))
                 check("season innings = competition innings", s[2] == p.get("innings", s[2]), tag(pid, f"{s[2]} vs {p.get('innings')}"))
             for pid, b in B.items():
-                s = sw.get(pid, [0, 0, 0])
+                s = sw.get(pid, [0, 0, 0, 0])
                 check("season bowling = competition totals", (s[0], s[2]) == (b["balls"], b["wickets"]),
                       tag(pid, f"seasons {s[0]}b/{s[2]}w vs {b['balls']}b/{b['wickets']}w"))
+                if s[0]:    # runs conceded: the same rule (no byes or leg-byes) in both files
+                    check("season economy = competition economy", abs(6 * s[1] / s[0] - b["economy"]) < 0.0051,
+                          tag(pid, f"seasons {6 * s[1] / s[0]:.2f} vs {b['economy']}"))
             # full-members-only can never exceed all matches
             if x.get("fm"):
                 fb = defaultdict(lambda: [0, 0])

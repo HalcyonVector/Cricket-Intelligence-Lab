@@ -31,6 +31,7 @@ From the data, using complete seasons up to 2025:
 - **The toss barely matters.** Across every decided match in the data, the toss winner won **50.8%** of T20s (14,763 matches), **49.5%** of ODIs (5,258) and **52.5%** of Tests (2,154).
 - **Most men's T20Is are no longer between the top teams.** Before 2019, **58%** of men's T20Is were between two ICC full members (535 of 927). After the ICC gave every member T20I status, that fell to **23%** (733 of 3,148). Raw leaderboards fill up with figures built against associate nations, which is why the dashboard has a "full members only" switch that rebuilds every view from full-member matches only.
 - **A small counting rule moved career totals.** The first version counted a batter's balls the way a bowler's are counted, leaving out no-balls. Batters do get the runs and the ball off a no-ball, so their totals were too low. With that fixed, Alastair Cook's Test runs in the data are **12,472**, matching his official total, and a 650,000-check audit now guards every weekly build.
+- **Byes were being charged to bowlers.** Bowling averages first counted every run scored off a bowler's deliveries, including byes and leg-byes, which cricket does not hold against them. That made Test averages more than a run too high. With it fixed, Stuart Broad's **604** Test wickets come at **27.68** (29.10 before) and Mitchell Starc's **460** at **25.97** (27.34 before), both matching their official averages, and Broad's 2015 Trent Bridge spell reads 8 for 15 again instead of 8 for 26.
 - **Afghanistan was missing from its own record.** Cricsheet stopped publishing Afghanistan's matches, so the team's numbers stopped growing. Restoring **389** matches (292 from Cricsheet's archived files, 97 rebuilt ball by ball from ESPNcricinfo and checked against the published totals) puts Afghanistan at **175** men's T20Is with **107** wins, and Rashid Khan at **204** T20I wickets.
 - **Venue splits needed a competition filter.** A player's "by venue" table first mixed every competition they'd played, which made Rohit Sharma's T20I record at Wankhede include his IPL games there. Venue splits are now per competition.
 
@@ -88,7 +89,7 @@ From the data, using complete seasons up to 2025:
 ### Cleaning and method
 
 - **Loading:** each match file is streamed into SQLite as one row per delivery, with the phase (powerplay, middle, death), the chase state (target, runs required, balls left) and the result attached to each ball.
-- **Batting** counts every delivery except wides, so runs and balls off no-balls count. **Bowling balls** exclude wides and no-balls.
+- **Batting** counts every delivery except wides, so runs and balls off no-balls count. **Bowling balls** exclude wides and no-balls. **Runs conceded** are runs off the bat plus wides and no-balls; byes, leg-byes and penalty runs count for the team but not against the bowler.
 - **Qualifiers:** counting stats include everyone. Rate stats, percentiles and archetypes need a format-aware minimum (60 balls in T20, 150/120 in ODIs, 300 in Tests), and outlier flags need three times that.
 - **Era-adjusted index:** a batter's runs against what an average batter would have scored on the same balls in the same seasons (100 = par).
 - **Dominance:** a batter-versus-bowler score from 0 to 1 combining scoring rate and dismissal rate, shrunk toward 0.5 for small samples.

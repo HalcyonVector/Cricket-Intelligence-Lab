@@ -14,7 +14,7 @@ import numpy as np
 
 BALLS = {"t20": 120, "odi": 300}
 WK = ("wicket_kind IS NOT NULL AND wicket_kind NOT IN ('retired hurt','retired not out')")
-LEGAL = "(extra_type IS NULL OR extra_type IN ('byes','legbyes'))"
+LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 
 
 def features(inn, runs, balls, wkts, T, target=None):

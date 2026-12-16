@@ -33,6 +33,21 @@ NON_BOWLER_WICKETS = {"run out", "retired hurt", "retired out", "obstructing the
                       "timed out", "handled the ball"}
 
 
+EXTRA_ORDER = ("wides", "noballs", "byes", "legbyes", "penalty")
+
+
+def extra_type(extras):
+    """The extras type that decides how a ball counts. A few balls carry two (a no-ball that also
+    ran away for leg-byes), in either order in the file; the wide or no-ball always decides."""
+    return next((k for k in EXTRA_ORDER if k in extras), next(iter(extras), None)) if extras else None
+
+
+def bowler_runs(runs, extras):
+    """Runs charged to the bowler: off the bat, wides and no-balls. Byes, leg-byes and penalty
+    runs go to the team total only."""
+    return runs["batter"] + (extras or {}).get("wides", 0) + (extras or {}).get("noballs", 0)
+
+
 @dataclass
 class Delivery:
     innings_no: int
@@ -52,6 +67,7 @@ class Delivery:
     target: int | None = None
     runs_required: int | None = None
     balls_remaining: int | None = None
+    runs_bowler: int = 0        # runs charged to the bowler: no byes, leg-byes or penalty runs
 
 
 @dataclass
@@ -117,7 +133,7 @@ def parse_match(path: str) -> Match:
             for b, d in enumerate(over.get("deliveries", [])):
                 runs = d["runs"]
                 extras = d.get("extras", {})
-                etype = next(iter(extras), None) if extras else None
+                etype = extra_type(extras)
                 wk = d.get("wickets")
                 wkind = wk[0]["kind"] if wk else None
                 pout = _pid(reg, wk[0].get("player_out")) if wk else None
@@ -129,6 +145,7 @@ def parse_match(path: str) -> Match:
                     runs_batter=runs["batter"], runs_extras=runs.get("extras", 0),
                     extra_type=etype, wicket_kind=wkind, player_out_id=pout, phase=ph,
                     batting_team=bat_team, bowling_team=bowl_team,
+                    runs_bowler=bowler_runs(runs, extras),
                 ))
         innings_runs[inn_no] = run_total
 

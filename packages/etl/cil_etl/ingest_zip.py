@@ -12,7 +12,7 @@ T20Is are Cricsheet match_type 'T20' + team_type 'international', NOT 'IT20'.
 from __future__ import annotations
 import argparse, zipfile, orjson, time, re
 
-from .parse import phase_for, Delivery, Match
+from .parse import phase_for, extra_type, bowler_runs, Delivery, Match
 from .store import connect, reset
 
 FORMAT_MAP = {"t20": "t20", "it20": "t20", "odi": "odi", "odm": "odi",
@@ -71,14 +71,14 @@ def parse_dict(raw, match_id):
             on = over["over"]; ph = phase_for(fmt, on)
             for b, d in enumerate(over.get("deliveries", [])):
                 r = d["runs"]; ex = d.get("extras", {})
-                et = next(iter(ex), None) if ex else None
+                et = extra_type(ex)
                 wk = d.get("wickets")
                 tot += r.get("total", r["batter"] + r.get("extras", 0))
                 dels.append(Delivery(inn_no, on, b + 1, pid(d["batter"]), pid(d.get("non_striker")),
                                      pid(d["bowler"]), r["batter"], r.get("extras", 0), et,
                                      wk[0]["kind"] if wk else None,
                                      pid(wk[0].get("player_out")) if wk else None,
-                                     ph, bat, bowl))
+                                     ph, bat, bowl, runs_bowler=bowler_runs(r, ex)))
         innings_runs[inn_no] = tot
 
     if fmt in LIMITED:
@@ -158,8 +158,8 @@ def ingest_zip(zip_path, db="cil.db", start=0, count=None, supplements=()):
                          d.non_striker_id, d.bowler_id, d.runs_batter, d.runs_extras, d.extra_type,
                          d.wicket_kind, d.player_out_id, d.phase, d.batting_team, d.bowling_team,
                          d.target, d.runs_required, d.balls_remaining, is_win,
-                         1 if d.innings_no >= 2 else 0, int(m.is_knockout)))
-        conn.executemany("INSERT INTO fact_delivery VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+                         1 if d.innings_no >= 2 else 0, int(m.is_knockout), d.runs_bowler))
+        conn.executemany("INSERT INTO fact_delivery VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
         n_match += 1; n_del += len(rows)
         if n_match % 500 == 0:
             conn.commit()

@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 
-LEGAL = "(extra_type IS NULL OR extra_type IN ('byes','legbyes'))"
+LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 # Batting counts every delivery except wides: a no-ball is a ball faced and its runs off the bat
 # count. (LEGAL, which also drops no-balls, is the bowler/over definition.)
 BAT = "(extra_type IS NULL OR extra_type <> 'wides')"
@@ -74,8 +74,8 @@ def per_year(conn, P, src="sd"):
                    i[0], i[1], i[2], r["f"] or 0, r["s"] or 0, r["d"] or 0])
     yw = []
     for r in _rows(conn, f"""SELECT bowler_id pid, yr, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls,
-            SUM(runs_batter+runs_extras) runs, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
-            SUM(CASE WHEN (runs_batter+runs_extras)=0 AND {LEGAL} THEN 1 ELSE 0 END) d,
+            SUM(runs_bowler) runs, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
+            SUM(CASE WHEN runs_bowler=0 AND {LEGAL} THEN 1 ELSE 0 END) d,
             SUM(runs_batter IN (4,6)) b
             FROM {src} GROUP BY bowler_id, yr"""):
         if not r["pid"] or not r["yr"] or not str(r["yr"]).isdigit() or not r["balls"]:
@@ -185,7 +185,7 @@ def venue_detail(conn, P, top_n=6):
     bowl = defaultdict(list)
     for r in _rows(conn, f"""SELECT {CV} v, s.bowler_id pid,
             SUM(CASE WHEN {BOWLER_WKT.replace('wicket_kind', 's.wicket_kind')} THEN 1 ELSE 0 END) w,
-            SUM(s.runs_batter+s.runs_extras) runs, COUNT(*) balls
+            SUM(s.runs_bowler) runs, SUM(CASE WHEN {LEGAL.replace('extra_type', 's.extra_type')} THEN 1 ELSE 0 END) balls
             FROM sd s JOIN dim_match m ON m.match_id=s.match_id WHERE m.venue IS NOT NULL GROUP BY v, s.bowler_id"""):
         if r["v"] in out and r["pid"] and r["w"]:
             bowl[r["v"]].append(r)
@@ -220,7 +220,7 @@ def team_detail(conn, P, top_n=8):
         out[t]["bat"] = [[P(r["pid"]), r["runs"], r["balls"]] for r in sorted(rs, key=lambda x: -x["runs"])[:top_n]]
     bowl = defaultdict(list)
     for r in _rows(conn, f"""SELECT bowling_team t, bowler_id pid, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
-            SUM(runs_batter+runs_extras) runs, COUNT(*) balls
+            SUM(runs_bowler) runs, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls
             FROM sd WHERE bowling_team IS NOT NULL GROUP BY bowling_team, bowler_id"""):
         if r["t"] in out and r["pid"] and r["w"]:
             bowl[r["t"]].append(r)
@@ -250,7 +250,7 @@ def team_detail(conn, P, top_n=8):
             vbat[(r["t"], r["o"])].append(r)
     vbowl = defaultdict(list)
     for r in _rows(conn, f"""SELECT bowling_team t, batting_team o, bowler_id pid, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
-            SUM(runs_batter+runs_extras) runs FROM sd WHERE bowling_team IS NOT NULL AND batting_team IS NOT NULL GROUP BY 1, 2, 3"""):
+            SUM(runs_bowler) runs FROM sd WHERE bowling_team IS NOT NULL AND batting_team IS NOT NULL GROUP BY 1, 2, 3"""):
         if r["pid"] and r["w"]:
             vbowl[(r["t"], r["o"])].append(r)
     for name, t in out.items():
@@ -287,7 +287,7 @@ def recent_matches(conn, P, n=RECENT_MATCHES):
             bats[(r["id"], r["inn"])].append([P(r["pid"]), r["r"] or 0, r["b"] or 0, 1 if r["o"] else 0])
     bowls = defaultdict(list)
     for r in _rows(conn, f"""SELECT match_id id, innings_no inn, bowler_id pid,
-            SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b, SUM(runs_batter+runs_extras) r,
+            SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b, SUM(runs_bowler) r,
             SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w
             FROM sd WHERE match_id IN ({ph}) GROUP BY match_id, innings_no, bowler_id""", ids):
         if r["pid"]:
@@ -324,7 +324,7 @@ def this_week(conn, P, days=30, n=30):
             FROM sd s JOIN dim_match m ON m.match_id=s.match_id WHERE s.match_id IN ({ph})
             GROUP BY s.batter_id, s.match_id, s.innings_no ORDER BY r DESC LIMIT ?""", rm + [n])
     spl = _rows(conn, f"""SELECT s.bowler_id pid, s.match_id id, SUM(CASE WHEN {BOWLER_WKT.replace('wicket_kind', 's.wicket_kind')} THEN 1 ELSE 0 END) w,
-            SUM(s.runs_batter+s.runs_extras) r, MAX(m.match_date) d, MAX(s.batting_team) vs, MAX(s.bowling_team) t,
+            SUM(s.runs_bowler) r, MAX(m.match_date) d, MAX(s.batting_team) vs, MAX(s.bowling_team) t,
             SUM(CASE WHEN {LEGAL.replace('extra_type', 's.extra_type')} THEN 1 ELSE 0 END) b
             FROM sd s JOIN dim_match m ON m.match_id=s.match_id WHERE s.match_id IN ({ph})
             GROUP BY s.bowler_id, s.match_id, s.innings_no ORDER BY w DESC, r ASC LIMIT ?""", rm + [n])
@@ -354,8 +354,8 @@ def phase_tables(conn, P, src):
         if r["pid"] and r["b"]:
             bp.append([P(r["pid"]), PHASES.index(r["ph"]), r["b"], r["r"] or 0, r["o"] or 0])
     for r in _rows(conn, f"""SELECT bowler_id pid, phase ph, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b,
-            SUM(runs_batter+runs_extras) r, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
-            SUM(CASE WHEN (runs_batter+runs_extras)=0 AND {LEGAL} THEN 1 ELSE 0 END) d
+            SUM(runs_bowler) r, SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w,
+            SUM(CASE WHEN runs_bowler=0 AND {LEGAL} THEN 1 ELSE 0 END) d
             FROM {src} WHERE phase IN ('powerplay','middle','death') GROUP BY bowler_id, phase"""):
         if r["pid"] and r["b"]:
             wp.append([P(r["pid"]), PHASES.index(r["ph"]), r["b"], r["r"] or 0, r["w"] or 0, r["d"] or 0])
@@ -443,7 +443,7 @@ def innings_log(conn, min_inns=INNINGS_MIN):
     bowl = defaultdict(list)
     for r in _rows(conn, f"""SELECT s.bowler_id pid, s.yr yr,
             SUM(CASE WHEN {LEGAL.replace('extra_type', 's.extra_type')} THEN 1 ELSE 0 END) b,
-            SUM(s.runs_batter+s.runs_extras) r,
+            SUM(s.runs_bowler) r,
             SUM(CASE WHEN {BOWLER_WKT.replace('wicket_kind', 's.wicket_kind')} THEN 1 ELSE 0 END) w
             FROM sd s {order} WHERE s.bowler_id IS NOT NULL
             GROUP BY s.bowler_id, s.match_id, s.innings_no ORDER BY m.match_date, s.match_id, s.innings_no"""):
@@ -496,7 +496,7 @@ def season_review(conn, P, intl=False):
             best_i[k] = r
     for r in _rows(conn, f"""SELECT s.yr yr, s.bowler_id pid, s.match_id mid, MAX(s.bowling_team) t, MAX(s.batting_team) vs,
             SUM(CASE WHEN {BOWLER_WKT.replace('wicket_kind', 's.wicket_kind')} THEN 1 ELSE 0 END) w,
-            SUM(s.runs_batter+s.runs_extras) r, SUM(CASE WHEN {LEGAL.replace('extra_type', 's.extra_type')} THEN 1 ELSE 0 END) b
+            SUM(s.runs_bowler) r, SUM(CASE WHEN {LEGAL.replace('extra_type', 's.extra_type')} THEN 1 ELSE 0 END) b
             FROM sd s WHERE s.bowler_id IS NOT NULL GROUP BY s.yr, s.bowler_id, s.match_id, s.innings_no"""):
         if not r["yr"] or not str(r["yr"]).isdigit() or not r["w"]:
             continue
@@ -553,7 +553,7 @@ def season_extras(conn, P, out):
         if r["yr"] and str(r["yr"]).isdigit():
             tons[int(r["yr"])].append([P(r["pid"]), r["r"], r["b"], r["t"], r["vs"], r["mid"]])
     for r in _rows(conn, f"""SELECT yr, bowler_id pid, match_id mid, MAX(bowling_team) t, MAX(batting_team) vs,
-            SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w, SUM(runs_batter+runs_extras) r,
+            SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) w, SUM(runs_bowler) r,
             SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) b FROM sd WHERE bowler_id IS NOT NULL
             GROUP BY yr, bowler_id, match_id, innings_no HAVING SUM(CASE WHEN {BOWLER_WKT} THEN 1 ELSE 0 END) >= 5"""):
         if r["yr"] and str(r["yr"]).isdigit():

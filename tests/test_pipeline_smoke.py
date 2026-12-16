@@ -44,6 +44,68 @@ def _innings(rng, bat, bowl, target=None):
     return {"overs": overs}, runs
 
 
+# (kind of ball, runs block, extras block): one over bowled to check who is charged for what
+CHARGES = [
+    ("byes",            {"batter": 0, "extras": 4, "total": 4}, {"byes": 4}),
+    ("leg-byes",        {"batter": 0, "extras": 1, "total": 1}, {"legbyes": 1}),
+    ("wide",            {"batter": 0, "extras": 2, "total": 2}, {"wides": 2}),
+    ("no-ball hit",     {"batter": 4, "extras": 1, "total": 5}, {"noballs": 1}),
+    ("no-ball + leg-byes", {"batter": 0, "extras": 3, "total": 3}, {"legbyes": 2, "noballs": 1}),
+    ("penalty",         {"batter": 0, "extras": 5, "total": 5}, {"penalty": 5}),
+    ("single",          {"batter": 1, "extras": 0, "total": 1}, None),
+    ("dot",             {"batter": 0, "extras": 0, "total": 0}, None),
+    ("two",             {"batter": 2, "extras": 0, "total": 2}, None),
+]
+
+
+def test_bowlers_are_not_charged_byes():
+    """Team 23 runs off the over; the bowler concedes 11 (2 wide, 5, 1, 1, 2) in 6 legal balls,
+    four of them dots. Byes, leg-byes and penalty runs belong to the team total only."""
+    import sqlite3
+    from cil_etl.ingest_zip import ingest_zip
+    from cil_analytics import pipeline, extras
+    with tempfile.TemporaryDirectory() as d:
+        zp, db = os.path.join(d, "a.zip"), os.path.join(d, "a.db")
+        names = ["Bat One", "Bat Two", "Bowl One"]
+        dels = []
+        for _k, runs, ex in CHARGES:
+            x = {"batter": "Bat One", "bowler": "Bowl One", "non_striker": "Bat Two", "runs": runs}
+            if ex:
+                x["extras"] = ex
+            dels.append(x)
+        dels[-2]["wickets"] = [{"kind": "bowled", "player_out": "Bat One"}]
+        m = {"info": {"match_type": "T20", "gender": "male", "team_type": "international", "dates": ["2024-05-01"],
+                      "teams": ["A", "B"], "venue": "Ground", "city": "City", "outcome": {"winner": "A"},
+                      "registry": {"people": {n: _pid(n) for n in names}}},
+             "innings": [{"team": "A", "overs": [{"over": 0, "deliveries": dels}]}]}
+        with zipfile.ZipFile(zp, "w") as z:
+            z.writestr("1.json", json.dumps(m))
+        assert ingest_zip(zp, db)["matches"] == 1
+        con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+        con.execute("""CREATE TEMP TABLE sd AS SELECT d.*, substr(m.match_date,1,4) yr, m.venue venue, m.city city
+                       FROM fact_delivery d JOIN dim_match m ON m.match_id=d.match_id""")
+        con.execute("CREATE TEMP TABLE sm AS SELECT DISTINCT match_id FROM sd")
+        pid = _pid("Bowl One"); P = extras._Ix({})
+        b = pipeline.bowling_table(con)[pid]
+        assert (b["balls"], b["runs"], b["wickets"], b["economy"]) == (6, 11, 1, 11.0)
+        assert b["dot_pct"] == round(100 * 4 / 6, 1)
+        s = pipeline.top_spells(con, {}, min_balls=1)[0]
+        assert (s["balls"], s["runs"], s["wkts"]) == (6, 11, 1)
+        # the same figures wherever the dashboard shows a bowler
+        assert extras.per_year(con, P)[1][0][2:6] == [6, 11, 1, 4]
+        assert extras.phase_tables(con, P, "sd")[1][0][2:] == [6, 11, 1, 4]
+        assert extras.innings_log(con, 1)[1][pid] == [[2024, 6, 11, 1]]
+        inn = extras.recent_matches(con, P)[0]["inns"][0]
+        assert inn["bowl"][0][1:] == [6, 11, 1] and inn["runs"] == 23, "team total keeps every run"
+        team = extras.team_detail(con, P)["B"]
+        assert team["bowl"][0][1:] == [1, 11, 6] and team["vs"]["A"]["bowl"][0][1:] == [1, 11]
+        assert extras.venue_detail(con, P)["Ground"]["bowl"][0][1:] == [1, 11, 6]
+        sp = extras.this_week(con, P)["spells"][0]
+        assert (sp[1], sp[2], sp[7]) == (1, 11, 6)
+        assert extras.season_review(con, P)["2024"]["bs"][1:4] == [1, 11, 6]
+        con.close()
+
+
 def make_zip(path, n=24):
     rng = random.Random(7)
     names = list(TEAMS)

@@ -29,7 +29,7 @@ except ImportError:  # run as a plain script
     from winprob import train as train_winprob, write as write_winprob
     from extras import FULL_MEMBERS
 
-LEGAL = "(extra_type IS NULL OR extra_type IN ('byes','legbyes'))"
+LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 # Batting counts every delivery except wides: a no-ball is a ball faced and its runs off the bat
 # count. (LEGAL, which also drops no-balls, is the bowler/over definition.)
 BAT = "(extra_type IS NULL OR extra_type <> 'wides')"
@@ -161,12 +161,14 @@ def _bm(a, outs):
 
 
 def bowling_table(conn, extra="", params=()):
+    """Bowling figures. runs_bowler (set at load) leaves out byes, leg-byes and penalty runs, which
+    count for the team but not against the bowler; a ball with only those is a dot ball."""
     sql = f"""SELECT bowler_id pid,
-        SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls, SUM(runs_batter+runs_extras) runs,
+        SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls, SUM(runs_bowler) runs,
         SUM(CASE WHEN wicket_kind IS NOT NULL AND wicket_kind NOT IN
             ('run out','retired hurt','retired out','obstructing the field','timed out',
              'handled the ball') THEN 1 ELSE 0 END) wickets,
-        SUM(CASE WHEN (runs_batter+runs_extras)=0 AND {LEGAL} THEN 1 ELSE 0 END) dots,
+        SUM(CASE WHEN runs_bowler=0 AND {LEGAL} THEN 1 ELSE 0 END) dots,
         SUM(CASE WHEN runs_batter IN (4,6) THEN 1 ELSE 0 END) bnd
         FROM sd WHERE 1=1 {extra} GROUP BY bowler_id"""
     out = {}
@@ -240,7 +242,7 @@ def top_partnerships(conn, names, limit=300):
         if cur is None:
             cur = {"runs": 0, "balls": 0, "bats": set()}
         cur["runs"] += (r["runs_batter"] or 0) + (r["runs_extras"] or 0)
-        if r["extra_type"] in (None, "byes", "legbyes"):
+        if r["extra_type"] not in ("wides", "noballs"):
             cur["balls"] += 1
         if r["batter_id"]:
             cur["bats"].add(r["batter_id"])
@@ -265,15 +267,15 @@ def top_spells(conn, names, limit=200, min_balls=12, gap=3):
     Ranked by wickets, then economy."""
     wkt_bowler = ("bowled", "caught", "lbw", "stumped", "caught and bowled", "hit wicket")
     rows = _rows(conn, """SELECT match_id, innings_no, over_no, bowler_id,
-        runs_batter, runs_extras, extra_type, wicket_kind FROM sd
+        runs_bowler, extra_type, wicket_kind FROM sd
         ORDER BY match_id, innings_no, over_no, ball_in_over""")
     ov = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))   # (m,inn,bowler) -> over -> [runs,balls,wkts]
     for r in rows:
         if not r["bowler_id"]:
             continue
         cell = ov[(r["match_id"], r["innings_no"], r["bowler_id"])][r["over_no"]]
-        cell[0] += (r["runs_batter"] or 0) + (r["runs_extras"] or 0)
-        if r["extra_type"] in (None, "byes", "legbyes"):
+        cell[0] += r["runs_bowler"] or 0
+        if r["extra_type"] not in ("wides", "noballs"):
             cell[1] += 1
         if r["wicket_kind"] in wkt_bowler:
             cell[2] += 1
@@ -397,7 +399,7 @@ def build_cohort(conn, spec, names):
     ERA_MAX = 1900000
     base, bbase = {}, {}
     if n <= ERA_MAX:
-        for r in _rows(conn, f"SELECT yr, SUM(runs_batter) br, SUM(runs_batter+runs_extras) tr, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls, SUM(CASE WHEN {BAT} THEN 1 ELSE 0 END) bballs FROM sd GROUP BY yr"):
+        for r in _rows(conn, f"SELECT yr, SUM(runs_batter) br, SUM(runs_bowler) tr, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls, SUM(CASE WHEN {BAT} THEN 1 ELSE 0 END) bballs FROM sd GROUP BY yr"):
             if r["yr"] and r["balls"]:
                 base[r["yr"]] = r["br"] / r["bballs"]; bbase[r["yr"]] = r["tr"] / r["balls"]
         py = defaultdict(lambda: [0.0, 0.0])
@@ -494,7 +496,7 @@ def build_cohort(conn, spec, names):
 
     if bbase:
         pyb = defaultdict(lambda: [0.0, 0.0])
-        for r in _rows(conn, f"SELECT bowler_id pid, yr, SUM(runs_batter+runs_extras) runs, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls FROM sd GROUP BY bowler_id, yr"):
+        for r in _rows(conn, f"SELECT bowler_id pid, yr, SUM(runs_bowler) runs, SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END) balls FROM sd GROUP BY bowler_id, yr"):
             if r["pid"] and r["yr"] in bbase:
                 pyb[r["pid"]][0] += r["runs"]; pyb[r["pid"]][1] += r["balls"] * bbase[r["yr"]]
         for p in allbowl:
@@ -662,7 +664,7 @@ def bowler_depth(conn, bowl, qbowl, fmt, names):
     CTX = [("won", "is_win=0"), ("lost", "is_win=1"), ("defending", "is_chase=1"),
            ("first", "is_chase=0"), ("knockout", "is_knockout=1")]
     sel = ", ".join(f"SUM(CASE WHEN {c} AND {LEGAL} THEN 1 ELSE 0 END) {k}_b, "
-                    f"SUM(CASE WHEN {c} THEN runs_batter+runs_extras ELSE 0 END) {k}_r, "
+                    f"SUM(CASE WHEN {c} THEN runs_bowler ELSE 0 END) {k}_r, "
                     f"SUM(CASE WHEN {c} AND {WK} THEN 1 ELSE 0 END) {k}_w" for k, c in CTX)
     for r in _rows(conn, f"SELECT bowler_id pid, {sel} FROM sd GROUP BY bowler_id"):
         b = bowl.get(r["pid"])

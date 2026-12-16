@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS fact_delivery (
   wicket_kind TEXT, player_out_id TEXT, phase TEXT,
   batting_team TEXT, bowling_team TEXT,
   target INTEGER, runs_required INTEGER, balls_remaining INTEGER,
-  is_win INTEGER, is_chase INTEGER, is_knockout INTEGER
+  is_win INTEGER, is_chase INTEGER, is_knockout INTEGER,
+  runs_bowler INTEGER
 );
 CREATE TABLE IF NOT EXISTS fact_innings (
   match_id TEXT, innings_no INTEGER, batting_team TEXT, runs INTEGER
