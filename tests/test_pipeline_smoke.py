@@ -103,6 +103,11 @@ def test_bowlers_are_not_charged_byes():
         sp = extras.this_week(con, P)["spells"][0]
         assert (sp[1], sp[2], sp[7]) == (1, 11, 6)
         assert extras.season_review(con, P)["2024"]["bs"][1:4] == [1, 11, 6]
+        # a season of nothing but a wide keeps its runs, so seasons still add up to the career
+        con.execute("""INSERT INTO sd(bowler_id, batter_id, match_id, innings_no, yr, runs_batter, runs_extras, extra_type, runs_bowler)
+                       VALUES (?,?,'1',1,'2023',0,3,'wides',3)""", (pid, _pid("Bat One")))
+        rows = extras.per_year(con, P)[1]
+        assert sum(r[3] for r in rows) == pipeline.bowling_table(con)[pid]["runs"] == 14
         con.close()
 
 

@@ -529,7 +529,7 @@ bowlerProfile = function (id) {
   ensureExtras(dataKey(), x => {
     const rows = x && scopeRows(x).byW[id] || [];
     if (!rows.length) { form.remove(); return; }
-    const years = rows.map(r => ({ year: r[1], balls: r[2], runs: r[3], wkts: r[4], econ: +(6 * r[3] / r[2]).toFixed(2), sr: r[4] ? +(r[2] / r[4]).toFixed(1) : null }))
+    const years = rows.filter(r => r[2]).map(r => ({ year: r[1], balls: r[2], runs: r[3], wkts: r[4], econ: +(6 * r[3] / r[2]).toFixed(2), sr: r[4] ? +(r[2] / r[4]).toFixed(1) : null }))
       .sort((a, b) => a.year - b.year);
     years.forEach(y => y.tip = `${y.year}: ${y.wkts} wkts · econ ${y.econ} · SR ${y.sr == null ? '-' : y.sr} · ${y.balls} balls`);
     const draw = () => { form.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Form by year <span class="r">${esc(c.meta.label)} · gold = best</span></h2>${metricSeg(BOWL_DEFS, metric)}</div>` + yearChartSVG(years, BOWL_DEFS, metric, 60);

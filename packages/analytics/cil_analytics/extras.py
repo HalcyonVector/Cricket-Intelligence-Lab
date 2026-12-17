@@ -78,7 +78,8 @@ def per_year(conn, P, src="sd"):
             SUM(CASE WHEN runs_bowler=0 AND {LEGAL} THEN 1 ELSE 0 END) d,
             SUM(runs_batter IN (4,6)) b
             FROM {src} GROUP BY bowler_id, yr"""):
-        if not r["pid"] or not r["yr"] or not str(r["yr"]).isdigit() or not r["balls"]:
+        # a season of nothing but wides or no-balls has no legal balls, yet its runs still count
+        if not r["pid"] or not r["yr"] or not str(r["yr"]).isdigit() or not (r["balls"] or r["runs"]):
             continue
         yw.append([P(r["pid"]), int(r["yr"]), r["balls"], r["runs"] or 0, r["w"] or 0, r["d"] or 0, r["b"] or 0])
     return yb, yw
