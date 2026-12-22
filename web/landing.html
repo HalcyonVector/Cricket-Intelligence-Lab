@@ -26,12 +26,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Hepta+Slab:wght@700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js');try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}</script>
 <style>
-/* Hallmark · shape: the scorer's sheet, one pinned sheet whose marks regroup chapter by chapter · genre: editorial · theme: custom · redesign: full · job: try · idea: "every number on the site is a ball someone wrote down, so the page is one real match in scorer's marks that rearranges into what the dashboard does with them" · vibe: "a scorer's coloured pens on a ruled sheet"
+/* Hallmark · shape: one pinned chart of every season of every competition, regrouping chapter by chapter · genre: editorial · theme: custom · redesign: full · job: try · idea: "open on what the data shows across cricket, season by season, not on one match" · vibe: "a scorer's coloured pens on a ruled sheet"
  * paper: oklch(16% 0.012 300), the night ground · accent: oklch(53% 0.2 28), ball leather, with floodlight amber oklch(81% 0.15 78) · display: Hepta Slab · body: Archivo · hero: West Indies' chase in the 2016 men's World T20 final replayed across the screen, the win line drawn ball by ball and the scoreboard counting down · nav: edge-aligned, wordmark, two links, one action · footer: two compact lines · imagery: the product's own data drawn, no photographs · signature: the last over, 6 6 6 6, ringed in six orange, and the same marks becoming a Manhattan, a win line, an innings and a matchup grid
  * axes: dark/slab-serif/chromatic-red-amber · posture: full palette (night ground, ivory figures, ball red for the action and wickets, amber for sixes and the live figure, one pen colour per bowler) · modes: dark (default, floodlit) + light (daylight) · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, a canvas scene can hide text from readers; every chapter states its numbers in HTML beside it and the canvas carries an aria-label per form */
-/* Hallmark · answered F8 · the sheet is scrubbed by a passive rAF scroll listener because 245 canvas marks each need their own position; it is the page's one scroll pattern and snaps without motion under reduced motion */
-/* Hallmark · waive 64 · mono only on the scorer's marks, the figures and the shell commands · those are figures and code, the material of a scorebook */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, a canvas chart can hide numbers from readers; every chapter states its numbers in HTML beside it, the canvas carries an aria-label per form and hovering names each season */
+/* Hallmark · answered F8 · the chart is scrubbed by a passive rAF scroll listener because 339 seasons each need their own position; it is the page's one scroll pattern and snaps without motion under reduced motion */
+/* Hallmark · waive 64 · mono only on axis figures and the shell commands · those are figures and code */
 /* Hallmark · waive 26b · guard · no control on the page is ever disabled */
 /* Hallmark · dismissed 42 · two links and one action on a sheet-ruled bar; the wordmark carries the scorebook grid and its red wicket dot */
 :root{
@@ -108,54 +108,26 @@ svg{display:block}
 .nav a.nl:hover{color:var(--color-ink)}
 .nav .btn{min-height:40px;padding:0 var(--space-md);font-size:var(--text-sm)}
 
-/* the hero: West Indies' chase replayed across the whole screen, the scoreboard counting it down */
-.hero{position:relative;min-height:calc(100svh - var(--nav-h));display:flex;flex-direction:column;border-bottom:1px solid var(--color-rule);overflow:clip}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap-columns);align-items:start;padding-top:var(--space-xl)}
-.hero h1{font-size:clamp(2.75rem,5.2vw + .5rem,6.25rem);line-height:.96;letter-spacing:-.03em;max-width:13ch}
-.hero .lede{margin-top:var(--space-lg);font-size:var(--text-lead);color:var(--color-ink-2);max-width:34ch}
-.hero .actions{margin-top:var(--space-lg);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-lg)}
-.board{justify-self:end;width:min(100%,21rem);border-top:2px solid var(--color-six);padding-top:var(--space-sm);display:grid;gap:var(--space-2xs);font-variant-numeric:tabular-nums}
-.board .bm{font-size:var(--text-sm);color:var(--color-muted)}
-.board .bt{font:700 var(--text-xl)/1.15 var(--font-display);margin-top:var(--space-xs)}
-.board .bs{font:700 clamp(2.25rem,2.6vw + 1rem,3.5rem)/1 var(--font-outlier);letter-spacing:-.02em;color:var(--color-ink)}
-.board .bn{font:400 var(--text-md)/1.4 var(--font-outlier);color:var(--color-ink-2);min-height:1.4em}
-.board .bw{display:flex;align-items:baseline;gap:var(--space-xs);margin-top:var(--space-sm);padding-top:var(--space-sm);border-top:1px solid var(--color-rule)}
-.board .bw b{font:700 var(--text-2xl)/1 var(--font-outlier);color:var(--color-six)}
-.board .bw span{font-size:var(--text-sm);color:var(--color-muted)}
-.replay{margin-top:var(--space-sm);justify-self:start;min-height:40px;padding:0 var(--space-md);background:none;border:1px solid var(--color-rule-strong);border-radius:var(--radius-control);color:var(--color-ink);font:700 var(--text-sm)/1 var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-xs);
-  transition:border-color var(--dur-short) var(--ease-out),color var(--dur-short) var(--ease-out)}
-.replay:hover{border-color:var(--color-six);color:var(--color-six)}
-.replay svg{width:14px;height:14px}
-.hero-cap{position:relative;margin-top:auto;padding-block:var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
-.hero-cap b{color:var(--color-ink-2)}
-@media (max-width:60rem){
-  .hero-in{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
-  .board{justify-self:start;width:100%;grid-template-columns:auto 1fr;column-gap:var(--space-lg);align-items:baseline}
-  .board .bm,.board .bt{grid-column:1 / -1}
-  .board .bs{font-size:2.25rem}
-  .board .bw{grid-column:1 / -1}
-}
-@media (max-width:60rem){.hero-cap{margin-top:clamp(300px,42svh,420px)}.board .bn{grid-column:1 / -1}}
-@media (max-width:40rem){.board .bw{display:none}.hero .lede{max-width:none}}
-
 /* the stage: a sticky sheet on the right, chapters scrolling on the left */
 .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-columns);align-items:start}
 .sheet{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));grid-column:2;grid-row:1;display:flex;flex-direction:column;padding:var(--space-lg) 0 var(--space-md)}
-.sheet canvas{flex:1;width:100%;min-height:0;display:block}
 .sheet-cap{font-size:var(--text-sm);color:var(--color-muted);padding-top:var(--space-sm);border-top:1px solid var(--color-rule);display:flex;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap}
 .sheet-cap b{color:var(--color-ink);font-weight:700}
 .chapters{grid-column:1;grid-row:1}
 .chap{min-height:calc(100svh - var(--nav-h));display:flex;flex-direction:column;justify-content:center;gap:var(--space-lg);padding-block:var(--space-2xl)}
 .chap--hero{min-height:calc(100svh - var(--nav-h));padding-block:var(--space-xl)}
-.chap h1{font-size:var(--text-display);line-height:1.02;letter-spacing:-.025em;max-width:11ch}
+.chap h1{font-size:clamp(2.75rem,4.6vw + 1rem,5.75rem);line-height:.98;letter-spacing:-.03em;max-width:11ch}
 .chap h2{font-size:var(--text-section);line-height:1.06;letter-spacing:-.02em;max-width:14ch}
 .chap .lede{font-size:var(--text-lead);color:var(--color-ink-2);max-width:34ch}
 .chap p{max-width:46ch;color:var(--color-ink-2)}
 .chap .actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-lg)}
-.chap .over{display:flex;gap:var(--space-xs);align-items:center}
-.mk{display:inline-grid;place-items:center;width:32px;height:32px;font:700 var(--text-md)/1 var(--font-outlier);color:var(--color-ink);border:1px solid var(--color-rule-strong);border-radius:50%}
-.mk.six{border-color:var(--color-six);color:var(--color-six);border-width:2px}
+.chap .num{font-family:inherit;font-weight:700;color:var(--color-ink)}
+.chap .fig{font:700 var(--text-2xl)/1 var(--font-outlier);color:var(--color-ink);font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--color-paper-3);border:1px solid var(--color-rule-strong);border-radius:var(--radius-card);padding:var(--space-xs) var(--space-sm);font-size:var(--text-sm);line-height:1.4;color:var(--color-ink);max-width:16rem;opacity:0;transition:opacity var(--dur-micro) var(--ease-out)}
+.tip b{display:block}
+.tip.on{opacity:1}
+.sheet .plot{position:relative;flex:1;min-height:0}
+.sheet .plot canvas{position:absolute;inset:0;width:100%;height:100%}
 .chap .meta{font-size:var(--text-sm);color:var(--color-muted)}
 .noscript{padding:var(--space-lg);border:1px solid var(--color-rule);color:var(--color-ink-2)}
 
@@ -268,66 +240,39 @@ svg{display:block}
 </header>
 
 <main id="top">
-<section class="hero" aria-labelledby="hero-h">
-  <canvas id="replay" role="img" aria-label="West Indies' chase in the 2016 men's World T20 final, ball by ball: their win chance stays between 10 and 60 percent, falls to 5 percent needing 19 off the last over, then four sixes take it to 100 percent."></canvas>
-  <div class="container hero-in" id="herocopy">
-    <div>
-      <h1 id="hero-h">Every ball, written down.</h1>
-      <p class="lede">Cricket stats for <span id="ncomp">49</span> competitions, worked out from Cricsheet’s ball-by-ball records.</p>
+<section class="container stage" aria-label="What the data shows">
+  <figure class="sheet" id="sheetbox" style="margin:0">
+    <div class="plot"><canvas id="sheet" role="img" aria-label="Sixes per match in every men's T20 competition, season by season, with the Indian Premier League highlighted."></canvas><div class="tip" id="tip" aria-hidden="true"></div></div>
+    <noscript><p class="noscript">The chart needs JavaScript. The text beside it gives every number it shows.</p></noscript>
+    <figcaption class="sheet-cap"><span id="formcap">Sixes per match, men’s T20</span><span>Seasons with 15 or more matches</span></figcaption>
+  </figure>
+
+  <div class="chapters">
+    <div class="chap chap--hero" data-form="0">
+      <h1>IPL sixes have doubled</h1>
+      <p class="lede">From <span class="num" data-s="ipl-first">8.8</span> a match in <span data-s="ipl-first-y">2011</span> to <span class="num" data-s="ipl-last">19.3</span> in <span data-s="ipl-last-y">2026</span>. Every ball of <span id="ncomp">49</span> competitions, rebuilt weekly.</p>
       <div class="actions">
         <a class="btn btn-primary" href="dashboard/index.html">Open the dashboard</a>
         <a class="btn-text" href="#run">Run it yourself</a>
       </div>
     </div>
-    <div class="board" id="board">
-      <p class="bm">World T20 final, Kolkata, 3 April 2016</p>
-      <p class="bt">West Indies chasing 156</p>
-      <p class="bs num" id="b-score">161 for 6</p>
-      <p class="bn" id="b-need">won with 2 balls to spare</p>
-      <p class="bw"><b id="b-wp">100%</b><span>win chance, from the site’s own model</span></p>
-      <button class="replay" type="button" id="b-replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg>Replay the chase</button>
-    </div>
-  </div>
-  <p class="container hero-cap"><b>Every ball of the chase.</b> The line is West Indies’ win chance; the bars are runs off each ball.</p>
-</section>
-
-<section class="container stage" aria-label="One match, ball by ball">
-  <figure class="sheet" id="sheetbox" style="margin:0">
-    <canvas id="sheet" role="img" aria-label="The scorebook of the 2016 men's World T20 final: every ball of both innings in scorer's marks, over by over."></canvas>
-    <noscript><p class="noscript">The scorebook drawing needs JavaScript. The chapters beside it give every number it shows.</p></noscript>
-    <figcaption class="sheet-cap"><span><b>England v West Indies</b>, World T20 final, Eden Gardens, 3 April 2016</span><span id="formcap">245 balls in scorer’s marks</span></figcaption>
-  </figure>
-
-  <div class="chapters">
-    <article class="chap" data-form="0">
-      <h2>The whole match, in scorer’s marks</h2>
-      <p>Both innings, a pen colour for each bowler, red for wickets. Scroll and the same 245 marks regroup.</p>
-      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=matches">Scorecards for 23,000 matches<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
-    </article>
 
     <article class="chap" id="chapters" data-form="1">
-      <h2>Each ball, as tall as its runs</h2>
-      <p>England bat upward, West Indies below. Each bowler keeps his own colour, the way a scorer switches pens. Red is a wicket, and the tallest column is the last over.</p>
-      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=matches">Every match, over by over<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <h2>Three formats, three games</h2>
+      <p>Every season of every competition, by scoring rate and the share of balls that are dots. Tests score about <span class="num" data-s="test-rpo">3.3</span> an over with <span class="num" data-s="test-dot">73</span>% dots; T20 about <span class="num" data-s="t20-rpo">8.2</span>.</p>
+      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=research">Plot any stat against any other<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
     </article>
 
     <article class="chap" data-form="2">
-      <h2>5% with one over left</h2>
-      <p>The win model, trained on 10,644 men’s T20 matches, gave West Indies a 5% chance needing 19 off the last six balls.</p>
-      <div class="over" aria-label="The last over: four sixes"><span class="mk six">6</span><span class="mk six">6</span><span class="mk six">6</span><span class="mk six">6</span></div>
-      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=matches">Win chance after every over<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <h2>The women’s game is clearing the rope</h2>
+      <p>The Women’s Big Bash went from <span class="num" data-s="wbbl-first">2.2</span> sixes a match in <span data-s="wbbl-first-y">2016</span> to <span class="num" data-s="wbbl-last">6.1</span>. The Women’s Premier League now hits <span class="num" data-s="wpl-last">8.4</span>.</p>
+      <a class="go" href="dashboard/index.html#c=w_women_s_premier_league&amp;v=trends">Season trends for any competition<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
     </article>
 
     <article class="chap" data-form="3">
-      <h2>85 not out from 66 balls</h2>
-      <p>One batter’s marks, pulled out: Marlon Samuels held the chase together.</p>
-      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=players">Player profiles and percentiles<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
-    </article>
-
-    <article class="chap" data-form="4">
-      <h2>Four balls, 24 runs</h2>
-      <p>Every West Indies batter against every England bowler. Brathwaite faced Stokes four times. The dashboard keeps any pair with 12 balls or more.</p>
-      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=matchups">Batter against bowler<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <h2>The fastest scoring, season by season</h2>
+      <p>One row per T20 competition, one dot per season, the latest filled in. The quickest season here is <span data-s="top-name">the IPL</span> in <span data-s="top-y">2026</span>, at <span class="num" data-s="top-rpo">9.88</span> an over.</p>
+      <a class="go" href="dashboard/index.html#c=indian_premier_league&amp;v=records">Records for any time window<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
     </article>
   </div>
 </section>
@@ -409,8 +354,7 @@ svg{display:block}
 </footer>
 
 <script src="dashboard/index.js"></script>
-<script src="dashboard/winprob.js"></script>
-<script src="landing-match.js"></script>
+<script src="dashboard/landing-stats.js"></script>
 <script>
 (function(){
   /* Live figures from the same index the dashboard reads, so they stay right after each rebuild. */
@@ -425,302 +369,171 @@ svg{display:block}
 })();
 </script>
 <script>
-/* The sheet: one real match, 245 balls, drawn as scorer's marks on a canvas.
-   Each chapter is a form: a place, a size and a style for every ball. Scrolling moves between forms,
-   each ball setting off a moment after the one before, so the marks travel as a wave. */
+/* The stage: every season of every competition as one dot, from the weekly build (landing-stats.js).
+   Each chapter is a form, a place, size and colour for every dot. Scrolling moves between forms and the
+   dots travel a moment apart, oldest seasons first, so the change runs across the chart like a wave. */
 (function(){
-  var M=window.CIL_MATCH,canvas=document.getElementById('sheet');
-  if(!M||!canvas||!canvas.getContext)return;
-  var ctx=canvas.getContext('2d'),box=document.getElementById('sheetbox'),cap=document.getElementById('formcap');
-  var calm=matchMedia('(prefers-reduced-motion: reduce)'),dpr=1,W=0,H=0;
-  var P=M.players,balls=M.balls,N=balls.length;
-  var clamp=function(v){return v<0?0:v>1?1:v;},lerp=function(a,b,t){return a+(b-a)*t;};
-  var ease=function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
-  var col={};
-  function readColours(){var s=getComputedStyle(document.documentElement);['ink','ink-2','muted','rule','rule-strong','accent','seal','four','six','paper','paper-2'].forEach(function(k){col[k]=s.getPropertyValue('--color-'+k).trim();});for(var q=1;q<=8;q++)col['pen'+q]=s.getPropertyValue('--pen-'+q).trim();}
+  var D=window.CIL_STATS,canvas=document.getElementById('sheet'),box=document.getElementById('sheetbox');
+  if(!D||!D.series||!D.series.length||!canvas||!canvas.getContext){if(box)box.hidden=true;return;}
+  var S=D.series,ctx=canvas.getContext('2d'),cap=document.getElementById('formcap'),tip=document.getElementById('tip');
+  var calm=matchMedia('(prefers-reduced-motion: reduce)'),dpr=1,W=0,H=0,nf=function(v,d){return v.toFixed(d==null?1:d);};
+  var clamp=function(v){return v<0?0:v>1?1:v;},lerp=function(a,b,t){return a+(b-a)*t;},ease=function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
+  var SHORT={indian_premier_league:'IPL',caribbean_premier_league:'CPL',pakistan_super_league:'PSL',big_bash_league:'Big Bash',vitality_blast:'T20 Blast',t20i_men:'Men’s T20Is',
+    major_league_cricket:'MLC',bangladesh_premier_league:'BPL',lanka_premier_league:'LPL',the_hundred:'The Hundred',sa20:'SA20',international_league_t20:'ILT20',
+    syed_mushtaq_ali_trophy:'Mushtaq Ali',super_smash:'Super Smash',csa_t20_challenge:'CSA T20',nepal_premier_league:'Nepal PL',major_clubs_t20_tournament:'Sri Lanka clubs T20',
+    cricket_ireland_inter_provincial_twenty20_trop:'Ireland T20',w_women_s_premier_league:'WPL',w_women_s_big_bash_league:'WBBL',w_women_s_hundred:'Women’s Hundred',
+    t20i_women:'Women’s T20Is',w_women_s_super_smash:'Women’s Super Smash',w_women_s_vitality_blast:'Women’s Blast',w_charlotte_edwards_cup:'Charlotte Edwards Cup',
+    test_men:'Men’s Tests',odi_men:'Men’s ODIs'};
+  var name=function(s){return SHORT[s.k]||s.l;};
+  var HL0={indian_premier_league:'six',caribbean_premier_league:'pen5',pakistan_super_league:'pen2',major_league_cricket:'pen8',big_bash_league:'four',vitality_blast:'pen4',t20i_men:'pen6'};
+  var HL2={w_women_s_premier_league:'six',w_women_s_big_bash_league:'four',w_women_s_hundred:'pen2',w_women_s_super_smash:'pen5',t20i_women:'pen6'};
+  var FMT={t20:'six',odi:'four',test:'pen2'};
+  var col={};function readColours(){var s=getComputedStyle(document.documentElement);['ink','ink-2','muted','rule','rule-strong','six','four','seal','paper','paper-3'].forEach(function(k){col[k]=s.getPropertyValue('--color-'+k).trim();});for(var q=1;q<=8;q++)col['pen'+q]=s.getPropertyValue('--pen-'+q).trim();}
+  var cssVar=function(k){return k.indexOf('pen')===0?'var(--pen-'+k.slice(3)+')':'var(--color-'+k+')';};
 
-  /* --- the match, worked out once --- */
-  var LEGAL=function(b){return b[7]!=='wd'&&b[7]!=='nb';};
-  var inn=[{},{}],state=[],target=0;
+  /* every season as a point */
+  var P=[];S.forEach(function(s,si){s.s.forEach(function(r){P.push({si:si,y:r[0],n:r[1],rpo:r[2],six:r[3],four:r[4],dot:r[5]});});});
+  var N=P.length,yrs=P.map(function(p){return p.y;}),y0=Math.min.apply(null,yrs),y1=Math.max.apply(null,yrs);
+  var order=P.map(function(p){return (p.y-y0)/Math.max(1,y1-y0);});
+  var bySeries=S.map(function(){return [];});P.forEach(function(p,i){bySeries[p.si].push(i);});
+  var isMT20=function(s){return s.f==='t20'&&s.g==='male';},isWT20=function(s){return s.f==='t20'&&s.g==='female';};
+  var latest=S.map(function(s){return s.s[s.s.length-1];});
+
+  /* the numbers the chapters quote, worked out from the same file */
   (function(){
-    var r=0,w=0,lb=0,k=1;
-    balls.forEach(function(b,i){
-      if(b[0]!==k){target=r+1;k=b[0];r=0;w=0;lb=0;}
-      r+=b[5]+b[6];if(LEGAL(b))lb++;if(b[8]!=='')w++;
-      state.push({r:r,w:w,lb:lb});
-    });
-    [1,2].forEach(function(n){
-      var bs=balls.filter(function(b){return b[0]===n;}),last=state[balls.lastIndexOf(bs[bs.length-1])];
-      inn[n-1]={team:M.innings[n-1],runs:last.r,wkts:last.w,overs:[]};
-      bs.forEach(function(b){var o=inn[n-1].overs[b[1]]||(inn[n-1].overs[b[1]]={bowler:b[4],runs:0,balls:[]});o.runs+=b[5]+b[6];o.balls.push(balls.indexOf(b));});
-    });
-  })();
-  /* index of each ball within its over, counting extras as their own cell */
-  var cell=[];inn.forEach(function(I){I.overs.forEach(function(o){o.balls.forEach(function(bi,j){cell[bi]=j;});});});
-  var maxCells=Math.max.apply(null,inn.map(function(I){return Math.max.apply(null,I.overs.map(function(o){return o.balls.length;}));}));
-
-  /* win chance for the side batting second, after every ball (same model and features as the dashboard) */
-  var wp=[];
-  (function(){
-    var mod=window.CIL_WINPROB&&window.CIL_WINPROB.models&&window.CIL_WINPROB.models.t20_male;if(!mod)return;var T=mod.T;
-    function feat(n,r,b,w){var fr=Math.min(b,T)/T,wl=Math.min(w,10)/10;if(n===1){var s=r/(T*1.25);return [1,s,fr,wl,s*(1-fr),wl*(1-fr),fr*fr];}
-      var need=Math.max(target-r,0),left=Math.max(T-b,1),rrr=Math.min(need*6/left,36)/10;return [1,rrr,wl,left/T,Math.log1p(need)/5,(1-wl)*left/T,rrr*wl];}
-    balls.forEach(function(b,i){var s=state[i],n=b[0],p;
-      if(n===2&&s.r>=target)p=1;else if(n===2&&(s.w>=10||s.lb>=T))p=0;
-      else{var z=feat(n,s.r,s.lb,s.w).reduce(function(a,x,j){return a+x*mod['inn'+n][j];},0);var q=1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));p=n===1?1-q:q;}
-      wp.push(p);});
+    var find=function(k){for(var i=0;i<S.length;i++)if(S[i].k===k)return S[i];return null;};
+    var set=function(k,v){document.querySelectorAll('[data-s="'+k+'"]').forEach(function(e){e.textContent=v;});};
+    var ipl=find('indian_premier_league');
+    if(ipl){var lo=ipl.s.reduce(function(a,r){return r[3]<a[3]?r:a;}),hi=ipl.s[ipl.s.length-1];set('ipl-first',nf(lo[3]));set('ipl-first-y',lo[0]);set('ipl-last',nf(hi[3]));set('ipl-last-y',hi[0]);
+      var h1=document.querySelector('.chap h1');if(h1&&hi[3]<lo[3]*2)h1.textContent='IPL sixes are up '+Math.round(100*(hi[3]/lo[3]-1))+'%';}
+    var wavg=function(f,c){var a=0,n=0;P.forEach(function(p){if(f(S[p.si])){a+=p[c]*p.n;n+=p.n;}});return n?a/n:0;};
+    set('test-rpo',nf(wavg(function(s){return s.f==='test'&&s.g==='male';},'rpo')));set('test-dot',Math.round(wavg(function(s){return s.f==='test'&&s.g==='male';},'dot')));
+    set('t20-rpo',nf(wavg(isMT20,'rpo')));
+    var wb=find('w_women_s_big_bash_league');if(wb){set('wbbl-first',nf(wb.s[0][3]));set('wbbl-first-y',wb.s[0][0]);set('wbbl-last',nf(wb.s[wb.s.length-1][3]));}
+    var wpl=find('w_women_s_premier_league');if(wpl)set('wpl-last',nf(wpl.s[wpl.s.length-1][3]));
+    var top=null;P.forEach(function(p){if(S[p.si].f==='t20'&&(!top||p.rpo>top.rpo))top=p;});if(top){set('top-name',name(S[top.si])==='IPL'?'the IPL':name(S[top.si]));set('top-y',top.y);set('top-rpo',nf(top.rpo,2));}
+    var key=function(id,hl){var ul=document.getElementById(id);if(!ul)return;ul.innerHTML=Object.keys(hl).filter(find).map(function(k){return '<li style="--k:'+cssVar(hl[k])+'"><i></i>'+name(find(k))+'</li>';}).join('');};
   })();
 
-  var pen={};[1,2].forEach(function(n){var k=0;balls.forEach(function(b){if(b[0]===n&&!((n+'_'+b[4]) in pen))pen[n+'_'+b[4]]='pen'+(1+(k++%8));});});
-  var penOf=function(b){return pen[b[0]+'_'+b[4]];},runCol=function(b){return b[8]!==''?'seal':b[5]===6?'six':b[5]===4?'four':'ink';};
-  var SAM=P.indexOf('MN Samuels'),BRA=P.indexOf('CR Brathwaite'),STO=P.indexOf('BA Stokes');
-  function glyph(b){if(b[8]!=='')return 'W';var r=b[5]+b[6];if(b[7]==='wd')return '+';if(b[7]==='nb')return 'o'+(b[5]||'');if(b[7]==='b'||b[7]==='lb')return '^'+r;return r===0?'.':String(r);}
-  function short(name){return name.replace(/^([A-Z]+) /,function(m,i){return i[0]+' ';});}
+  /* axes helpers */
+  function area(padL,padR,top,bot){return {l:padL,r:W-padR,t:top,b:H-bot};}
+  function ticksY(A,lo,hi,step,fmt,lab){for(var v=lo;v<=hi+1e-9;v+=step){var y=A.b-(v-lo)/(hi-lo)*(A.b-A.t);lab.push({line:[A.l,y,A.r,y],c:'rule'},{t:fmt(v),x:A.l-8,y:y,f:'n',al:'right',sz:11,c:'muted'});}}
+  function yearsX(A,lab,keep){var a=1e9,b=0;P.forEach(function(p){if(keep(S[p.si])){a=Math.min(a,p.y);b=Math.max(b,p.y);}});var X=function(y){return A.l+(Math.max(a,y)-a)/Math.max(1,b-a)*(A.r-A.l);};var st=W<520?4:2;for(var y=a;y<=b;y++){if(((b-y)%st===0))lab.push({t:String(y),x:X(y),y:A.b+18,f:'n',al:'center',sz:11,c:'muted'});}return X;}
+  function endLabels(list,lab,A){list.sort(function(a,b){return a.y-b.y;});for(var i=1;i<list.length;i++)if(list[i].y-list[i-1].y<15)list[i].y=list[i-1].y+15;
+    var over=list.length?list[list.length-1].y-A.b:0;if(over>0)list.forEach(function(l){l.y-=over;});
+    list.forEach(function(l){lab.push({t:l.t,x:l.x,y:l.y,f:'b',sz:12,c:l.c,w:700});});}
 
-  /* --- forms --- every form returns, for each ball: x, y, s (size), a (alpha), st (0 glyph, 1 block, 2 dot), w, h, c (colour key) --- */
-  function F_book(){
-    var pad=8,gap=W<520?10:28,bw=(W-pad*2-gap)/2,head=34,rh=Math.min(28,(H-head-10)/20),out=[],lab=[];
-    var nameW=bw>330?Math.min(110,bw*.28):0,numW=20,totW=bw>260?48:34,cw=Math.min(28,(bw-numW-nameW-totW-6)/maxCells);
-    inn.forEach(function(I,k){
-      var x0=pad+k*(bw+gap),y0=head;
-      lab.push({t:I.team,x:x0,y:16,f:'d',sz:Math.min(17,bw/14)},{t:I.runs+' for '+I.wkts,x:x0+bw,y:16,f:'n',al:'right',sz:Math.min(15,bw/16)});
-      I.overs.forEach(function(o,ov){var y=y0+ov*rh+rh/2;
-        lab.push({t:String(ov+1),x:x0+numW-6,y:y,f:'n',al:'right',sz:10,c:'muted'});
-        if(nameW)lab.push({t:short(P[o.bowler]),x:x0+numW+2,y:y,f:'b',sz:Math.min(11.5,rh*.48),c:'ink-2',mw:nameW-6});
-        lab.push({t:String(o.runs),x:x0+bw,y:y,f:'n',al:'right',sz:Math.min(12,rh*.5),c:'ink-2'});
-        o.balls.forEach(function(bi,j){out[bi]={x:x0+numW+nameW+j*cw+cw/2,y:y,s:Math.min(cw,rh)*.58,a:1,st:0,c:balls[bi][8]!==''?'seal':penOf(balls[bi])};});
-      });
-      lab.push({grid:true,x:x0,y:y0,w:bw,rows:20,rh:rh,cols:[numW,numW+nameW].concat(Array.from({length:maxCells+1},function(_,j){return numW+nameW+j*cw;})).concat([bw-totW+6])});
-    });
-    /* ring the last over's four sixes */
-    var ring=balls.map(function(b,i){return b[0]===2&&b[1]===19&&b[5]===6?i:-1;}).filter(function(i){return i>=0;});
-    return {m:out,lab:lab,ring:ring,cap:"245 balls in scorer’s marks",aria:"The scorebook of the 2016 men’s World T20 final: every ball of both innings in scorer's marks, over by over. West Indies' last over reads 6, 6, 6, 6."};
+  /* forms: each returns m (one mark per point: x,y,r,a,c,h hollow), ln (line style per series or null), lab, cap, aria */
+  function F_sixes(){
+    var narrow=W<560,A=area(40,narrow?78:120,22,34),lab=[],m=[],ln=[],ends=[];
+    var max=0;P.forEach(function(p){if(isMT20(S[p.si]))max=Math.max(max,p.six);});var hi=Math.ceil(max/5)*5;
+    var X=yearsX(A,lab,isMT20),Y=function(v){return A.b-Math.min(v,hi)/hi*(A.b-A.t);};ticksY(A,0,hi,5,function(v){return String(v);},lab);
+    lab.push({t:'sixes a match',x:A.l,y:A.t-10,f:'b',sz:11,c:'muted'});
+    P.forEach(function(p){var s=S[p.si],c=HL0[s.k],on=isMT20(s);m.push({x:X(p.y),y:Y(p.six),r:c?3.6:2.4,a:on?(c?1:.55):0,c:c||'muted'});});
+    S.forEach(function(s,si){var c=HL0[s.k];ln[si]=isMT20(s)?{c:c||'muted',a:c?1:.2,w:c?2.4:1}:null;
+      if(c){var l=latest[si];ends.push({t:name(s),x:X(l[0])+8,y:Y(l[3]),c:c});}});
+    endLabels(ends,lab,A);
+    return {m:m,ln:ln,lab:lab,cap:'Sixes per match, men’s T20',aria:'Sixes per match in every men’s T20 competition, season by season. The IPL rises from about 9 a match to over 19.'};
   }
-  function F_manhattan(){
-    var padL=34,padR=10,top=36,bot=30,mid=top+(H-top-bot)/2,half=(H-top-bot)/2-8,maxR=0,out=[],lab=[];
-    inn.forEach(function(I){I.overs.forEach(function(o){maxR=Math.max(maxR,o.runs+o.balls.length*.45);});});
-    var u=half/maxR,band=(W-padL-padR)/20,bw=Math.min(22,band*.62);
-    inn.forEach(function(I,k){var dir=k?1:-1;
-      I.overs.forEach(function(o,ov){var acc=0,x=padL+ov*band+band/2;
-        o.balls.forEach(function(bi){var b=balls[bi],h=Math.max(b[5]+b[6],.45)*u;var y=mid+dir*(acc+h/2+1);acc+=h+1;
-          out[bi]={x:x,y:y,w:bw,h:Math.max(h-1,1.5),s:6,a:1,st:1,c:b[8]!==''?'seal':penOf(b)};});
-      });
-    });
-    lab.push({t:inn[0].team+', '+inn[0].runs,x:padL,y:18,f:'d',sz:15},{t:inn[1].team+', '+inn[1].runs,x:padL,y:H-10,f:'d',sz:15},
-      {line:[padL,mid,W-padR,mid],c:'rule-strong'});
-    [1,5,10,15,20].forEach(function(o){lab.push({t:String(o),x:padL+(o-1)*band+band/2,y:mid,f:'n',al:'center',sz:10,c:'muted',bg:true});});
-    return {m:out,lab:lab,cap:'Runs per ball, stacked by over',aria:'A Manhattan chart: each ball is a block as tall as the runs off it, stacked by over, England above the line and West Indies below. West Indies’ 20th over is the tallest column.'};
+  function F_formats(){
+    var A=area(46,16,22,40),lab=[],m=[];
+    var xs=P.map(function(p){return p.rpo;}),ds=P.map(function(p){return p.dot;});
+    var xl=Math.floor(Math.min.apply(null,xs)),xh=Math.ceil(Math.max.apply(null,xs)),dl=Math.floor(Math.min.apply(null,ds)/10)*10,dh=Math.ceil(Math.max.apply(null,ds)/10)*10;
+    var X=function(v){return A.l+(v-xl)/(xh-xl)*(A.r-A.l);},Y=function(v){return A.b-(v-dl)/(dh-dl)*(A.b-A.t);};
+    ticksY(A,dl,dh,10,function(v){return v+'%';},lab);
+    for(var v=xl;v<=xh;v++)lab.push({t:String(v),x:X(v),y:A.b+18,f:'n',al:'center',sz:11,c:'muted'});
+    lab.push({t:'dot balls',x:A.l,y:A.t-10,f:'b',sz:11,c:'muted'},{t:'runs an over',x:A.r,y:A.b+32,f:'b',sz:11,c:'muted',al:'right'});
+    var cen={};
+    P.forEach(function(p){var s=S[p.si],c=FMT[s.f];m.push({x:X(p.rpo),y:Y(p.dot),r:Math.max(2.2,Math.min(6,Math.sqrt(p.n)*.42)),a:.82,c:c});
+      var k=s.f,o=cen[k]||(cen[k]={x:0,y:0,n:0});o.x+=X(p.rpo);o.y+=Y(p.dot);o.n++;});
+    var NAMES={t20:'T20',odi:'One-day',test:'Test and first-class'},narrowS=W<560;
+    Object.keys(cen).forEach(function(k){var o=cen[k],cx=o.x/o.n,cy=o.y/o.n,left=k==='t20';lab.push({t:NAMES[k],x:left?A.r:cx+(narrowS?30:60),y:left?Y(dl+(dh-dl)*.36):cy,f:'d',sz:narrowS?14:18,c:FMT[k],al:left?'right':'left'});});
+    return {m:m,ln:S.map(function(){return null;}),lab:lab,cap:'Runs an over against dot balls, every season',aria:'Every season of every competition by runs an over and the share of dot balls. Tests sit at about 3 an over with most balls dots, one-day cricket at about 5, T20 at about 8.'};
   }
-  function F_win(){
-    var padL=40,padR=14,top=40,bot=34,ph=H-top-bot,gapB=6,n1=inn[0].overs.reduce(function(a,o){return a+o.balls.length;},0),span=W-padL-padR,out=[],lab=[],path=[];
-    var X=function(i){return padL+(i+(i>=n1?gapB:0))/(N-1+gapB)*span;},Y=function(p){return top+(1-p)*ph;};
-    balls.forEach(function(b,i){var p=wp.length?wp[i]:.5;out[i]={x:X(i),y:Y(p),s:b[8]!==''?7:3.2,a:1,st:2,c:runCol(b)};path.push([X(i),Y(p)]);});
-    [0,.5,1].forEach(function(p){lab.push({line:[padL,Y(p),W-padR,Y(p)],c:'rule'},{t:Math.round(p*100)+'%',x:padL-6,y:Y(p),f:'n',al:'right',sz:10,c:'muted'});});
-    lab.push({path:path.slice(0,n1),c:'muted'},{path:path.slice(n1),c:'accent'},{t:'West Indies win chance',x:padL,y:20,f:'d',sz:15},
-      {t:'England bat',x:X(0),y:H-12,f:'b',sz:11,c:'muted'},{t:'West Indies chase 156',x:X(n1),y:H-12,f:'b',sz:11,c:'muted'});
-    var k=N-5;if(wp.length)lab.push({t:Math.round(wp[k]*100)+'% needing 19 off 6',x:X(k)-10,y:Y(wp[k])+20,f:'n',al:'right',sz:12,c:'seal'});
-    return {m:out,lab:lab,cap:'Win chance after every ball',aria:'A line of West Indies’ win chance after every ball. It falls to about 5 percent before the last over and jumps to 100 percent with four sixes.'};
+  function F_women(){
+    var narrow=W<560,A=area(40,narrow?92:140,22,34),lab=[],m=[],ln=[],ends=[];
+    var max=0;P.forEach(function(p){if(isWT20(S[p.si]))max=Math.max(max,p.six);});var hi=Math.max(5,Math.ceil(max/2)*2);
+    var X=yearsX(A,lab,isWT20),Y=function(v){return A.b-Math.min(v,hi)/hi*(A.b-A.t);};ticksY(A,0,hi,2,function(v){return String(v);},lab);
+    lab.push({t:'sixes a match',x:A.l,y:A.t-10,f:'b',sz:11,c:'muted'});
+    P.forEach(function(p){var s=S[p.si],c=HL2[s.k],on=isWT20(s);m.push({x:X(p.y),y:Y(p.six),r:c?3.6:2.4,a:on?(c?1:.55):0,c:c||'muted'});});
+    S.forEach(function(s,si){var c=HL2[s.k];ln[si]=isWT20(s)?{c:c||'muted',a:c?1:.2,w:c?2.4:1}:null;
+      if(c){var l=latest[si];ends.push({t:name(s),x:X(l[0])+8,y:Y(l[3]),c:c});}});
+    endLabels(ends,lab,A);
+    return {m:m,ln:ln,lab:lab,cap:'Sixes per match, women’s T20',aria:'Sixes per match in women’s T20 competitions, season by season. The Women’s Premier League leads at about 8 a match.'};
   }
-  function F_batter(){
-    var mine=[];balls.forEach(function(b,i){if(b[0]===2&&b[3]===SAM)mine.push(i);});
-    var per=W<520?8:11,cw=Math.min(46,(W-40)/per),rows=Math.ceil(mine.length/per),top=Math.max(70,(H-rows*cw)/2),x0=(W-per*cw)/2,out=[],lab=[];
-    var book=F_book().m;
-    balls.forEach(function(b,i){var o=book[i];out[i]={x:o.x,y:o.y,s:o.s*.7,a:.13,st:0,c:'muted'};});
-    mine.forEach(function(bi,j){out[bi]={x:x0+(j%per)*cw+cw/2,y:top+Math.floor(j/per)*cw+cw/2,s:cw*.5,a:1,st:0,c:runCol(balls[bi])};});
-    var fours=mine.filter(function(i){return balls[i][5]===4;}).length,sixes=mine.filter(function(i){return balls[i][5]===6;}).length,runs=mine.reduce(function(a,i){return a+balls[i][5];},0);
-    var faced=mine.filter(function(i){return balls[i][7]!=='wd';}).length;
-    lab.push({t:'MN Samuels',x:x0,y:top-40,f:'d',sz:Math.min(22,W/22)},{t:runs+' not out, '+faced+' balls, '+fours+' fours, '+sixes+' sixes',x:x0,y:top-16,f:'n',sz:12,c:'ink-2'});
-    return {m:out,lab:lab,cap:'One batter’s balls, in order',aria:'Marlon Samuels’ innings drawn ball by ball in rows: 85 not out from 66 balls, with his fours in blue and sixes in orange.'};
+  function F_rows(){
+    var narrow=W<560,rows=S.map(function(s,si){return si;}).filter(function(si){return S[si].f==='t20'&&latest[si][0]>=y1-2&&S[si].s.length>=2;});
+    rows.sort(function(a,b){return latest[b][2]-latest[a][2];});if(narrow)rows=rows.slice(0,14);
+    var A=area(narrow?104:176,narrow?44:60,40,30),lab=[],m=[],rh=(A.b-A.t)/rows.length;
+    var xs=[];rows.forEach(function(si){bySeries[si].forEach(function(i){xs.push(P[i].rpo);});});
+    var xl=Math.floor(Math.min.apply(null,xs)),xh=Math.ceil(Math.max.apply(null,xs)),X=function(v){return A.l+(v-xl)/(xh-xl)*(A.r-A.l);};
+    for(var v=xl;v<=xh;v++){var x=X(v);lab.push({line:[x,A.t-6,x,A.b],c:'rule',v:1},{t:String(v),x:x,y:A.b+16,f:'n',al:'center',sz:11,c:'muted'});}
+    lab.push({t:'runs an over, hollow for earlier seasons',x:A.l,y:A.t-22,f:'b',sz:11,c:'muted'},{t:'latest',x:A.r+10,y:A.t-22,f:'b',sz:11,c:'muted'});
+    var row={};rows.forEach(function(si,r){row[si]=r;var y=A.t+r*rh+rh/2,s=S[si];
+      lab.push({t:name(s),x:A.l-12,y:y,f:'b',sz:Math.min(12.5,rh*.62),c:HL0[s.k]||HL2[s.k]||'ink-2',al:'right',mw:A.l-16},{t:nf(latest[si][2],2),x:A.r+10,y:y,f:'n',sz:Math.min(11.5,rh*.58),c:'ink-2'});});
+    P.forEach(function(p,i){var r=row[p.si],s=S[p.si];if(r==null){m.push({x:X(Math.max(xl,Math.min(xh,p.rpo))),y:A.b+20,r:2,a:0,c:'muted'});return;}
+      var last=p.y===latest[p.si][0],c=HL0[s.k]||HL2[s.k]||'ink-2';m.push({x:X(p.rpo),y:A.t+r*rh+rh/2,r:last?Math.min(5,rh*.3):Math.min(3.4,rh*.22),a:last?1:.7,c:last?c:'muted',h:!last});});
+    return {m:m,ln:S.map(function(){return null;}),lab:lab,cap:'Runs an over, every T20 season',aria:'One row per T20 competition with a dot for each season’s runs an over, the latest season filled. The IPL’s latest season is the fastest.'};
   }
-  function F_grid(){
-    var bats=[],bowls=[];balls.forEach(function(b){if(b[0]===2){if(bats.indexOf(b[3])<0)bats.push(b[3]);if(bowls.indexOf(b[4])<0)bowls.push(b[4]);}});
-    var left=W<520?62:104,top=50,cw=(W-left-8)/bowls.length,ch=(H-top-12)/bats.length,out=[],lab=[],book=F_book().m,fill={};
-    balls.forEach(function(b,i){var o=book[i];out[i]={x:o.x,y:o.y,s:o.s*.6,a:.08,st:0,c:'muted'};});
-    var sz=Math.min(13,(cw-12)/3),per=Math.max(3,Math.floor((cw-12)/sz));
-    balls.forEach(function(b,i){if(b[0]!==2)return;var r=bats.indexOf(b[3]),c=bowls.indexOf(b[4]),k=r+'_'+c,j=fill[k]=(fill[k]||0)+1;j--;
-      out[i]={x:left+c*cw+8+(j%per)*sz+sz/2,y:top+r*ch+sz*.9+Math.floor(j/per)*sz*1.1,s:sz*.82,a:1,st:0,c:runCol(b)};});
-    bowls.forEach(function(p,c){lab.push({t:short(P[p]),x:left+c*cw+8,y:top-14,f:'b',sz:Math.min(11,cw/6.5),c:'ink-2',mw:cw-10});});
-    bats.forEach(function(p,r){lab.push({t:short(P[p]),x:left-8,y:top+r*ch+ch/2,f:'b',al:'right',sz:Math.min(11.5,ch*.4),c:'ink-2',mw:left-10});});
-    lab.push({grid2:true,x:left,y:top,w:cw*bowls.length,h:ch*bats.length,cols:bowls.length,rows:bats.length});
-    var rr=bats.indexOf(BRA),cc=bowls.indexOf(STO);
-    lab.push({box:[left+c2(cc)*cw,top+rr*ch,cw,ch],c:'seal'},{t:W<520?'The chase, by bowler':'West Indies batting, England bowling',x:left,y:20,f:'d',sz:14});
-    function c2(v){return v;}
-    return {m:out,lab:lab,cap:'Batter against bowler, the chase',aria:'A grid of every West Indies batter against every England bowler in the chase, each cell holding the balls between them. Brathwaite against Stokes holds four sixes.'};
-  }
-  var builders=[F_book,F_manhattan,F_win,F_batter,F_grid],forms=[];
+  var builders=[F_sixes,F_formats,F_women,F_rows],forms=[];
   function build(){forms=builders.map(function(f){return f();});}
 
-  /* --- drawing --- */
-  function fontFor(f,sz){return (f==='d'?'700 ':f==='n'?'400 ':'400 ')+sz+'px '+(f==='d'?'"Hepta Slab", Georgia, serif':f==='n'?'"Overpass Mono", ui-monospace, monospace':'Archivo, system-ui, sans-serif');}
-  function drawLabels(L,alpha){
-    if(alpha<=.01)return;ctx.save();ctx.globalAlpha=alpha;
+  /* drawing */
+  var FONT={d:'"Hepta Slab", Georgia, serif',n:'"Overpass Mono", ui-monospace, monospace',b:'Archivo, system-ui, sans-serif'};
+  function drawLabels(L,alpha){if(alpha<=.01)return;ctx.save();ctx.globalAlpha=alpha;
     L.forEach(function(l){
-      if(l.grid){ctx.strokeStyle=col.rule;ctx.lineWidth=1;ctx.beginPath();
-        for(var r=0;r<=l.rows;r++){var y=Math.round(l.y+r*l.rh)+.5;ctx.moveTo(l.x,y);ctx.lineTo(l.x+l.w,y);}
-        l.cols.forEach(function(cx){var x=Math.round(l.x+cx)+.5;ctx.moveTo(x,l.y);ctx.lineTo(x,l.y+l.rows*l.rh);});ctx.stroke();
-        ctx.strokeStyle=col['rule-strong'];ctx.beginPath();ctx.moveTo(l.x,Math.round(l.y)+.5);ctx.lineTo(l.x+l.w,Math.round(l.y)+.5);ctx.stroke();return;}
-      if(l.grid2){ctx.strokeStyle=col.rule;ctx.lineWidth=1;ctx.beginPath();var cw=l.w/l.cols,ch=l.h/l.rows;
-        for(var i=0;i<=l.rows;i++){var y2=Math.round(l.y+i*ch)+.5;ctx.moveTo(l.x,y2);ctx.lineTo(l.x+l.w,y2);}
-        for(var j=0;j<=l.cols;j++){var x2=Math.round(l.x+j*cw)+.5;ctx.moveTo(x2,l.y);ctx.lineTo(x2,l.y+l.h);}ctx.stroke();return;}
-      if(l.line){ctx.strokeStyle=col[l.c];ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l.line[0],Math.round(l.line[1])+.5);ctx.lineTo(l.line[2],Math.round(l.line[3])+.5);ctx.stroke();return;}
-      if(l.path){ctx.strokeStyle=col[l.c];ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();l.path.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();return;}
-      if(l.box){ctx.strokeStyle=col[l.c];ctx.lineWidth=2;ctx.strokeRect(l.box[0]+1,l.box[1]+1,l.box[2]-2,l.box[3]-2);return;}
-      ctx.font=fontFor(l.f,l.sz);ctx.textAlign=l.al||'left';ctx.textBaseline='middle';
-      if(l.bg){var tw=ctx.measureText(l.t).width;ctx.fillStyle=col.paper;ctx.fillRect(l.x-tw/2-4,l.y-l.sz/2-2,tw+8,l.sz+4);}
-      ctx.fillStyle=col[l.c||'ink'];
-      var t=l.t;if(l.mw){while(t.length>3&&ctx.measureText(t).width>l.mw)t=t.slice(0,-1);if(t!==l.t)t=t.slice(0,-1)+'.';}
-      ctx.fillText(t,l.x,l.y);
-    });
-    ctx.restore();
-  }
-  function mark(b,m,alpha){
-    if(alpha<=.01||!m)return;
-    ctx.globalAlpha=alpha*m.a;var c=col[m.c]||col.ink;
-    if(m.st===1){ctx.fillStyle=c;ctx.fillRect(m.x-m.w/2,m.y-m.h/2,m.w,m.h);return;}
-    if(m.st===2){ctx.fillStyle=c;ctx.beginPath();ctx.arc(m.x,m.y,m.s/2+.5,0,6.283);ctx.fill();return;}
-    var g=glyph(b),s=m.s;ctx.fillStyle=c;ctx.strokeStyle=c;
-    if(g==='.'){ctx.beginPath();ctx.arc(m.x,m.y,Math.max(1.3,s*.13),0,6.283);ctx.fill();return;}
-    if(g==='+'){ctx.lineWidth=Math.max(1,s*.1);ctx.beginPath();ctx.moveTo(m.x-s*.32,m.y);ctx.lineTo(m.x+s*.32,m.y);ctx.moveTo(m.x,m.y-s*.32);ctx.lineTo(m.x,m.y+s*.32);ctx.stroke();return;}
-    if(g[0]==='o'){ctx.lineWidth=Math.max(1,s*.08);ctx.beginPath();ctx.arc(m.x,m.y,s*.42,0,6.283);ctx.stroke();if(g.length>1){ctx.font='700 '+(s*.62)+'px "Overpass Mono", ui-monospace, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(g.slice(1),m.x,m.y+s*.04);}return;}
-    if(g[0]==='^'){ctx.lineWidth=Math.max(1,s*.08);ctx.beginPath();ctx.moveTo(m.x,m.y-s*.4);ctx.lineTo(m.x+s*.42,m.y+s*.34);ctx.lineTo(m.x-s*.42,m.y+s*.34);ctx.closePath();ctx.stroke();return;}
-    ctx.font='700 '+s+'px "Overpass Mono", ui-monospace, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(g,m.x,m.y+s*.06);
-  }
-  /* order: each ball's head start within a transition (in match order, so the wave runs like the innings) */
-  var order=balls.map(function(_,i){return i/(N-1);});
-  var pos=0,entrance=1,raf=0,shownForm=-1;
+      if(l.line){ctx.strokeStyle=col[l.c];ctx.lineWidth=1;ctx.beginPath();if(l.v){var x=Math.round(l.line[0])+.5;ctx.moveTo(x,l.line[1]);ctx.lineTo(x,l.line[3]);}else{var y=Math.round(l.line[1])+.5;ctx.moveTo(l.line[0],y);ctx.lineTo(l.line[2],y);}ctx.stroke();return;}
+      ctx.font=(l.f==='d'||l.w?'700 ':'400 ')+l.sz+'px '+FONT[l.f];ctx.textAlign=l.al||'left';ctx.textBaseline='middle';ctx.fillStyle=col[l.c||'ink'];
+      var t=l.t;if(l.mw){while(t.length>3&&ctx.measureText(t).width>l.mw)t=t.slice(0,-1);if(t!==l.t)t=t.slice(0,-1)+'.';}ctx.fillText(t,l.x,l.y);});
+    ctx.restore();}
+  var pos=0,entrance=1,raf=0,shown=-1,cur=[],hover=-1;
   function frame(){
     raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(!forms.length)return;
     var a=Math.max(0,Math.min(forms.length-1,Math.floor(pos))),b=Math.min(forms.length-1,a+1),f=pos-a;
-    var u=calm.matches?(f<.5?0:1):clamp((f-.2)/.6);
-    var A=forms[a],B=forms[b];
-    drawLabels(A.lab,(1-clamp(u*2))*1);drawLabels(B.lab,b===a?0:clamp(u*2-1));
-    for(var i=0;i<N;i++){
-      var ui=calm.matches?u:ease(clamp((u*1.5)-order[i]*.5));
-      var m1=A.m[i],m2=B.m[i];if(!m1||!m2)continue;
-      var e=calm.matches?1:clamp((entrance*1.6)-order[i]*.6);
-      var mm={x:lerp(m1.x,m2.x,ui),y:lerp(m1.y,m2.y,ui),s:lerp(m1.s,m2.s,ui),w:lerp(m1.w||m1.s,m2.w||m2.s,ui),h:lerp(m1.h||m1.s,m2.h||m2.s,ui),a:lerp(m1.a,m2.a,ui),c:ui<.5?m1.c:m2.c};
-      var ent=ease(e);
-      if(a===0&&ui<1&&e<1){mm.y-=(1-ent)*6;}
-      if(m1.st===m2.st){mm.st=m1.st;mark(balls[i],mm,ent);}
-      else{mm.st=m1.st;mark(balls[i],mm,(1-ui)*ent);mm.st=m2.st;mark(balls[i],mm,ui*ent);}
-    }
+    var u=calm.matches?(f<.5?0:1):clamp((f-.15)/.7),A=forms[a],B=forms[b];
+    drawLabels(A.lab,1-clamp(u*2));if(b!==a)drawLabels(B.lab,clamp(u*2-1));
+    for(var i=0;i<N;i++){var ui=calm.matches?u:ease(clamp(u*1.5-order[i]*.5)),m1=A.m[i],m2=B.m[i],e=calm.matches?1:ease(clamp(entrance*1.7-order[i]*.7));
+      cur[i]={x:lerp(m1.x,m2.x,ui),y:lerp(m1.y,m2.y,ui),r:lerp(m1.r,m2.r,ui),a:lerp(m1.a,m2.a,ui)*e,c:ui<.5?m1.c:m2.c,h:ui<.5?m1.h:m2.h};
+      if(a===0&&e<1)cur[i].y=lerp(H-34,cur[i].y,e);}
+    /* the season lines, under the dots */
+    ctx.lineJoin='round';ctx.lineCap='round';
+    S.forEach(function(s,si){var l1=A.ln[si],l2=b===a?l1:B.ln[si],wa=(l1?l1.a:0)*(1-u)+(l2?l2.a:0)*u;if(wa<.02)return;
+      var st=u<.5?(l1||l2):(l2||l1),idx=bySeries[si];ctx.strokeStyle=col[st.c];ctx.lineWidth=st.w;ctx.globalAlpha=wa;ctx.beginPath();
+      var drawn=0;idx.forEach(function(i){var c=cur[i];if(c.a<.02)return;drawn++?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y);});ctx.stroke();});
+    for(var j=0;j<N;j++){var c=cur[j];if(c.a<.02)continue;ctx.globalAlpha=c.a;var cc=col[c.c]||col.ink;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,6.283);
+      if(c.h){ctx.strokeStyle=cc;ctx.lineWidth=1.2;ctx.stroke();}else{ctx.fillStyle=cc;ctx.fill();}}
+    if(hover>=0&&cur[hover]){var h=cur[hover];ctx.globalAlpha=1;ctx.strokeStyle=col.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(h.x,h.y,h.r+4,0,6.283);ctx.stroke();}
     ctx.globalAlpha=1;
-    /* the last over's sixes, ringed in six orange, on the scorebook */
-    var ringA=(a===0?(1-u):0)*clamp(entrance*1.6-1);
-    if(ringA>0&&forms[0].ring){ctx.save();ctx.globalAlpha=ringA;ctx.strokeStyle=col.six;ctx.lineWidth=1.6;
-      forms[0].ring.forEach(function(i){var m=forms[0].m[i];ctx.beginPath();ctx.arc(m.x,m.y,m.s*.78,0,6.283);ctx.stroke();});ctx.restore();}
-    var now=f<.5?a:b;if(now!==shownForm){shownForm=now;cap.textContent=forms[now].cap;canvas.setAttribute('aria-label',forms[now].aria);}
+    var now=f<.5?a:b;if(now!==shown){shown=now;cap.textContent=forms[now].cap;canvas.setAttribute('aria-label',forms[now].aria);hideTip();}
   }
   function kick(){if(!raf)raf=requestAnimationFrame(frame);}
-  function size(){
-    var r=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=Math.max(200,r.width);H=Math.max(200,r.height);
-    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);build();kick();
-  }
-  /* scroll position to form: chapter i is fully formed when its middle crosses the middle of the reading area */
+  function size(){var r=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=Math.max(200,r.width);H=Math.max(200,r.height);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);build();kick();}
+
+  /* hover: the nearest season, named */
+  function hideTip(){hover=-1;tip.classList.remove('on');}
+  canvas.addEventListener('pointermove',function(ev){var r=canvas.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,best=-1,bd=256;
+    if(Math.abs(pos-Math.round(pos))>.08){hideTip();kick();return;}
+    for(var i=0;i<N;i++){var c=cur[i];if(!c||c.a<.3)continue;var d=(c.x-x)*(c.x-x)+(c.y-y)*(c.y-y);if(d<bd){bd=d;best=i;}}
+    if(best<0){if(hover>=0){hideTip();kick();}return;}
+    if(best!==hover){hover=best;var p=P[best],s=S[p.si];
+      tip.innerHTML='<b>'+name(s)+', '+p.y+'</b>'+nf(p.six)+' sixes a match, '+nf(p.rpo,2)+' an over, '+p.n+' matches';
+      var c=cur[best];tip.style.left=Math.min(W-200,Math.max(0,c.x+12))+'px';tip.style.top=Math.max(0,c.y-58)+'px';tip.classList.add('on');kick();}});
+  canvas.addEventListener('pointerleave',function(){hideTip();kick();});
+
   var chaps=[].slice.call(document.querySelectorAll('.chap[data-form]'));
-  function onScroll(){
-    var vc=window.innerHeight*(window.innerWidth<960?.75:.5),mids=chaps.map(function(c){var r=c.getBoundingClientRect();return r.top+r.height/2;});
-    var p=0;if(vc<=mids[0])p=0;else if(vc>=mids[mids.length-1])p=mids.length-1;
-    else for(var i=0;i<mids.length-1;i++){if(vc>=mids[i]&&vc<mids[i+1]){p=i+(vc-mids[i])/(mids[i+1]-mids[i]);break;}}
-    if(Math.abs(p-pos)>.0005){pos=p;kick();}
-  }
+  function onScroll(){var vc=window.innerHeight*(window.innerWidth<960?.75:.5),mids=chaps.map(function(c){var r=c.getBoundingClientRect();return r.top+r.height/2;}),p=0;
+    if(vc<=mids[0])p=0;else if(vc>=mids[mids.length-1])p=mids.length-1;else for(var i=0;i<mids.length-1;i++){if(vc>=mids[i]&&vc<mids[i+1]){p=i+(vc-mids[i])/(mids[i+1]-mids[i]);break;}}
+    if(Math.abs(p-pos)>.0005){pos=p;kick();}}
   addEventListener('scroll',onScroll,{passive:true});
   addEventListener('resize',function(){readColours();size();onScroll();});
   new MutationObserver(function(){readColours();kick();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){readColours();kick();});
   calm.addEventListener('change',kick);
-  function start(){
-    readColours();size();onScroll();
-    if(calm.matches){entrance=1;kick();return;}
-    /* the scorer writes the match in: about 0.8 seconds for all 245 marks */
-    entrance=0;var t0=performance.now();
-    (function step(t){entrance=Math.min(1,(t-t0)/800);kick();if(entrance<1)requestAnimationFrame(step);})(t0);
-  }
+  function start(){readColours();size();onScroll();if(calm.matches){entrance=1;kick();return;}
+    /* the seasons rise into place, oldest first, in about 1.4 seconds */
+    entrance=0;var t0=performance.now();(function step(t){entrance=Math.max(0,Math.min(1,(t-t0)/1400));kick();if(entrance<1)requestAnimationFrame(step);})(t0);}
   var go=function(){if(start){var s=start;start=null;s();}};
   if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 16px "Overpass Mono"'),document.fonts.load('700 16px "Hepta Slab"'),document.fonts.load('400 12px Archivo')]).then(go,go);setTimeout(go,1200);}else go();
-})();
-</script>
-<script>
-/* The hero: West Indies' chase replayed ball by ball. The win line is drawn across the screen, the runs
-   off each ball stand as bars beneath it, the scoreboard counts down, and the last over's sixes land one
-   at a time. Under reduced motion the finished chase is shown at once. */
-(function(){
-  var M=window.CIL_MATCH,cv=document.getElementById('replay'),hero=cv&&cv.parentNode,copy=document.getElementById('herocopy');
-  if(!M||!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)'),dpr=1,W=0,H=0,top=0,base=0,strip=0,x0=0,x1=0;
-  var elS=document.getElementById('b-score'),elN=document.getElementById('b-need'),elW=document.getElementById('b-wp'),btn=document.getElementById('b-replay');
-  var all=M.balls,first=all.filter(function(b){return b[0]===1;}),target=first.reduce(function(a,b){return a+b[5]+b[6];},0)+1;
-  var B=all.filter(function(b){return b[0]===2;}),N=B.length,LEG=function(b){return b[7]!=='wd'&&b[7]!=='nb';};
-  var st=[],r=0,w=0,lb=0;B.forEach(function(b){r+=b[5]+b[6];if(LEG(b))lb++;if(b[8]!=='')w++;st.push({r:r,w:w,lb:lb});});
-  var mod=window.CIL_WINPROB&&window.CIL_WINPROB.models&&window.CIL_WINPROB.models.t20_male,T=mod?mod.T:120;
-  function prob(r,b,w){if(r>=target)return 1;if(w>=10||b>=T)return 0;if(!mod)return .5;var wl=Math.min(w,10)/10,need=Math.max(target-r,0),left=Math.max(T-b,1),rrr=Math.min(need*6/left,36)/10;
-    var f=[1,rrr,wl,left/T,Math.log1p(need)/5,(1-wl)*left/T,rrr*wl],z=f.reduce(function(a,x,j){return a+x*mod.inn2[j];},0);return 1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));}
-  var wp=[prob(0,0,0)].concat(st.map(function(s){return prob(s.r,s.lb,s.w);}));
-  var sixes=[];B.forEach(function(b,i){if(b[1]===19&&b[5]===6)sixes.push(i);});
-  var col={};function rc(){var s=getComputedStyle(document.documentElement);['ink','ink-2','muted','rule','rule-strong','accent','seal','four','six','paper'].forEach(function(k){col[k]=s.getPropertyValue('--color-'+k).trim();});}
-  var X=function(i){return x0+(i/(N))*(x1-x0);},Y=function(p){return top+(1-p)*(base-top);};
-  function layout(){var hr=hero.getBoundingClientRect(),cr=copy.getBoundingClientRect(),narrow=innerWidth<960;
-    W=hr.width;H=hr.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-    var g=parseFloat(getComputedStyle(copy).paddingLeft)||24;x0=g+(narrow?30:44);x1=W-g-(narrow?14:28);
-    strip=Math.max(30,Math.min(64,H*.07));var cp=hero.querySelector('.hero-cap'),capH=cp?cp.getBoundingClientRect().height+14:52;base=H-capH-strip-14;top=Math.min(base-110,(cr.bottom-hr.top)+(narrow?64:76));}
-  /* the ball itself: leather red with an ivory seam */
-  function ball(x,y,rad){ctx.fillStyle=col.accent;ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();
-    ctx.strokeStyle=col.ink;ctx.globalAlpha=.85;ctx.lineWidth=Math.max(1,rad*.14);ctx.beginPath();ctx.arc(x-rad*1.55,y,rad*1.25,-.62,.62);ctx.stroke();
-    ctx.globalAlpha=.5;ctx.setLineDash([1.2,2.2]);ctx.beginPath();ctx.arc(x-rad*1.55,y,rad*1.05,-.6,.6);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
-  function draw(k,landed){
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-    var mono='"Overpass Mono", ui-monospace, monospace';
-    /* rules: 0, 50 and 100 percent, and the overs */
-    ctx.lineWidth=1;ctx.font='400 11px '+mono;ctx.textBaseline='middle';ctx.textAlign='right';
-    [0,.5,1].forEach(function(p){var y=Math.round(Y(p))+.5;ctx.strokeStyle=col.rule;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle=col.muted;ctx.fillText(Math.round(p*100)+'%',x0-8,y);});
-    ctx.textAlign='center';var lastOv=-1;
-    B.forEach(function(b,i){if(b[1]!==lastOv){lastOv=b[1];var ov=b[1]+1;if(ov===1||ov%5===0){var x=X(i)+.5;ctx.strokeStyle=col.rule;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,base+6);ctx.lineTo(Math.round(x)+.5,base+strip+8);ctx.stroke();ctx.fillStyle=col.muted;ctx.fillText(ov===1?'over 1':String(ov),x+(ov===1?22:10),base+strip+20);}}});
-    var kk=Math.floor(k),fr=k-kk;
-    /* the runs off each ball, standing under the line */
-    var bw=Math.max(2,(x1-x0)/N*.62);
-    for(var i=0;i<Math.min(N,Math.ceil(k));i++){var b=B[i],runs=b[5]+b[6],h=Math.max(2,runs/6*strip),a=i<kk?1:fr;
-      ctx.globalAlpha=a;ctx.fillStyle=b[8]!==''?col.seal:b[5]===6?col.six:b[5]===4?col.four:col['ink-2'];
-      if(b[8]!==''){ctx.fillRect(X(i+.5)-bw/2,base+6,bw,strip);}else ctx.fillRect(X(i+.5)-bw/2,base+6+strip-h,bw,h);}
-    ctx.globalAlpha=1;
-    /* the win line, in ivory, with the last over in amber */
-    ctx.lineJoin='round';ctx.lineCap='round';
-    var upto=Math.min(N,k),lastStart=sixes.length?sixes[0]:N;
-    function seg(from,to,c,wid){if(to<=from)return;ctx.strokeStyle=c;ctx.lineWidth=wid;ctx.beginPath();for(var j=from;j<=Math.floor(to);j++){var x=X(j),y=Y(wp[j]);j===from?ctx.moveTo(x,y):ctx.lineTo(x,y);}
-      if(to%1&&Math.floor(to)<N){var a2=Math.floor(to),f2=to-a2;ctx.lineTo(X(a2+f2),Y(wp[a2]+(wp[a2+1]-wp[a2])*f2));}ctx.stroke();}
-    /* the area under the line, lit faintly by the floodlights */
-    if(upto>0){ctx.fillStyle=col.ink;ctx.globalAlpha=.05;ctx.beginPath();ctx.moveTo(X(0),Y(0));for(var j=0;j<=Math.floor(upto);j++)ctx.lineTo(X(j),Y(wp[j]));ctx.lineTo(X(Math.floor(upto)),Y(0));ctx.closePath();ctx.fill();ctx.globalAlpha=1;}
-    seg(0,Math.min(upto,lastStart),col.ink,2.25);seg(lastStart,upto,col.six,3);
-    /* the 5 percent moment */
-    if(k>=lastStart){var lx=X(lastStart),ly=Y(wp[lastStart]),ty=Y(.78);ctx.strokeStyle=col.seal;ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(lx,ly-6);ctx.lineTo(lx,ty+10);ctx.stroke();ctx.setLineDash([]);
-      ctx.font='700 13px '+mono;ctx.textAlign='right';ctx.fillStyle=col.seal;ctx.fillText(Math.round(wp[lastStart]*100)+'% needing 19 off 6',lx-10,ty);}
-    /* the four sixes, stamped as they land */
-    var R=Math.max(12,Math.min(19,(base-top)*.075)),sx0=x1-R-(sixes.length-1)*R*2.5,sy=top-R-12;
-    sixes.forEach(function(si,n){var t=landed[n];if(!t)return;var x=sx0+n*R*2.5,y=sy,e=1-Math.pow(1-t,3),rad=lerp(R*1.9,R,e),px=X(si+1),py=Y(wp[si+1]);
-      ctx.globalAlpha=t;ctx.fillStyle=col.six;ctx.beginPath();ctx.arc(px,py,3.5,0,6.283);ctx.fill();
-      ctx.lineWidth=2;ctx.strokeStyle=col.six;ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.stroke();ctx.fillStyle=col.six;ctx.font='700 '+Math.round(rad*1.1)+'px '+mono;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('6',x,y+1);ctx.globalAlpha=1;});
-    if(landed[3]>=1&&W>=700){ctx.font='400 12px '+mono;ctx.textAlign='right';ctx.fillStyle=col.muted;ctx.fillText('Brathwaite off Stokes, the last over',sx0-R-12,sy);}
-    /* the ball, at the head of the line */
-    if(k<N){var hx=X(upto),a3=Math.floor(upto),hy=Y(wp[a3]+((wp[a3+1]||wp[a3])-wp[a3])*(upto-a3));ball(hx,hy,7);}
-  }
-  function lerp(a,b,t){return a+(b-a)*t;}
-  function board(k){var i=Math.max(0,Math.min(N,Math.floor(k))),s=i?st[i-1]:{r:0,w:0,lb:0},p=wp[i];
-    elS.textContent=s.r+' for '+s.w;
-    var need=target-s.r,left=T-s.lb;elN.textContent=need<=0?'won with '+left+' balls to spare':'need '+need+' from '+left;
-    elW.textContent=Math.round(p*100)+'%';}
-  /* timeline: the chase at a steady pace, then the last over a ball at a time */
-  var D1=3400,D2=520,raf=0,t0=0,playing=false;
-  var lastStart=sixes.length?sixes[0]:N,landed=[0,0,0,0];
-  function at(t){t=Math.max(0,t);if(t<D1)return {k:lastStart*(t/D1),l:[0,0,0,0]};var u=t-D1,n=Math.floor(u/D2),f=(u%D2)/D2,l=[0,0,0,0];
-    for(var j=0;j<4;j++)l[j]=j<n?1:j===n?Math.min(1,f*2.2):0;return {k:Math.min(N,lastStart+n+Math.min(1,f*1.6)),l:l,done:n>=4};}
-  function tick(now){var a=at(now-t0);draw(a.k,a.l);board(a.k);if(a.done||a.k>=N&&a.l[3]>=1){playing=false;draw(N,[1,1,1,1]);board(N);return;}raf=requestAnimationFrame(tick);}
-  function play(){if(calm.matches){draw(N,[1,1,1,1]);board(N);return;}cancelAnimationFrame(raf);playing=true;t0=performance.now();raf=requestAnimationFrame(tick);}
-  function still(){draw(N,[1,1,1,1]);board(N);}
-  function resize(){rc();layout();if(!playing)still();}
-  addEventListener('resize',resize);
-  new MutationObserver(function(){rc();if(!playing)still();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
-  btn.addEventListener('click',play);
-  var go=function(){rc();layout();play();go=function(){};};
-  if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 16px "Overpass Mono"'),document.fonts.load('700 16px "Hepta Slab"')]).then(function(){go();},function(){go();});setTimeout(function(){go();},1200);}else go();
 })();
 </script>
 </body>

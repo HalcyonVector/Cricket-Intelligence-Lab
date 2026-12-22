@@ -8,7 +8,7 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Landing page at night: West Indies' chase in the 2016 men's World T20 final replayed ball by ball, the win-chance line dropping to 5% needing 19 off the last over before Brathwaite's four sixes take it to 100%, with the runs off each ball as bars and a scoreboard reading 161 for 6](docs/screenshots/landing.png)
+![Landing page: sixes per match in every men's T20 competition, season by season, with the IPL rising from 8.8 a match in 2011 to 19.3 in 2026 above the CPL, MLC, PSL, T20 Blast, Big Bash and men's T20Is](docs/screenshots/landing.png)
 
 ![Dashboard overview for the Indian Premier League in the floodlit theme: a discovery naming B Sai Sudharsan the steadiest scorer, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
@@ -25,6 +25,7 @@ This is a personal learning project, not an official statistics source. Figures 
 From the data, using complete seasons up to 2025:
 
 - **IPL scoring jumped in 2023.** The average first-innings total was **162.6** from 2008 to 2022 and **187.8** from 2023 to 2025. Totals of 200 or more went from **10%** of first innings (96 of 946) to **38%** (82 of 215). The jump lines up with the Impact Player rule, which lets teams bat deeper, and the run rate has kept rising since (8.05 an over in 2021, 9.64 in 2025).
+- **IPL sixes have doubled.** **8.8** a match in 2011, **17.6** in 2025 and **19.3** in the 2026 season. The Caribbean Premier League went from **10.0** in 2013 to **17.1** in 2025. Men's T20Is moved less, from **8.1** in 2011 to **10.7** in 2025, while the mix of teams playing them changed a lot (see below). In the women's game the Big Bash went from **2.2** a match in 2016 to **6.1** in 2026, and the Women's Premier League is at **8.4**. Every season with 15 or more matches counts.
 - **The IPL's jump came first in the powerplay.** From 2008 to 2022 teams scored **7.67** an over in the powerplay, **7.77** in the middle overs and **10.10** at the death. From 2023 to 2025 that became **9.26**, **8.87** and **11.16**: the powerplay gained the most (+1.59 an over), more than the death overs (+1.05).
 - **Chasing stopped being the safe choice in the IPL.** Chasing sides won **55.3%** of decided matches before 2023 (515 of 932) and **49.5%** since (106 of 214). Bigger first-innings totals took away most of the old advantage.
 - **Team ratings predict internationals, not the IPL.** With an Elo rating for every team, the higher-rated side won **64%** of decided men's T20Is (3,188 matches between established teams), **63%** of ODIs (2,816) and **64%** of Tests (686). In the IPL it won **51%** (1,112), barely better than a coin toss: auctions reshuffle squads every year, so last season's results say little about this one.
@@ -178,17 +179,16 @@ Cricket-Intelligence-Lab/
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
 │   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
-│   ├── landing_match.py           # One match from SQLite -> web/landing-match.js (the landing page's scorebook)
+│   ├── landing_stats.py           # Season-by-season scoring per competition -> web/dashboard/landing-stats.js
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
 │   ├── landing.html, og.png, favicon.svg, shots/
-│   ├── landing-match.js           # The 2016 World T20 final, ball by ball, for the landing page's replay and scorebook
 │   └── dashboard/
 │       ├── index.html             # The dashboard
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary
 │       ├── sw.js, manifest.webmanifest, config.js
 │       ├── playermeta.js, playerimg.js, playerids/
-│       └── (generated, not in git) index.js, rankings.js, players.js, winprob.js,
+│       └── (generated, not in git) index.js, rankings.js, players.js, winprob.js, landing-stats.js,
 │           cohorts/<key>.js, cohorts/<key>__fm.js (full members), d/, matchups/, x/, f/ (innings), careers/, rivals/
 ├── api/, vercel.json, vercel/     # Vercel: live-scores API (wraps serve.py) and the pass-through to GitHub Pages
 ├── tests/                         # Unit + pipeline tests, data_consistency.py, browser/smoke.py

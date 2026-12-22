@@ -87,6 +87,8 @@ def main():
         print("[2/3] Building per-cohort bundles (atomic per-file writes)...")
         from cil_analytics.pipeline import build
         index = build(a.db, a.outdir, a.jsdir)
+        print("      landing page season stats...")
+        subprocess.check_call([sys.executable, os.path.join(ROOT, "scripts", "landing_stats.py"), "--db", a.db])
     finally:
         if os.path.exists(LOCK):
             os.remove(LOCK)

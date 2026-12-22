@@ -47,6 +47,7 @@ web/dashboard/index.js
 web/dashboard/rankings.js
 web/dashboard/players.js
 web/dashboard/winprob.js
+web/dashboard/landing-stats.js
 web/dashboard/cohorts/
 web/dashboard/careers/
 web/dashboard/rivals/
