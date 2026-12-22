@@ -1,0 +1,177 @@
+/* The landing page's opening scene: a floodlit pitch at dusk, drawn with three.js.
+   Scrolling through the scene flies the camera from above the ground to behind the bowler, rides with a pink ball
+   down the pitch, and the ball hits middle stump. The closing figure (batters bowled this season) comes from the
+   season data that landing.js loads. The delivery is drawn for illustration: Cricsheet has no ball tracking.
+   No WebGL, or reduced motion: the scene is one still frame and nothing pins. */
+import * as THREE from "three";
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)");
+const section = $("scene"), canvas = $("gl");
+const css = v => getComputedStyle(root).getPropertyValue(v).trim();
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
+catch (e) { renderer = null; }
+if (renderer) start();
+
+function start() {
+  const phone = innerWidth <= 820;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
+  renderer.shadowMap.enabled = !phone; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  root.classList.toggle("gl", !still.matches);
+
+  const C = { ball: css("--gl-ball"), gold: css("--gl-gold"), cream: css("--bc-cream"), sand: css("--color-sand") || "#c9a978" };
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .05, 600);
+
+  /* dusk sky: violet overhead, rose at the horizon */
+  const sky = document.createElement("canvas"); sky.width = 4; sky.height = 256;
+  { const g = sky.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
+    [[0, "#1a1030"], [.55, "#3d1f45"], [.8, "#8a3d5c"], [1, "#d98a6a"]].forEach(([o, c]) => gr.addColorStop(o, c));
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256); }
+  const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; scene.background = skyT;
+  scene.fog = new THREE.Fog(0x2a1530, 60, 220);
+
+  /* outfield in dusk shadow, mown in stripes */
+  { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#3a2340" : "#432947"; g.fillRect(0, i * 32, 512, 32); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(80, 96), new THREE.MeshStandardMaterial({ map: t, roughness: .95 }));
+    f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
+
+  /* the pitch: 22 yards of clay with chalk creases */
+  const HALF = 20.12 / 2;
+  { const c = document.createElement("canvas"); c.width = 128; c.height = 1024; const g = c.getContext("2d");
+    g.fillStyle = C.sand; g.fillRect(0, 0, 128, 1024);
+    for (let i = 0; i < 2400; i++) { g.fillStyle = `rgba(${90 + Math.random() * 60},${70 + Math.random() * 40},40,${Math.random() * .12})`; g.fillRect(Math.random() * 128, Math.random() * 1024, 2, 2); }
+    g.fillStyle = C.cream; [1.22 / 22, 1 - 1.22 / 22, 1 / 22, 1 - 1 / 22].forEach(f => g.fillRect(0, 1024 * f, 128, 3));
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(3.05, 22), new THREE.MeshStandardMaterial({ map: t, roughness: .9 }));
+    p.rotation.x = -Math.PI / 2; p.position.y = .01; p.receiveShadow = true; scene.add(p); }
+
+  /* stumps and bails */
+  const wood = new THREE.MeshStandardMaterial({ color: 0xf1e4cc, roughness: .5 });
+  const gold = new THREE.MeshStandardMaterial({ color: new THREE.Color(C.gold), roughness: .35, metalness: .3 });
+  function wicket(z) {
+    const g = new THREE.Group(), stumps = [], bails = [];
+    [-.114, 0, .114].forEach(x => { const s = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .71, 16), wood);
+      s.geometry.translate(0, .355, 0); s.position.set(x, 0, 0); s.castShadow = true; g.add(s); stumps.push(s); });
+    [-.057, .057].forEach(x => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .11, 8), gold);
+      b.rotation.z = Math.PI / 2; b.position.set(x, .72, 0); b.castShadow = true; g.add(b); bails.push(b); });
+    g.position.z = z; scene.add(g); return { stumps, bails };
+  }
+  wicket(-HALF); const near = wicket(HALF);
+
+  /* the pink ball */
+  const ball = new THREE.Group();
+  { const s = new THREE.Mesh(new THREE.SphereGeometry(.036, 32, 24), new THREE.MeshStandardMaterial({ color: new THREE.Color(C.ball), roughness: .35 }));
+    const seam = new THREE.Mesh(new THREE.TorusGeometry(.0362, .003, 6, 48), new THREE.MeshStandardMaterial({ color: new THREE.Color(C.cream) }));
+    s.castShadow = true; ball.add(s, seam); scene.add(ball); }
+  const mark = new THREE.Mesh(new THREE.CircleGeometry(.06, 24), new THREE.MeshBasicMaterial({ color: 0x5a3a2a, transparent: true, opacity: 0 }));
+  mark.rotation.x = -Math.PI / 2; mark.position.y = .015; scene.add(mark);
+  const TN = 60, trailPos = new Float32Array(TN * 3);
+  const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(C.gold), transparent: true, opacity: .55 }));
+  trail.geometry.setAttribute("position", new THREE.BufferAttribute(trailPos, 3)); scene.add(trail);
+
+  /* light: a dusk fill and four floodlight towers */
+  scene.add(new THREE.HemisphereLight(0x9a7ab0, 0x2a1530, .6));
+  const sun = new THREE.DirectionalLight(0xffb48a, .7); sun.position.set(-40, 20, -60); scene.add(sun);
+  [[-45, -45], [45, -45], [-45, 45], [45, 45]].forEach(([x, z], i) => {
+    const l = new THREE.SpotLight(0xfff0dc, 260, 0, .45, .6, 1.4); l.position.set(x, 38, z); l.target.position.set(0, 0, 0);
+    if (i === 1 && !phone) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; }
+    scene.add(l, l.target);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 38, 8), new THREE.MeshStandardMaterial({ color: 0x1c1224 })); pole.position.set(x * 1.05, 19, z * 1.05); scene.add(pole);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(6, 3, .6), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); lamp.position.set(x * 1.05, 38.5, z * 1.05); lamp.lookAt(0, 0, 0); scene.add(lamp);
+  });
+
+  /* the delivery: release, bounce on a good length, hit middle stump */
+  const REL = new THREE.Vector3(.25, 2.15, -HALF + 1.5), BOUNCE = new THREE.Vector3(.08, .036, HALF - 5.2), HIT = new THREE.Vector3(0, .32, HALF);
+  const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
+  const C1 = new THREE.Vector3((REL.x + BOUNCE.x) / 2, 1.9, (REL.z + BOUNCE.z) / 2), C2 = new THREE.Vector3((BOUNCE.x + HIT.x) / 2, .55, (BOUNCE.z + HIT.z) / 2);
+  const ballAt = t => t < .7 ? bez(REL, C1, BOUNCE, t / .7) : bez(BOUNCE, C2, HIT, (t - .7) / .3);
+  const band = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const V = a => new THREE.Vector3(...a);
+
+  /* camera path: above the ground, behind the bowler, with the ball, close on the stumps, pulled away */
+  const K = [
+    { p: 0, pos: [14, 30, 30], look: [0, 0, 0] },
+    { p: .18, pos: [6, 9, -HALF - 14], look: [0, .6, HALF] },
+    { p: .3, pos: [.9, 2.2, -HALF - 3.5], look: [0, .8, HALF - 4] },
+    { p: .56, pos: [3.2, 1.1, HALF - 3.8], look: [0, .35, HALF] },
+    { p: .7, pos: [1.6, .6, HALF - 1.6], look: [0, .4, HALF] },
+    { p: .84, pos: [-7, 5, HALF + 8], look: [0, .4, HALF - 2] },
+    { p: 1, pos: [-24, 22, HALF + 30], look: [0, 0, 0] },
+  ];
+  const look = new THREE.Vector3();
+  function camAt(p) {
+    let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++;
+    const a = K[i], b = K[i + 1], t = ease(band(p, a.p, b.p));
+    cam.position.copy(V(a.pos).lerp(V(b.pos), t)); look.copy(V(a.look).lerp(V(b.look), t));
+  }
+  function wreck(s) {
+    const [off, mid, leg] = near.stumps, [b1, b2] = near.bails;
+    mid.rotation.x = Math.min(1.15, s * 3.2) * (1 - Math.exp(-s * 6)); mid.position.z = Math.min(.25, s * .7);
+    off.rotation.x = Math.min(.5, s * 1.6) * (1 - Math.exp(-s * 5)); off.rotation.z = -Math.min(.18, s * .6);
+    leg.rotation.x = Math.min(.35, s * 1.2) * (1 - Math.exp(-s * 5)); leg.rotation.z = Math.min(.12, s * .4);
+    [[b1, -1.6, 4.2, 2.1], [b2, 1.2, 3.6, 2.8]].forEach(([b, vx, vy, vz], i) => {
+      const t = Math.min(s, 1.2), y = Math.max(.01, .72 + vy * t - 4.9 * t * t);
+      b.position.set((i ? .057 : -.057) + vx * t, y, vz * t); b.rotation.set(t * 14 * (i ? 1 : -1), t * 9, Math.PI / 2 + t * 6);
+    });
+  }
+
+  /* the copy over the scene: the opening lines leave, the season's figure arrives and counts up */
+  const open = $("sc-open"), end = $("sc-end"), big = $("sc-big");
+  function copy(p) {
+    open.style.setProperty("--o1", (1 - band(p, .2, .27)).toFixed(3));
+    open.style.visibility = p > .27 ? "hidden" : "";
+    end.style.setProperty("--o2", band(p, .74, .8).toFixed(3));
+    big.textContent = Math.round((+big.dataset.n || 0) * out(band(p, .74, .92))).toLocaleString("en-US");
+  }
+
+  function draw(p) {
+    camAt(p);
+    const flight = band(p, .32, .64), bp = ballAt(flight);
+    const w = ease(band(p, .28, .36)) * (1 - ease(band(p, .6, .66)));   // ride behind the ball during the delivery
+    if (w > 0) { cam.position.lerp(bp.clone().add(new THREE.Vector3(.7, .55 + (1 - flight) * .5, -2.6)), w); look.lerp(bp.clone().lerp(HIT, .6), w); }
+    if (p > .64 && p < .7 && !still.matches) { const k = (1 - band(p, .64, .7)) * .03; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
+    cam.lookAt(look);
+    ball.position.copy(bp); ball.rotation.x = flight * 40; ball.visible = flight > 0 && p < .9;
+    mark.material.opacity = flight >= .7 ? .55 : 0; mark.position.set(BOUNCE.x, .015, BOUNCE.z);
+    for (let i = 0; i < TN; i++) { const q = ballAt(flight * i / (TN - 1)); trailPos.set([q.x, q.y, q.z], i * 3); }
+    trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, Math.max(2, Math.floor(TN * flight)));
+    trail.visible = flight > .02 && p < .86; trail.material.opacity = .55 * (1 - band(p, .7, .84));
+    wreck(Math.max(0, (p - .64) * 4.5));
+    copy(p);
+    renderer.render(scene, cam);
+  }
+
+  /* scroll drives the scene, eased so wheel steps glide; nothing renders while the scene is off screen */
+  let target = 0, cur = 0, seen = true, raf = 0, dirty = true;
+  const read = () => {
+    if (still.matches) { target = 1; return; }
+    const r = section.getBoundingClientRect();
+    target = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+  };
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false);
+    cam.aspect = w / h; cam.fov = w < 700 ? 52 : 38; cam.updateProjectionMatrix(); dirty = true; kick();
+  }
+  function loop() {
+    raf = 0;
+    const d = target - cur; cur = Math.abs(d) < .0005 ? target : cur + d * .08;
+    if (still.matches) { draw(.72); open.style.setProperty("--o1", 1); open.style.visibility = ""; end.style.setProperty("--o2", 0); }
+    else draw(cur);
+    dirty = false;
+    if (cur !== target && seen) kick();
+  }
+  function kick() { if (!raf && seen) raf = requestAnimationFrame(loop); }
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) kick(); }).observe(section);
+  addEventListener("scroll", () => { read(); kick(); }, { passive: true });
+  addEventListener("resize", resize);
+  addEventListener("cil:season", () => { dirty = true; read(); cur = still.matches ? 1 : cur; kick(); });
+  still.addEventListener?.("change", () => { root.classList.toggle("gl", !still.matches); read(); cur = target; resize(); });
+  read(); if (still.matches) cur = target; resize();
+}

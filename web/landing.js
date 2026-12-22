@@ -1,6 +1,6 @@
-/* Landing page: an old ground scoreboard and four cricket objects that move as the page scrolls.
-   The scorer hangs a plate for each figure, a pen inks the top hitter's sixes into a scorebook as you scroll,
-   two batters' bars grow from the middle, the team table sorts itself and the honours board is lettered in.
+/* Landing page: after the 3D opening (landing-3d.js), an old ground scoreboard, then four broadcast-style
+   graphics that build as the page scrolls: runs per over across the season, how chases go by target,
+   the season's leaders as name cards, and the points table replayed match by match.
    Data: dashboard/landing/<key>.js (scripts/landing_data.py). Under reduced motion every object shows its final state. */
 (() => {
   "use strict";
@@ -74,7 +74,7 @@
   function progress(el) {
     const r = el.getBoundingClientRect(), vh = innerHeight, top = 64;
     if (still.matches) return 1;
-    if (!pinned()) { const o = el.querySelector(".book,.wormbox,.pitch,.honours") || el, q = o.getBoundingClientRect(); return Math.max(0, Math.min(1, (vh * 0.85 - q.top) / (q.height * 0.9 + vh * 0.25))); }
+    if (!pinned()) { const o = el.querySelector(".mh,.chase,.leaders,.tgrid") || el, q = o.getBoundingClientRect(); return Math.max(0, Math.min(1, (vh * 0.85 - q.top) / (q.height * 0.9 + vh * 0.25))); }
     return Math.max(0, Math.min(1, (top - r.top) / Math.max(1, r.height - (vh - top))));
   }
   const band = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
@@ -105,85 +105,83 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { toneList = null; tint(); });
   new MutationObserver(() => { toneList = null; tint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
 
-  /* ---- the scorebook: the cover opens, then the pen inks every six of the top hitter ---- */
-  let marks = [];
-  function sheet() {
-    const p = data.players[0], mine = data.sixes.filter(s => s[2] === 0), her = data.key.startsWith("w");
-    const games = [...new Set(mine.map(s => s[0]))].sort((a, b) => a - b);
-    let h = "<thead><tr><th scope=\"col\">Match</th>";
-    for (let o = 1; o <= 20; o++) h += `<th scope="col">${o}</th>`;
-    h += "</tr></thead><tbody>";
-    games.forEach(g => {
-      h += `<tr><td>${g + 1}</td>`;
-      for (let o = 0; o < 20; o++) { const n = mine.filter(s => s[0] === g && s[1] === o).length; h += `<td${n > 2 ? ' class="many"' : ""}>${'<span class="six">6</span>'.repeat(n)}</td>`; }
-      h += "</tr>";
-    });
-    $("sheet-t").innerHTML = `<caption class="visually-hidden">${esc(p[1])}'s ${mine.length} sixes in ${esc(data.label)} ${data.season}, by match and over</caption>${h}</tbody>`;
-    marks = [...$("sheet-t").querySelectorAll(".six")];
-    $("sheet-name").textContent = `${p[1]}, ${data.teams[p[2]] || ""}`;
-    $("cover-name").textContent = p[1]; $("cover-season").textContent = `${data.label} ${data.season}`;
-    $("pl-read").innerHTML = `The book is <a href="${player(data, p)}" target="_blank" rel="noopener">${esc(p[1])}</a>'s season. Each 6 is one of ${her ? "her" : "his"} ${mine.length} sixes, written into the over ${her ? "she" : "he"} hit it: ${nf(p[4])} runs off ${nf(p[5])} balls, a strike rate of ${f1(p[4] / p[5] * 100)}.`;
-    $("pl-go").href = player(data, p);
-  }
-  function drawSheet(p) {
-    const open = band(p, 0.02, 0.22);
-    $("cover").style.transform = `rotateY(${-open * 176}deg)`;
-    $("cover").style.visibility = open >= 1 ? "hidden" : "";
-    const k = Math.round(band(p, 0.24, 0.9) * marks.length);
-    marks.forEach((m, i) => m.classList.toggle("on", i < k));
-    $("sheet-tally").textContent = `${k} of ${marks.length} sixes`;
-    const pen = $("pen"), el = $("sheet");
-    if (k > 0 && k < marks.length && !still.matches) {
-      const r = el.getBoundingClientRect(), m = marks[k - 1].getBoundingClientRect();
-      pen.style.transform = `translate(${m.right - r.left + el.scrollLeft - 4}px,${m.top - r.top - 26}px)`; pen.classList.add("on");
-    } else pen.classList.remove("on");
-  }
-  scrubs.push({ el: $("players"), p: -1, draw: drawSheet });
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const back = t => { const c = 1.7; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const slab = (el, p) => { const h = el.querySelector(".slab-h"); if (!h) return; h.style.setProperty("--a", ease(band(p, 0, .06))); h.style.setProperty("--b", ease(band(p, .03, .1))); };
+  const phaseOf = o => o < 6 ? "pp" : o < 15 ? "mid" : "death";
+  const PH = [["pp", "Powerplay", 0, 6], ["mid", "Middle overs", 6, 15], ["death", "Death overs", 15, 20]];
 
-  /* ---- the worm: two batters' season totals climb match by match ---- */
-  let wormData = null;
-  function worm() {
-    const two = data.innings.slice(0, 2).map(([pi, inns]) => ({ p: data.players[pi], inns }));
-    const W = 640, H = 340, L = 48, B = 30, T = 16, R = 16, n = data.matches;
-    const max = Math.ceil(Math.max(...two.map(t => t.p[4])) / 200) * 200;
-    const sx = m => L + (W - L - R) * m / Math.max(1, n - 1), sy = r => H - B - (H - B - T) * r / max;
-    let g = "";
-    for (let r = 0; r <= max; r += 200) g += `<line x1="${L}" x2="${W - R}" y1="${sy(r)}" y2="${sy(r)}" class="grid"/><text x="${L - 8}" y="${sy(r) + 4}" class="tick" text-anchor="end">${r}</text>`;
-    [1, Math.round(n / 2), n].forEach(m => g += `<text x="${sx(m - 1)}" y="${H - 8}" class="tick" text-anchor="middle">${m === 1 ? "Match 1" : m}</text>`);
-    $("worm").setAttribute("viewBox", `0 0 ${W} ${H}`);
-    $("worm").innerHTML = g + two.map((t, i) => `<polyline class="line l${i}" points=""/><g class="head h${i}"><circle r="7"/><path d="M-5 -3.5 Q0 0 -5 3.5 M5 -3.5 Q0 0 5 3.5" class="seam"/></g><text class="lbl l${i}"></text>`).join("");
-    wormData = { two, sx, sy, n };
-    const [a, b] = two;
-    $("cm-read").innerHTML = `The season's two leading run scorers, <a href="${player(data, a.p)}" target="_blank" rel="noopener">${esc(a.p[1])}</a> and <a href="${player(data, b.p)}" target="_blank" rel="noopener">${esc(b.p[1])}</a>, run for run through ${esc(data.label)} ${data.season}.`;
-    $("duel").innerHTML = `<div class="duel-names"><div><b>${esc(a.p[1])}</b><span>${esc(data.teams[a.p[2]] || "")}</span></div><div><b>${esc(b.p[1])}</b><span>${esc(data.teams[b.p[2]] || "")}</span></div></div>` +
-      ["Runs", "Balls", "Strike rate", "Innings"].map(k => `<div class="duel-row"><span class="v a"></span><span class="bar a"></span><span class="k">${k}</span><span class="bar b"></span><span class="v b"></span></div>`).join("");
-    $("cm-go").href = view(data, "compare"); $("hero-compare").href = view(data, "compare");
+  /* ---- how an innings is scored: a season Manhattan, a season five years back as ghost bars ---- */
+  let mh = null;
+  function innings() {
+    const bo = data.byover, now = bo.now, then = bo.then || [], max = Math.ceil(Math.max(...now.map(r => r[1]), ...then.map(r => r[1]), 1) / 2) * 2;
+    const wmax = Math.max(...now.map(r => r[2]), .01);
+    const thenOf = o => (then.find(r => r[0] === o) || [o, 0, 0]);
+    $("mh").innerHTML = now.map(([o, r]) => `<div class="col ${phaseOf(o) === "pp" ? "" : phaseOf(o)}" style="--h1:${(r / max * 100).toFixed(1)}%;--h0:${(thenOf(o)[1] / max * 100).toFixed(1)}%">${then.length ? '<i class="ghost"></i>' : ""}<i class="bar"></i><span class="val">${r.toFixed(1)}</span><span class="ov">${o + 1}</span></div>`).join("");
+    $("wk").innerHTML = now.map(([o, , w]) => `<span><i style="--h:${(w / wmax * 100).toFixed(1)}%"></i></span>`).join("");
+    const avg = (rows, a, b) => { const x = rows.filter(r => r[0] >= a && r[0] < b); return x.length ? x.reduce((t, r) => t + r[1], 0) / x.length : 0; };
+    const wks = (rows, a, b) => rows.filter(r => r[0] >= a && r[0] < b).reduce((t, r) => t + r[2], 0);
+    $("phases").innerHTML = PH.map(([k, name, a, b]) => `<div class="phase ${k}"><b>${name}</b><div><strong data-n="${avg(now, a, b).toFixed(2)}">0.0</strong><span>${then.length ? `an over, ${f1(avg(then, a, b))} in ${bo.thenSeason}` : "an over"}; ${f1(wks(now, a, b))} wickets</span></div></div>`).join("");
+    $("in-sub").textContent = `Average runs in each over of an innings, ${data.label} ${data.season}, across ${data.matches} matches.`;
+    $("k-now").textContent = `${data.season}, runs per over`; $("k-then").parentNode.hidden = !then.length; $("k-then").textContent = `${bo.thenSeason || ""}`;
+    const pp = avg(now, 0, 6), de = avg(now, 15, 20), ppT = avg(then, 0, 6), deT = avg(then, 15, 20);
+    $("in-read").textContent = then.length
+      ? `The powerplay goes at ${f1(pp)} an over, against ${f1(ppT)} in ${bo.thenSeason}; the last five overs at ${f1(de)}, against ${f1(deT)}.`
+      : `The powerplay goes at ${f1(pp)} an over and the last five overs at ${f1(de)}.`;
+    $("in-sr").textContent = now.map(([o, r, w]) => `Over ${o + 1}: ${r.toFixed(1)} runs, ${w.toFixed(2)} wickets`).join("; ");
+    $("in-go").href = view(data, "trends");
+    mh = { cols: [...$("mh").children], wk: [...$("wk").querySelectorAll("i")], ph: [...$("phases").children] };
   }
-  function drawWorm(p) {
-    if (!wormData) return;
-    const { two, sx, sy, n } = wormData, upto = band(p, 0.05, 0.92) * (n - 1);
-    const live = two.map((t, i) => {
-      let r = 0, b = 0, k = 0; const pts = [[sx(0), sy(0)]];
-      t.inns.forEach(([m, rr, bb]) => { if (m <= upto) { pts.push([sx(m), sy(r)]); r += rr; b += bb; k++; pts.push([sx(m), sy(r)]); } });
-      pts.push([sx(upto), sy(r)]);
-      const svg = $("worm");
-      svg.querySelector(`.line.l${i}`).setAttribute("points", pts.map(q => q.map(v => v.toFixed(1)).join(",")).join(" "));
-      svg.querySelector(`.head.h${i}`).setAttribute("transform", `translate(${sx(upto).toFixed(1)},${sy(r).toFixed(1)}) rotate(${(upto * 40) % 360})`);
-      const lbl = svg.querySelector(`.lbl.l${i}`); lbl.textContent = `${t.p[1].split(" ").slice(-1)[0]} ${nf(r)}`;
-      const late = sx(upto) > 400; lbl.setAttribute("text-anchor", late ? "end" : "start"); lbl.setAttribute("x", (sx(upto) + (late ? -14 : 12)).toFixed(1));
-      return { r, b, k, y: sy(r), lbl };
-    });
-    const [p0, p1] = live, gap = 22, hi = p0.y <= p1.y ? p0 : p1, lo = hi === p0 ? p1 : p0;
-    const mid = (hi.y + lo.y) / 2, ya = Math.min(hi.y - 10, mid - gap / 2), yb = Math.max(lo.y + 18, mid + gap / 2);
-    hi.lbl.setAttribute("y", ya.toFixed(1)); lo.lbl.setAttribute("y", yb.toFixed(1));
-    const rows = $("duel").querySelectorAll(".duel-row"), vals = [x => nf(x.r), x => nf(x.b), x => x.b ? f1(x.r / x.b * 100) : "0.0", x => nf(x.k)];
-    const raw = [x => x.r, x => x.b, x => x.b ? x.r / x.b : 0, x => x.k];
-    rows.forEach((row, j) => { const [x, y] = live, m = Math.max(raw[j](x), raw[j](y)) || 1;
-      row.querySelector(".v.a").textContent = vals[j](x); row.querySelector(".v.b").textContent = vals[j](y);
-      row.querySelector(".bar.a").style.transform = `scaleX(${raw[j](x) / m})`; row.querySelector(".bar.b").style.transform = `scaleX(${raw[j](y) / m})`; });
-    $("worm-at").textContent = `After match ${Math.max(1, Math.floor(upto) + 1)} of ${n}`;
+  function drawInnings(p) {
+    if (!mh) return; slab($("innings"), p);
+    mh.cols.forEach((c, o) => { const t = band(p, .1 + o * .03, .2 + o * .03); c.style.setProperty("--s", back(t).toFixed(3)); c.style.setProperty("--v", band(t, .7, 1)); c.style.setProperty("--g", ease(band(p, .04, .12))); });
+    mh.wk.forEach((w, o) => w.style.setProperty("--s", ease(band(p, .16 + o * .03, .26 + o * .03)).toFixed(3)));
+    mh.ph.forEach((el, i) => { const end = [6, 15, 20][i], t = ease(band(p, .1 + end * .03 + .02, .1 + end * .03 + .1)); el.style.setProperty("--p", t);
+      const st = el.querySelector("strong"); st.textContent = f1(+st.dataset.n * t); });
   }
-  scrubs.push({ el: $("compare"), p: -1, draw: drawWorm });
+  scrubs.push({ el: $("innings"), p: -1, draw: drawInnings });
+
+  /* ---- the chase: defended or chased, by the size of the target ---- */
+  let ch = null;
+  function chase() {
+    const rows = data.chase.bands.filter(b => b[2] > 0), all = rows.reduce((a, b) => a + b[2], 0), won = rows.reduce((a, b) => a + b[3], 0);
+    $("bands").innerHTML = rows.map(([lo, hi, n, w]) => { const c = w / n * 100;
+      return `<div class="band"><div class="lbl">${hi > 900 ? `${lo} or more` : lo === 0 ? `Under ${hi}` : `${lo} to ${hi - 1}`}<span>target set</span></div>
+        <div class="split" role="img" aria-label="${n - w} defended, ${w} chased down"><span class="def" style="--d:${100 - c}%">${n - w ? n - w : ""}</span><span class="chs" style="--c:${c}%">${w ? w : ""}</span></div>
+        <div class="n">${n} ${n === 1 ? "match" : "matches"}</div></div>`; }).join("");
+    $("ch-big").dataset.n = all ? Math.round(won / all * 100) : 0;
+    const big = rows.filter(b => b[0] >= 180), bn = big.reduce((a, b) => a + b[2], 0), bw = big.reduce((a, b) => a + b[3], 0);
+    $("ch-read").textContent = `of ${all} results in ${data.label} ${data.season} went to the side batting second${bn ? `; against 180 or more they won ${bw} of ${bn}` : ""}.`;
+    $("ch-go").href = view(data, "season");
+    ch = { bands: [...$("bands").children] };
+  }
+  function drawChase(p) {
+    if (!ch) return; slab($("chase"), p);
+    ch.bands.forEach((b, i) => { const t = band(p, .12 + i * .1, .3 + i * .1); b.style.setProperty("--p", ease(t)); b.querySelector(".split").style.setProperty("--s", back(t).toFixed(3)); });
+    const n = +$("ch-big").dataset.n; $("ch-big").innerHTML = `${Math.round(n * ease(band(p, .1, .7)))}<small>%</small>`;
+  }
+  scrubs.push({ el: $("chase"), p: -1, draw: drawChase });
+
+  /* ---- season leaders: lower-third cards slide in, figures tick up ---- */
+  let ld = null;
+  function leaders() {
+    const runs = [...data.players].sort((a, b) => b[4] - a[4]).slice(0, 5), six = data.players.slice(0, 5), wk = data.bowlers.rows;
+    const card = (href, name, sub, v, max) => `<li class="card" style="--max:${max}"><span class="pos"></span><div class="who">${href ? `<a href="${href}" target="_blank" rel="noopener">${esc(name)}</a>` : `<a>${esc(name)}</a>`}<span>${esc(sub)}</span></div><b class="num" data-n="${v}">0</b><i class="u" data-u="${(v / max).toFixed(3)}"></i></li>`;
+    $("ld-run").innerHTML = runs.map(p => card(player(data, p), p[1], `${data.teams[p[2]] || ""}, strike rate ${f1(p[4] / p[5] * 100)}`, p[4], runs[0][4])).join("");
+    $("ld-wk").innerHTML = wk.map(r => card(`${DASH}#c=${data.cohort}&p=${r[0]}&b=${r[0]}`, r[1], `economy ${f1(r[4] / r[3] * 6)}, ${r[5]} bowled`, r[2], wk[0][2])).join("");
+    $("ld-six").innerHTML = six.map(p => card(player(data, p), p[1], `${data.teams[p[2]] || ""}, ${nf(p[4])} runs`, p[7], six[0][7])).join("");
+    document.querySelectorAll("#leaders-g ol").forEach(ol => [...ol.children].forEach((li, i) => li.querySelector(".pos").textContent = i + 1));
+    $("ld-sub").textContent = `${data.label} ${data.season}, through ${data.through}.`;
+    $("ld-go").href = view(data, "records");
+    ld = { cards: [0, 1, 2, 3, 4].flatMap(i => ["ld-run", "ld-wk", "ld-six"].map(id => $(id).children[i]).filter(Boolean)) };
+  }
+  function drawLeaders(p) {
+    if (!ld) return; slab($("leaders"), p);
+    ld.cards.forEach((c, i) => { const t = band(p, .1 + i * .045, .24 + i * .045), e = ease(t);
+      c.style.setProperty("--p", e.toFixed(3)); c.querySelector(".u").style.setProperty("--u", (+c.querySelector(".u").dataset.u * ease(band(t, .4, 1))).toFixed(3));
+      const n = c.querySelector(".num"); n.textContent = nf(+n.dataset.n * ease(band(t, .3, 1))); });
+  }
+  scrubs.push({ el: $("leaders"), p: -1, draw: drawLeaders });
 
   /* ---- the points table replays the season, match by match ---- */
   let rowsT = [];
@@ -194,11 +192,11 @@
       el.innerHTML = `<span class="pos"></span><span class="tn">${esc(name)}</span><span class="pl"></span><span class="w"></span><span class="l"></span><span class="pts"></span><span class="form"></span>`;
       list.append(el); return { i, name, el };
     });
-    list.style.setProperty("--row-h", rowsT.length > 12 ? "26px" : "");
+    list.style.setProperty("--row-h", rowsT.length > 12 ? "28px" : "");
     list.style.height = `calc(${rowsT.length} * var(--row-h))`;
-    const fin = standings(data.results.length), top = fin[0], t = data.table.find(r => r[0] === top.i);
+    const fin = standings(data.results.length), top = fin[0];
     const six = [...data.table].sort((a, b) => b[6] - a[6])[0];
-    $("tm-read").textContent = `${top.name} finished top with ${top.pts} points from ${top.p} games. ${data.teams[six[0]]} hit the most sixes, ${six[6]}.`;
+    $("tm-read").textContent = `Scroll to play ${data.label} ${data.season} back one result at a time. ${top.name} finished top with ${top.pts} points from ${top.p} games; ${data.teams[six[0]]} hit the most sixes, ${six[6]}.`;
     $("tm-go").href = view(data, "teams");
   }
   function standings(k) {
@@ -208,7 +206,8 @@
     return s.sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name));
   }
   function drawTable(p) {
-    const n = data.results.length, k = Math.round(band(p, 0.04, 0.92) * n), s = standings(k);
+    slab($("teams"), p);
+    const n = data.results.length, k = Math.round(band(p, .08, .92) * n), s = standings(k);
     s.forEach((t, rank) => { const r = rowsT[t.i].el;
       r.style.transform = `translateY(calc(${rank} * var(--row-h)))`;
       r.querySelector(".pos").textContent = rank + 1; r.querySelector(".pl").textContent = t.p; r.querySelector(".w").textContent = t.w;
@@ -220,30 +219,21 @@
   }
   scrubs.push({ el: $("teams"), p: -1, draw: drawTable });
 
-  /* ---- the honours board: gold leaf, a letter at a time ---- */
-  let letters = [];
-  function honours() {
-    const list = data.players.slice(0, 10);
-    $("hon-sub").textContent = `${data.label} ${data.season}`;
-    $("hon-list").innerHTML = list.map((p, i) => `<li><i>${i + 1}</i><b><a href="${player(data, p)}" target="_blank" rel="noopener" aria-label="${esc(p[1])}">${[...p[1]].map(c => `<span class="lt">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</a></b><span>${esc(data.teams[p[2]] || "")}</span><em>${p[7]}</em></li>`).join("");
-    letters = [...$("hon-list").querySelectorAll(".lt")];
-    const a = list[0], b = list[1];
-    $("rc-read").textContent = `${a[1]} finished on ${a[7]}, ${a[7] - b[7]} ahead of ${b[1]}.`;
-    $("rc-go").href = view(data, "records");
+  /* ---- the opening scene's closing figure, for the 3D module ---- */
+  function scene() {
+    const b = data.bowlers.rows[0];
+    $("sc-big").dataset.n = data.bowled;
+    $("sc-l1").textContent = `batters bowled in ${data.label} ${data.season}`;
+    $("sc-l2").textContent = b ? `${b[1]} took ${b[2]} wickets, the season’s most, ${b[5]} of them bowled.` : "";
+    $("sc-end").removeAttribute("aria-hidden");
+    window.dispatchEvent(new CustomEvent("cil:season"));
   }
-  function drawHonours(p) {
-    $("honours").style.setProperty("--rule", band(p, 0, 0.12));
-    const k = Math.round(band(p, 0.1, 0.9) * letters.length);
-    letters.forEach((l, i) => l.classList.toggle("on", i < k));
-    $("hon-list").querySelectorAll("li").forEach(li => li.classList.toggle("done", [...li.querySelectorAll(".lt")].every(l => l.classList.contains("on"))));
-  }
-  scrubs.push({ el: $("records"), p: -1, draw: drawHonours });
 
   /* ---- load a season ---- */
   const sel = $("season");
   if (IDX) [...sel.options].forEach(o => { const c = IDX.comps.find(c => c.key === o.value); if (c) o.textContent = `${c.label} ${c.season}`; else o.remove(); });
   function load(k) {
-    const go = () => { data = L[k]; if (!data) return; pick = 0; batsman(first ? 0 : 1500); first = true; sheet(); worm(); table(); honours(); scrubs.forEach(x => x.p = -1); frame(); run(); };
+    const go = () => { data = L[k]; if (!data) return; pick = 0; batsman(first ? 0 : 1500); first = true; scene(); innings(); chase(); leaders(); table(); scrubs.forEach(x => x.p = -1); frame(); run(); };
     if (L[k]) return go();
     const s = document.createElement("script"); s.src = `dashboard/landing/${k}.js`; s.onload = go; document.head.append(s);
   }

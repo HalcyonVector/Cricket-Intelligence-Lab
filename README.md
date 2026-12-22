@@ -8,7 +8,7 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Landing page: a wooden ground scoreboard with a clock, reading "Stats for 13,907 cricketers" in hung number plates, with 23,943 matches, 12.0M balls and 49 competitions, and the IPL 2026 top run scorer on the batting line](docs/screenshots/landing.png)
+![Landing page: a 3D floodlit pitch at dusk seen from above the ground, under the headline "Every ball, counted" and the line "Stats for every batter and bowler from 23,943 matches"](docs/screenshots/landing.png)
 
 ![Dashboard overview for the Indian Premier League in the pink-dusk theme: a discovery naming CH Gayle the biggest six-hitter, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
@@ -70,7 +70,7 @@ From the data, using complete seasons up to 2025:
 
 ### Exploring the data
 
-- A landing page set out like a ground, where scrolling plays the season back: a scoreboard that hangs a plate for each figure and cycles through the season's top run scorers, a scorebook that opens and inks in the top six-hitter's sixes over by over, a run worm of the two leading run scorers climbing match by match, a points table that replays the season with each team's last five results, and an honours board lettered in name by name. The page darkens from dusk to night as you go down. A picker on the board switches between the latest IPL, men's and women's T20 World Cups, PSL, CPL, T20 Blast, MLC, SA20 and WPL seasons.
+- A landing page that opens on a 3D floodlit pitch at dusk: scrolling bowls a pink ball down the pitch into middle stump, then counts the batters bowled that season. Below the ground scoreboard, four graphics in the style of a cricket broadcast build as you scroll: average runs and wickets in each of the 20 overs set against the same competition five seasons earlier, how often the side batting second won for each size of target, the season's leading run scorers, wicket takers and six-hitters as name cards, and the points table replayed one result at a time. A picker on the board switches every graphic between the latest IPL, men's and women's T20 World Cups, PSL, CPL, T20 Blast, MLC, SA20 and WPL seasons.
 - Search across all competitions (Ctrl/Cmd-K), with each player's team, runs and wickets so namesakes are easy to tell apart, a shareable URL for every view, and a "?" explanation next to each advanced metric.
 - Notes on every page that explain what Cricsheet's data doesn't cover.
 - Works offline, installs as an app and has a bottom tab bar on phones.
@@ -110,7 +110,7 @@ From the data, using complete seasons up to 2025:
 | **Ingest** | Python, orjson | Streams Cricsheet's zip into SQLite one delivery at a time |
 | **Storage** | SQLite | About 11.7 million delivery rows plus match and player tables |
 | **Analytics** | Python, NumPy | Percentiles, splits, matchups, similarity, era indices, win-probability models |
-| **Dashboard** | Plain HTML, CSS and JavaScript | No framework or build step; hand-drawn SVG charts |
+| **Dashboard** | Plain HTML, CSS and JavaScript, three.js | No framework or build step; hand-drawn SVG charts; three.js draws the landing page's 3D pitch |
 | **Live scores** | Python serverless function | `serve.py`'s API, run on Vercel |
 | **Automation** | GitHub Actions | Weekly rebuild, data audit, tests and deploy |
 | **Hosting** | GitHub Pages behind Vercel | Static site built to GitHub Pages and served at the Vercel address; data published as a GitHub release |
@@ -180,10 +180,11 @@ Cricket-Intelligence-Lab/
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
 │   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
-│   ├── landing_data.py            # Latest season per competition: batters, every six, innings, results, team table -> web/dashboard/landing/
+│   ├── landing_data.py            # Latest season per competition: runs per over, chases, leaders, results, team table -> web/dashboard/landing/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
-│   ├── landing.html, landing.js   # Landing page: the scoreboard, scorebook, run worm, points table and honours board
+│   ├── landing.html, landing.js   # Landing page: the scoreboard and the four season graphics
+│   ├── landing-3d.js              # Landing page: the 3D pitch and the delivery, scrubbed by scroll
 │   ├── og.png, favicon.svg, shots/
 │   └── dashboard/
 │       ├── index.html             # The dashboard
