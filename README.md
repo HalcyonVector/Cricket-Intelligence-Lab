@@ -8,9 +8,9 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Dashboard overview for the Indian Premier League: a discovery about V Kohli, the top run-scorer with 9,346, with a photo and career line, then matches, runs, sixes and wickets at a glance, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
+![Landing page: the 2016 men's World T20 final between England (155 for 9) and West Indies (161 for 6), all 245 balls written in scorer's marks with one pen colour per bowler and Brathwaite's four last-over sixes ringed](docs/screenshots/landing.png)
 
-![IPL 2026 season review: Royal Challengers Bengaluru as champions with the final's scores, the season's best innings, best spell, most sixes and scoring rate, and the top run-scorers and wicket-takers](docs/screenshots/season.png)
+![Dashboard overview for the Indian Premier League: a discovery about KL Rahul and N Rana's 220-run stand, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets on a ruled scorecard strip, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
 ---
 
@@ -178,9 +178,11 @@ Cricket-Intelligence-Lab/
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
 │   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
+│   ├── landing_match.py           # One match from SQLite -> web/landing-match.js (the landing page's scorebook)
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
 │   ├── landing.html, og.png, favicon.svg, shots/
+│   ├── landing-match.js           # The 2016 World T20 final, ball by ball, for the landing page
 │   └── dashboard/
 │       ├── index.html             # The dashboard
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary

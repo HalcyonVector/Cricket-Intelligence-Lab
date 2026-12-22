@@ -92,12 +92,12 @@ function yearChartSVG(years, defs, metric, minBalls) {
   let marks;
   if (M.bar) {
     marks = years.map((y, i) => { const v = val(y) || 0, x = cx(i) - bw / 2, h = (v / mx) * (H - 2 * pad - 14), pk = y === peak;
-      return `<g><rect x="${x.toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="${pk ? '#F7C873' : '#E59A2F'}" fill-opacity="${pk ? 1 : .8}"><title>${esc(y.tip || '')}</title></rect>${lab(y, i)}</g>`; }).join('');
+      return `<g><rect x="${x.toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="${pk ? '#E2852F' : '#3E7BE0'}" fill-opacity="${pk ? 1 : .8}"><title>${esc(y.tip || '')}</title></rect>${lab(y, i)}</g>`; }).join('');
   } else {
     const pts = years.map((y, i) => val(y) == null ? null : `${cx(i).toFixed(1)},${cy(val(y)).toFixed(1)}`).filter(Boolean).join(' ');
-    marks = `<polyline points="${pts}" fill="none" stroke="#E59A2F" stroke-width="2" stroke-opacity=".8"/>` +
+    marks = `<polyline points="${pts}" fill="none" stroke="#3E7BE0" stroke-width="2" stroke-opacity=".8"/>` +
       years.map((y, i) => { if (val(y) == null) return lab(y, i); const pk = y === peak, small = (y.balls || 0) < (minBalls || 60);
-        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk ? 5 : 3.6}" fill="${pk ? '#F7C873' : small ? '#22252B' : '#E59A2F'}" stroke="#E59A2F" stroke-width="${small ? 1.2 : 0}"><title>${esc(y.tip || '')}${small ? ' (small sample)' : ''}</title></circle>${lab(y, i)}</g>`; }).join('');
+        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk ? 5 : 3.6}" fill="${pk ? '#E2852F' : small ? '#22252B' : '#3E7BE0'}" stroke="#3E7BE0" stroke-width="${small ? 1.2 : 0}"><title>${esc(y.tip || '')}${small ? ' (small sample)' : ''}</title></circle>${lab(y, i)}</g>`; }).join('');
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${esc(M.lab)} per year">${axisTicksSVG(null, cy, null, [0, mx], [pad, pad, W - pad, H - pad], { ny: 3 })}<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#33363E"/>${marks}${peak ? `<text x="${pad}" y="18" fill="#B4B7BE" font-size="10">${M.lowerBetter ? 'Best' : 'Peak'} ${peak.year}: ${fmtN(val(peak))} ${M.unit}</text>` : ''}</svg>`;
 }
@@ -111,12 +111,12 @@ function distStrip(values, v, label, lowerBetter, fmt) {
   const lo = vs[Math.floor(vs.length * 0.01)], hi = vs[Math.ceil(vs.length * 0.99) - 1];
   const W = 520, H = 30, pad = 6, X = t => pad + (Math.min(hi, Math.max(lo, t)) - lo) / ((hi - lo) || 1) * (W - 2 * pad);
   const below = vs.filter(x => x < v).length, pct = Math.round(100 * (lowerBetter ? vs.length - below - 1 : below) / Math.max(1, vs.length - 1));
-  const ticks = vs.map(t => `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="9" y2="23" stroke="#E59A2F" stroke-opacity=".16"/>`).join('');
+  const ticks = vs.map(t => `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="9" y2="23" stroke="#3E7BE0" stroke-opacity=".16"/>`).join('');
   const med = vs[Math.floor(vs.length / 2)];
   return `<div class="dist"><div class="dist-h"><span>${label}</span><span class="num">${fmt ? fmt(v) : fmtN(v)} <span class="dim">· better than ${Math.max(0, Math.min(100, pct))}%</span></span></div>
     <svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" role="img" aria-label="${esc(label)}: ${fmtN(v)}, better than ${pct}% of rated players">${ticks}
     <line x1="${X(med).toFixed(1)}" x2="${X(med).toFixed(1)}" y1="5" y2="27" stroke="#B4B7BE" stroke-dasharray="2 2" stroke-opacity=".6"><title>median ${fmtN(med)}</title></line>
-    <rect x="${(X(v) - 2.5).toFixed(1)}" y="3" width="5" height="24" rx="2" fill="#F7C873"/></svg>
+    <rect x="${(X(v) - 2.5).toFixed(1)}" y="3" width="5" height="24" rx="2" fill="#E2852F"/></svg>
     <div class="dist-f"><span>${fmtN(lowerBetter ? hi : lo)}</span><span>${lowerBetter ? 'better →' : '← lower · higher →'}</span><span>${fmtN(lowerBetter ? lo : hi)}</span></div></div>`;
 }
 
@@ -245,15 +245,21 @@ function withSince(fn, app) {
   if (app.children.length) { const b = $(filterBanner()); app.insertBefore(b, app.children[1] || null); _wireClear(b); }
 }
 const FILTER_VIEWS = ['players', 'bowlers', 'records', 'bowlto', 'matchups', 'home'];
-/* Background look, chosen from the swatches in the filters row and remembered on this device. */
-const BG_OPTS = [['lab', 'Lab'], ['night', 'Floodlit night'], ['dusk', 'Stadium dusk']];
+/* Light or dark: the scorebook or the night scoreboard. Follows the device until chosen, remembered on this device. */
+const BG_OPTS = [['auto', 'Match device'], ['light', 'Scorebook (light)'], ['dark', 'Scoreboard (dark)']];
+function curMode() { let v = 'auto'; try { v = localStorage.getItem('cil-mode') || 'auto'; } catch (e) {} return BG_OPTS.some(o => o[0] === v) ? v : 'auto'; }
 function setBg(v) {
-  if (!BG_OPTS.some(o => o[0] === v)) v = 'lab';
-  document.body.dataset.bg = v; try { localStorage.setItem('cil-bg', v); } catch (e) {}
+  if (!BG_OPTS.some(o => o[0] === v)) v = 'auto';
+  const root = document.documentElement;
+  if (v === 'auto') delete root.dataset.mode; else root.dataset.mode = v;
+  try { if (v === 'auto') localStorage.removeItem('cil-mode'); else localStorage.setItem('cil-mode', v); } catch (e) {}
   document.querySelectorAll('.themedrop').forEach(t => t.dataset.cur = v);
   if (window._themeDrop && window._themeDrop.setValue) window._themeDrop.setValue(v);
+  const dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = dark ? '#151923' : '#f6f7fa'; });
+  if (window._modeTimer) clearTimeout(window._modeTimer);
+  window._modeTimer = setTimeout(() => { if (typeof render === 'function' && window._modeRendered) render(); window._modeRendered = true; }, 0);
 }
-(function () { let v = 'lab'; try { v = localStorage.getItem('cil-bg') || 'lab'; } catch (e) {} document.body.dataset.bg = v; })();
 function mountSinceControl() {
   const host = document.getElementById('scopeHost'); if (!host || document.getElementById('sinceHost')) return;
   // Filters live together: time window (themed dropdown, not a native <select>) + full-members switch
@@ -264,10 +270,10 @@ function mountSinceControl() {
   host.after(wrap);
   const slot = wrap.querySelector('.hf-drop'), fmb = wrap.querySelector('#fmbtn');
   const tslot = wrap.querySelector('.themedrop');
-  window._themeDrop = dropdown(BG_OPTS.map(([v, l]) => ({ v, label: l })), document.body.dataset.bg || 'lab', v => setBg(v));
-  window._themeDrop.querySelector('.drop-btn').setAttribute('aria-label', 'Theme');
+  window._themeDrop = dropdown(BG_OPTS.map(([v, l]) => ({ v, label: l })), curMode(), v => setBg(v));
+  window._themeDrop.querySelector('.drop-btn').setAttribute('aria-label', 'Light or dark');
   tslot.appendChild(window._themeDrop);
-  setBg(document.body.dataset.bg);
+  setBg(curMode());
   fmb.onclick = () => { state.fm = !state.fm; render(); };
   let drop = null, dropKey = '';
   window._syncSince = () => {
@@ -422,10 +428,10 @@ function rollingSVG(rows, def, n) {
   let lastYr = null, lastX = -99;
   rows.forEach((r, i) => { if (r[0] !== lastYr) { const x = X(i + 1); g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#1D2026"/>`; if (x - lastX > 34) { g += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#A0A3AC" font-size="9">${r[0]}</text>`; lastX = x; } lastYr = r[0]; } });
   if (all != null) g += `<line x1="${padL}" x2="${W - padR}" y1="${Y(all).toFixed(1)}" y2="${Y(all).toFixed(1)}" stroke="#5a5d66" stroke-dasharray="4 4"><title>Whole career: ${all.toFixed(def.d)}</title></line>`;
-  g += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#F2B24C" stroke-width="2"/>`;
+  g += `<polyline points="${pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="#3E7BE0" stroke-width="2"/>`;
   const best = pts.reduce((a, p) => (def.low ? p[1] < a[1] : p[1] > a[1]) ? p : a, pts[0]), lastP = pts[pts.length - 1];
-  g += `<circle cx="${X(best[0]).toFixed(1)}" cy="${Y(best[1]).toFixed(1)}" r="4" fill="#F2B24C"><title>Best ${n}-innings run: ${best[1].toFixed(def.d)} (innings ${best[0] - n + 1} to ${best[0]})</title></circle>`;
-  g += `<circle cx="${X(lastP[0]).toFixed(1)}" cy="${Y(lastP[1]).toFixed(1)}" r="4" fill="#16181D" stroke="#F2B24C" stroke-width="2"><title>Now: ${lastP[1].toFixed(def.d)}</title></circle>`;
+  g += `<circle cx="${X(best[0]).toFixed(1)}" cy="${Y(best[1]).toFixed(1)}" r="4" fill="#3E7BE0"><title>Best ${n}-innings run: ${best[1].toFixed(def.d)} (innings ${best[0] - n + 1} to ${best[0]})</title></circle>`;
+  g += `<circle cx="${X(lastP[0]).toFixed(1)}" cy="${Y(lastP[1]).toFixed(1)}" r="4" fill="#16181D" stroke="#3E7BE0" stroke-width="2"><title>Now: ${lastP[1].toFixed(def.d)}</title></circle>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(def.lab)} over the last ${n} innings, through the career">${g}</svg>`;
 }
 function rollingFormPanel(pid, bowler) {
@@ -500,7 +506,7 @@ mountVenues = function (app, pid) {
 };
 
 /* ===================== bowler profile ===================== */
-const BOWL_ARCH_COLOR = { 'Strike bowler': '#FF6B7E', 'Holder': '#33D17A', 'Powerplay specialist': '#6FA8FF', 'Death specialist': '#F7C873', 'Workhorse': '#9AA0A8' };
+const BOWL_ARCH_COLOR = { 'Strike bowler': '#DC4B43', 'Holder': '#3E7BE0', 'Powerplay specialist': '#9B5DE5', 'Death specialist': '#E2852F', 'Workhorse': '#6A7F99' };
 const BOWL_DEFS = { wkts: { lab: 'Wickets', unit: 'wkts', bar: true }, econ: { lab: 'Economy', unit: 'econ', lowerBetter: true }, sr: { lab: 'Strike rate', unit: 'balls/wkt', lowerBetter: true } };
 const _bowlerProfile = bowlerProfile;
 bowlerProfile = function (id) {
@@ -638,54 +644,54 @@ function matchesView(app) {
 
 /* ---------- Team colours: each side's own colour, tuned to read on the dark background ---------- */
 const TEAM_COL = {
-  'India': '#3B82F6', 'Australia': '#FACC15', 'England': '#E5484D', 'New Zealand': '#B4B7BE', 'Pakistan': '#22C55E',
-  'South Africa': '#10B981', 'Sri Lanka': '#818CF8', 'West Indies': '#C0365A', 'Bangladesh': '#EF4444', 'Afghanistan': '#60A5FA',
-  'Zimbabwe': '#F97316', 'Ireland': '#4ADE80', 'Netherlands': '#FB923C', 'Scotland': '#93C5FD', 'Nepal': '#F43F5E',
-  'United Arab Emirates': '#A3A3A3', 'Oman': '#F87171', 'Namibia': '#38BDF8', 'United States of America': '#60A5FA',
-  'Canada': '#EF4444', 'Uganda': '#FACC15', 'Papua New Guinea': '#FB7185', 'Hong Kong': '#F43F5E', 'Kenya': '#4ADE80',
+  'India': '#3E7BE0', 'Australia': '#B8962E', 'England': '#DC4B43', 'New Zealand': '#6A7F99', 'Pakistan': '#2B8FD1',
+  'South Africa': '#B8962E', 'Sri Lanka': '#5A6FD6', 'West Indies': '#D9468F', 'Bangladesh': '#DC4B43', 'Afghanistan': '#9B5DE5',
+  'Zimbabwe': '#E2852F', 'Ireland': '#3E7BE0', 'Netherlands': '#E2852F', 'Scotland': '#9B5DE5', 'Nepal': '#D9468F',
+  'United Arab Emirates': '#6A7F99', 'Oman': '#DC4B43', 'Namibia': '#2B8FD1', 'United States of America': '#9B5DE5',
+  'Canada': '#DC4B43', 'Uganda': '#B8962E', 'Papua New Guinea': '#D9468F', 'Hong Kong': '#D9468F', 'Kenya': '#3E7BE0',
   // IPL
-  'Chennai Super Kings': '#FACC15', 'Mumbai Indians': '#3B82F6', 'Royal Challengers Bengaluru': '#E5484D', 'Royal Challengers Bangalore': '#E5484D',
-  'Kolkata Knight Riders': '#8B5CF6', 'Sunrisers Hyderabad': '#F97316', 'Delhi Capitals': '#60A5FA', 'Delhi Daredevils': '#60A5FA',
-  'Punjab Kings': '#F43F5E', 'Kings XI Punjab': '#F43F5E', 'Rajasthan Royals': '#EC4899', 'Gujarat Titans': '#94A3B8',
-  'Lucknow Super Giants': '#22D3EE', 'Deccan Chargers': '#CBD5E1', 'Rising Pune Supergiant': '#A78BFA', 'Rising Pune Supergiants': '#A78BFA',
-  'Gujarat Lions': '#F97316', 'Pune Warriors': '#60A5FA', 'Kochi Tuskers Kerala': '#F97316',
+  'Chennai Super Kings': '#B8962E', 'Mumbai Indians': '#9B5DE5', 'Royal Challengers Bengaluru': '#DC4B43', 'Royal Challengers Bangalore': '#DC4B43',
+  'Kolkata Knight Riders': '#9B5DE5', 'Sunrisers Hyderabad': '#E2852F', 'Delhi Capitals': '#9B5DE5', 'Delhi Daredevils': '#9B5DE5',
+  'Punjab Kings': '#D9468F', 'Kings XI Punjab': '#D9468F', 'Rajasthan Royals': '#D9468F', 'Gujarat Titans': '#6A7F99',
+  'Lucknow Super Giants': '#2B8FD1', 'Deccan Chargers': '#6A7F99', 'Rising Pune Supergiant': '#9B5DE5', 'Rising Pune Supergiants': '#9B5DE5',
+  'Gujarat Lions': '#E2852F', 'Pune Warriors': '#9B5DE5', 'Kochi Tuskers Kerala': '#E2852F',
   // BBL / WBBL
-  'Perth Scorchers': '#F97316', 'Sydney Sixers': '#EC4899', 'Sydney Thunder': '#A3E635', 'Melbourne Stars': '#22C55E',
-  'Melbourne Renegades': '#EF4444', 'Brisbane Heat': '#22D3EE', 'Adelaide Strikers': '#3B82F6', 'Hobart Hurricanes': '#8B5CF6',
+  'Perth Scorchers': '#E2852F', 'Sydney Sixers': '#D9468F', 'Sydney Thunder': '#3E7BE0', 'Melbourne Stars': '#3E7BE0',
+  'Melbourne Renegades': '#DC4B43', 'Brisbane Heat': '#2B8FD1', 'Adelaide Strikers': '#9B5DE5', 'Hobart Hurricanes': '#9B5DE5',
   // PSL
-  'Lahore Qalandars': '#4ADE80', 'Karachi Kings': '#60A5FA', 'Islamabad United': '#F43F5E', 'Peshawar Zalmi': '#FACC15',
-  'Quetta Gladiators': '#A78BFA', 'Multan Sultans': '#22D3EE',
+  'Lahore Qalandars': '#3E7BE0', 'Karachi Kings': '#9B5DE5', 'Islamabad United': '#D9468F', 'Peshawar Zalmi': '#B8962E',
+  'Quetta Gladiators': '#9B5DE5', 'Multan Sultans': '#2B8FD1',
   // CPL
-  'Trinbago Knight Riders': '#8B5CF6', 'Guyana Amazon Warriors': '#22C55E', 'Jamaica Tallawahs': '#FACC15', 'Barbados Royals': '#EC4899',
-  'Saint Lucia Kings': '#60A5FA', 'St Kitts and Nevis Patriots': '#F43F5E',
+  'Trinbago Knight Riders': '#9B5DE5', 'Guyana Amazon Warriors': '#3E7BE0', 'Jamaica Tallawahs': '#B8962E', 'Barbados Royals': '#D9468F',
+  'Saint Lucia Kings': '#9B5DE5', 'St Kitts and Nevis Patriots': '#D9468F',
   // SA20
-  'Durban\'s Super Giants': '#22D3EE', 'Joburg Super Kings': '#FACC15', 'MI Cape Town': '#3B82F6', 'Paarl Royals': '#EC4899',
-  'Pretoria Capitals': '#60A5FA', 'Sunrisers Eastern Cape': '#F97316',
+  'Durban\'s Super Giants': '#2B8FD1', 'Joburg Super Kings': '#B8962E', 'MI Cape Town': '#9B5DE5', 'Paarl Royals': '#D9468F',
+  'Pretoria Capitals': '#9B5DE5', 'Sunrisers Eastern Cape': '#E2852F',
   // ILT20
-  'Abu Dhabi Knight Riders': '#8B5CF6', 'Desert Vipers': '#EF4444', 'Dubai Capitals': '#60A5FA', 'Gulf Giants': '#F97316',
-  'MI Emirates': '#3B82F6', 'Sharjah Warriors': '#22C55E', 'Sharjah Warriorz': '#22C55E',
+  'Abu Dhabi Knight Riders': '#9B5DE5', 'Desert Vipers': '#DC4B43', 'Dubai Capitals': '#9B5DE5', 'Gulf Giants': '#E2852F',
+  'MI Emirates': '#9B5DE5', 'Sharjah Warriors': '#3E7BE0', 'Sharjah Warriorz': '#3E7BE0',
   // Major League Cricket
-  'Los Angeles Knight Riders': '#8B5CF6', 'MI New York': '#3B82F6', 'San Francisco Unicorns': '#F97316', 'Seattle Orcas': '#22D3EE',
-  'Texas Super Kings': '#FACC15', 'Washington Freedom': '#EF4444',
+  'Los Angeles Knight Riders': '#9B5DE5', 'MI New York': '#9B5DE5', 'San Francisco Unicorns': '#E2852F', 'Seattle Orcas': '#2B8FD1',
+  'Texas Super Kings': '#B8962E', 'Washington Freedom': '#DC4B43',
   // The Hundred (men's and women's sides share names)
-  'Birmingham Phoenix': '#F97316', 'London Spirit': '#60A5FA', 'Manchester Originals': '#C084FC', 'Northern Superchargers': '#FACC15',
-  'Oval Invincibles': '#22D3EE', 'Southern Brave': '#22C55E', 'Trent Rockets': '#EF4444', 'Welsh Fire': '#F43F5E',
+  'Birmingham Phoenix': '#E2852F', 'London Spirit': '#9B5DE5', 'Manchester Originals': '#9B5DE5', 'Northern Superchargers': '#B8962E',
+  'Oval Invincibles': '#2B8FD1', 'Southern Brave': '#3E7BE0', 'Trent Rockets': '#DC4B43', 'Welsh Fire': '#D9468F',
   // WPL (Delhi Capitals, Mumbai Indians and RCB are shared with the IPL above)
-  'Gujarat Giants': '#F97316', 'UP Warriorz': '#A78BFA',
+  'Gujarat Giants': '#E2852F', 'UP Warriorz': '#9B5DE5',
   // Vitality Blast / County Championship
-  'Birmingham Bears': '#60A5FA', 'Derbyshire': '#93C5FD', 'Durham': '#38BDF8', 'Essex': '#EF4444', 'Glamorgan': '#FACC15',
-  'Gloucestershire': '#F87171', 'Hampshire': '#60A5FA', 'Kent': '#22D3EE', 'Lancashire': '#F43F5E', 'Leicestershire': '#4ADE80',
-  'Middlesex': '#F472B6', 'Northamptonshire': '#A78BFA', 'Nottinghamshire': '#86EFAC', 'Somerset': '#FB7185', 'Surrey': '#A3A3A3',
-  'Sussex': '#3B82F6', 'Warwickshire': '#60A5FA', 'Worcestershire': '#22C55E', 'Yorkshire': '#FACC15',
+  'Birmingham Bears': '#9B5DE5', 'Derbyshire': '#9B5DE5', 'Durham': '#2B8FD1', 'Essex': '#DC4B43', 'Glamorgan': '#B8962E',
+  'Gloucestershire': '#DC4B43', 'Hampshire': '#9B5DE5', 'Kent': '#2B8FD1', 'Lancashire': '#D9468F', 'Leicestershire': '#3E7BE0',
+  'Middlesex': '#D9468F', 'Northamptonshire': '#9B5DE5', 'Nottinghamshire': '#3E7BE0', 'Somerset': '#D9468F', 'Surrey': '#6A7F99',
+  'Sussex': '#9B5DE5', 'Warwickshire': '#9B5DE5', 'Worcestershire': '#3E7BE0', 'Yorkshire': '#B8962E',
   // Super Smash / Plunket Shield
-  'Auckland': '#60A5FA', 'Canterbury': '#EF4444', 'Central Districts': '#22C55E', 'Northern Districts': '#FACC15', 'Otago': '#F97316', 'Wellington': '#A78BFA',
+  'Auckland': '#9B5DE5', 'Canterbury': '#DC4B43', 'Central Districts': '#3E7BE0', 'Northern Districts': '#B8962E', 'Otago': '#E2852F', 'Wellington': '#9B5DE5',
   // BPL
-  'Chattogram Challengers': '#F97316', 'Chattogram Royals': '#F97316', 'Comilla Victorians': '#EF4444', 'Dhaka Capitals': '#60A5FA',
-  'Dhaka Dominators': '#60A5FA', 'Durdanto Dhaka': '#60A5FA', 'Fortune Barishal': '#C084FC', 'Khulna Tigers': '#FACC15',
-  'Rangpur Riders': '#22C55E', 'Sylhet Strikers': '#22D3EE', 'Durbar Rajshahi': '#F43F5E', 'Rajshahi Warriors': '#F43F5E',
+  'Chattogram Challengers': '#E2852F', 'Chattogram Royals': '#E2852F', 'Comilla Victorians': '#DC4B43', 'Dhaka Capitals': '#9B5DE5',
+  'Dhaka Dominators': '#9B5DE5', 'Durdanto Dhaka': '#9B5DE5', 'Fortune Barishal': '#9B5DE5', 'Khulna Tigers': '#B8962E',
+  'Rangpur Riders': '#3E7BE0', 'Sylhet Strikers': '#2B8FD1', 'Durbar Rajshahi': '#D9468F', 'Rajshahi Warriors': '#D9468F',
   // LPL
-  'Colombo Strikers': '#3B82F6', 'Dambulla Aura': '#FACC15', 'Dambulla Sixers': '#FACC15', 'Galle Gladiators': '#22C55E', 'Galle Marvels': '#22C55E',
-  'Galle Titans': '#22C55E', 'Jaffna Kings': '#C084FC', 'Kandy Falcons': '#EF4444', 'B-Love Kandy': '#EF4444',
+  'Colombo Strikers': '#9B5DE5', 'Dambulla Aura': '#B8962E', 'Dambulla Sixers': '#B8962E', 'Galle Gladiators': '#3E7BE0', 'Galle Marvels': '#3E7BE0',
+  'Galle Titans': '#3E7BE0', 'Jaffna Kings': '#9B5DE5', 'Kandy Falcons': '#DC4B43', 'B-Love Kandy': '#DC4B43',
 };
 function teamColor(name) {
   if (!name) return null;
@@ -696,21 +702,21 @@ const _hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const _colDist = (a, b) => { const x = _hexRgb(a), y = _hexRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
 /* Colours for the two sides of a match: their own when they differ enough, the usual pair otherwise. */
 function matchColors(t1, t2) {
-  let a = teamColor(t1) || '#F2B24C', b = teamColor(t2) || '#6FA8FF';
-  if (_colDist(a, b) < 90) b = _colDist(a, '#6FA8FF') > 90 ? '#6FA8FF' : '#F2B24C';
+  let a = teamColor(t1) || '#3E7BE0', b = teamColor(t2) || '#9B5DE5';
+  if (_colDist(a, b) < 90) b = _colDist(a, '#9B5DE5') > 90 ? '#9B5DE5' : '#3E7BE0';
   return [a, b];
 }
 /* Player-card header: the profile's top block takes the player's team colour. */
 function teamCard(w, rec) {
   const ph = w && w.querySelector('.phead'); if (!ph || ph.classList.contains('pcard')) return;
   const col = teamColor(rec && rec.team);
-  ph.classList.add('pcard'); ph.style.setProperty('--tc', col || '#F2B24C');
+  ph.classList.add('pcard'); ph.style.setProperty('--tc', col || '#3E7BE0');
   if (rec && rec.team) {
     const sub = ph.querySelector('.dim'); if (sub) sub.insertAdjacentHTML('afterbegin', `<span class="tchip"><i></i>${esc(rec.team)}</span>`);
   }
 }
 
-const INN_COL_DEFAULT = ['#F2B24C', '#6FA8FF', '#FF6B7E', '#33D17A'];
+const INN_COL_DEFAULT = ['#3E7BE0', '#E2852F', '#DC4B43', '#9B5DE5'];
 let INN_COL = INN_COL_DEFAULT.slice();
 function wormSVG(inns) {
   const W = CW(720), H = 240, pad = 38, maxO = Math.max(...inns.map(i => i.overs.length), 1);
@@ -740,7 +746,7 @@ function matchDetail(app, x, id) {
   back.querySelector('#mback').onclick = () => { state.match = null; render(); };
   app.appendChild($(`<div style="margin-top:10px"><h1 style="margin:0">${esc(mt.teams[0])} <span class="dim">vs</span> ${esc(mt.teams[1])}</h1><p class="sub">${esc(mt.date)} · <a ${goAttr('venue', (mt.venue || '').split(',')[0].trim())}>${esc(mt.venue || '')}</a>${mt.stage ? ' · ' + esc(mt.stage) : ''} · toss: ${esc(mt.toss[0] || '-')} chose to ${esc(mt.toss[1] || '-')}</p>${(window.CIL_REBUILT || []).includes(String(mt.id)) ? `<div class="covnote">${COV_ICON}<span>Rebuilt from ESPNcricinfo's ball-by-ball commentary: Cricsheet ${covLink(CS_AFG, 'withholds')} Afghanistan's matches.</span></div>` : ''}</div>`));
   const g = $('<div class="grid bento"></div>');
-  g.appendChild($(`<div class="panel s12" style="background:linear-gradient(120deg,rgba(229,154,47,.13),transparent)"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:18px">${esc(resultText(mt))}</h2><div class="row" style="gap:16px;flex-wrap:wrap">${mt.inns.map((i, k) => `<span class="num"><span class="sw" style="background:${INN_COL[k % 4]};display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>${esc(i.team || '')} <b>${i.runs}/${i.wkts}</b> <span class="dim">(${i.overs.length} ov)</span></span>`).join('')}</div></div></div>`));
+  g.appendChild($(`<div class="panel s12"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0;font-size:18px">${esc(resultText(mt))}</h2><div class="row" style="gap:16px;flex-wrap:wrap">${mt.inns.map((i, k) => `<span class="num"><span class="sw" style="background:${INN_COL[k % 4]};display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>${esc(i.team || '')} <b>${i.runs}/${i.wkts}</b> <span class="dim">(${i.overs.length} ov)</span></span>`).join('')}</div></div></div>`));
   if (mt.elo) { const [ra, rb] = mt.elo, pa = eloWinPct(ra, rb), fav = pa >= 50 ? 0 : 1, won = mt.winner ? mt.winner === mt.teams[fav] : null;
     g.appendChild($(`<div class="panel s12"><h2>Before the match <span class="r">Elo ratings</span></h2><div class="row" style="gap:18px;flex-wrap:wrap;align-items:center"><span><b>${esc(mt.teams[0])}</b> ${ra}</span><span><b>${esc(mt.teams[1])}</b> ${rb}</span><span class="dim">${esc(mt.teams[fav])} favoured, ${Math.round(Math.max(pa, 100 - pa))}% from ratings alone${won == null ? '' : won ? ' · the favourite won' : ' · an upset'}</span></div></div>`)); }
   const wpSlot = $('<div class="panel s12" style="display:none"></div>'); g.appendChild(wpSlot);
@@ -918,7 +924,7 @@ function venueDetail(app, x, name) {
   app.appendChild(g2); wireLinks(app);
 }
 /* ---------- Team ratings (Elo, built per competition in extras.py) ---------- */
-const ELO_COLS = ['#F2B24C', '#6FA8FF', '#33D17A', '#FF6B7E', '#C792EA', '#8B8E96'];
+const ELO_COLS = ['#3E7BE0', '#E2852F', '#9B5DE5', '#DC4B43', '#D9468F', '#6A7F99'];
 const eloWinPct = (ra, rb) => 100 / (1 + Math.pow(10, (rb - ra) / 400));
 function eloPanel(x, c) {
   const E = x && x.elo; if (!E || !E.teams) return null;
@@ -961,7 +967,7 @@ function teamDetail(app, x, name) {
   if (et && et.hist.length >= 2) {
     const peak = et.hist.reduce((a, h) => h[1] > a[1] ? h : a, et.hist[0]);
     const rank = Object.values(x.elo.teams).filter(o => o.r > et.r && o.n >= 10).length + 1;
-    app.appendChild($(`<div class="panel" style="margin-top:13px"><h2>Elo rating <span class="r">now ${et.r} (#${rank} in ${esc(c.meta.label)}) · peak ${peak[1]} in ${peak[0]} · dashed = 1500 start</span></h2>${trendLineSVG([{ name, color: teamColor(name) || '#F2B24C', pts: et.hist.map(h => [h[0], h[1], true, 99]) }], { fmt: v => String(Math.round(v)), label: 'Elo rating', ref: 1500 })}</div>`));
+    app.appendChild($(`<div class="panel" style="margin-top:13px"><h2>Elo rating <span class="r">now ${et.r} (#${rank} in ${esc(c.meta.label)}) · peak ${peak[1]} in ${peak[0]} · dashed = 1500 start</span></h2>${trendLineSVG([{ name, color: teamColor(name) || '#3E7BE0', pts: et.hist.map(h => [h[0], h[1], true, 99]) }], { fmt: v => String(Math.round(v)), label: 'Elo rating', ref: 1500 })}</div>`));
   }
   if (!d) { app.appendChild($('<div class="cov" style="margin-top:13px">Results by year, head-to-heads and top players arrive with the next weekly data rebuild.</div>')); return; }
   const g2 = $('<div class="grid bento" style="margin-top:13px"></div>');
@@ -1038,14 +1044,14 @@ function trendsView(app) {
     const ser = (name, color, f) => ({ name, color, pts: rows.map(r => pt(r, f(r))).filter(Boolean) });
     const rr = (runs, balls) => balls ? runs * 6 / balls : null, pc = (a, b) => b ? 100 * a / b : null;
     const charts = [];
-    charts.push([test ? 'Runs per over' : 'Run rate, overall and by phase', test ? [ser('Runs per over', '#F2B24C', r => rr(r.runs, r.balls))]
-      : [ser('Overall', '#F2B24C', r => rr(r.runs, r.balls)), ser('Powerplay', '#6FA8FF', r => rr(r.pp_runs, r.pp_balls)), ser('Middle', '#33D17A', r => rr(r.mid_runs, r.mid_balls)), ser('Death', '#FF6B7E', r => rr(r.death_runs, r.death_balls))],
+    charts.push([test ? 'Runs per over' : 'Run rate, overall and by phase', test ? [ser('Runs per over', '#3E7BE0', r => rr(r.runs, r.balls))]
+      : [ser('Overall', '#3E7BE0', r => rr(r.runs, r.balls)), ser('Powerplay', '#9B5DE5', r => rr(r.pp_runs, r.pp_balls)), ser('Middle', '#3E7BE0', r => rr(r.mid_runs, r.mid_balls)), ser('Death', '#DC4B43', r => rr(r.death_runs, r.death_balls))],
       { fmt: v => v.toFixed(2), label: 'Run rate' }]);
-    charts.push(['Average first-innings total', [ser('First innings', '#F2B24C', r => r.inn1_n ? r.inn1_runs / r.inn1_n : null)], { fmt: v => v.toFixed(1), label: 'First-innings total' }]);
-    charts.push(['Boundaries and dot balls (% of balls)', [ser('Boundary %', '#F2B24C', r => pc(r.fours + r.sixes, r.balls)), ser('Dot-ball %', '#6FA8FF', r => pc(r.dots, r.balls))], { fmt: v => v.toFixed(1) + '%', label: 'Boundary and dot-ball share' }]);
-    charts.push([test ? 'Toss winner won (% of decided matches)' : 'Who won (% of decided matches)', test ? [ser('Toss winner', '#F2B24C', r => pc(r.toss_won, r.decided))]
-      : [ser('Batting second', '#F2B24C', r => pc(r.bat2_won, r.decided)), ser('Toss winner', '#6FA8FF', r => pc(r.toss_won, r.decided))], { fmt: v => v.toFixed(0) + '%', ref: 50, label: 'Win share' }]);
-    charts.push(['Runs per wicket', [ser('Runs per wicket', '#F2B24C', r => r.wkts ? r.runs / r.wkts : null)], { fmt: v => v.toFixed(1), label: 'Runs per wicket' }]);
+    charts.push(['Average first-innings total', [ser('First innings', '#3E7BE0', r => r.inn1_n ? r.inn1_runs / r.inn1_n : null)], { fmt: v => v.toFixed(1), label: 'First-innings total' }]);
+    charts.push(['Boundaries and dot balls (% of balls)', [ser('Boundary %', '#3E7BE0', r => pc(r.fours + r.sixes, r.balls)), ser('Dot-ball %', '#9B5DE5', r => pc(r.dots, r.balls))], { fmt: v => v.toFixed(1) + '%', label: 'Boundary and dot-ball share' }]);
+    charts.push([test ? 'Toss winner won (% of decided matches)' : 'Who won (% of decided matches)', test ? [ser('Toss winner', '#3E7BE0', r => pc(r.toss_won, r.decided))]
+      : [ser('Batting second', '#3E7BE0', r => pc(r.bat2_won, r.decided)), ser('Toss winner', '#9B5DE5', r => pc(r.toss_won, r.decided))], { fmt: v => v.toFixed(0) + '%', ref: 50, label: 'Win share' }]);
+    charts.push(['Runs per wicket', [ser('Runs per wicket', '#3E7BE0', r => r.wkts ? r.runs / r.wkts : null)], { fmt: v => v.toFixed(1), label: 'Runs per wicket' }]);
     charts.push(['Matches per season', [ser('Matches', '#8B8E96', r => r.matches)], { fmt: v => String(Math.round(v)), zero: true, label: 'Matches' }]);
     // then vs now: the first three and the last three seasons with a full sample
     const full = rows.filter(ok), sum = (rs, k) => rs.reduce((a, r) => a + (r[k] || 0), 0);
@@ -1133,7 +1139,7 @@ function seasonView(app) {
       const tied = !F && allF.find(f => !f.winner && /tie/i.test(f.result || ''));
       let hero = '';
       if (tied) {
-        hero = `<div class="sr-hero" style="--tc:#F2B24C"><span class="sr-trophy">${TROPHY_IC}</span><div class="sr-k">${tied.event ? esc(tied.event) + ' ' + y : y + ' final'}</div>
+        hero = `<div class="sr-hero" style="--tc:#3E7BE0"><span class="sr-trophy">${TROPHY_IC}</span><div class="sr-k">${tied.event ? esc(tied.event) + ' ' + y : y + ' final'}</div>
           <div class="sr-champ">${esc(tied.teams[0])} and ${esc(tied.teams[1])} tied the final</div>
           <div class="sr-how">${esc(tied.date)} · ${(tied.inns || []).length > 2 ? 'the super over was tied as well, so the title went on a boundary count, which the data does not record' : 'decided by a tie-break the data does not record'}.</div>
           <div class="sr-scores">${(tied.inns || []).map(i => `<span class="sr-sc"><i style="background:${teamColor(i[0]) || '#8B8E96'}"></i>${esc(i[0])} <b>${i[1]}/${i[2]}</b></span>`).join('')}</div></div>`;
@@ -1144,7 +1150,7 @@ function seasonView(app) {
         const sc = (F.inns || []).map(i => `<span class="sr-sc"><i style="background:${teamColor(i[0]) || '#8B8E96'}"></i>${esc(i[0])} <b>${i[1]}/${i[2]}</b> <span class="dim">(${oversOf(i[3])})</span></span>`).join('');
         const link = (x.recent || []).some(r => r.id === F.id) ? goAttr('match', F.id) : '';
         const others = finals.slice(0, -1).map(o => `${esc(o.event || 'Final')}: <b>${esc(o.winner)}</b> beat ${esc(o.teams.find(t => t !== o.winner) || '')}`).join(' · ');
-        hero = `<a class="sr-hero" style="--tc:${teamColor(win) || '#F2B24C'}" ${link}><span class="sr-trophy">${TROPHY_IC}</span>
+        hero = `<a class="sr-hero" style="--tc:${teamColor(win) || '#3E7BE0'}" ${link}><span class="sr-trophy">${TROPHY_IC}</span>
           <div class="sr-k">${F.event ? esc(F.event) + ' ' + y : y + ' champions'}</div><div class="sr-champ">${esc(win)}</div>
           <div class="sr-how">Beat ${esc(loser)} ${margin} in the final · ${esc(F.date)}${F.venue ? ' · ' + esc(String(F.venue).split(',')[0]) : ''}</div><div class="sr-scores">${sc}</div>
           ${others ? `<div class="sr-how" style="margin-top:10px">Also won in ${y}: ${others}</div>` : ''}</a>`;
@@ -1152,7 +1158,7 @@ function seasonView(app) {
         const FMS = new Set(['Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan', 'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe']);
         const pool = stand.filter(s => s.p >= 5 && (!c.meta.intl || FMS.has(String(s.t).replace(/ Women$/, ''))));
         const top = (pool.length ? pool : stand).slice().sort((a, b) => b.w / b.p - a.w / a.p || b.w - a.w)[0];
-        hero = `<div class="sr-hero" style="--tc:${teamColor(top.t) || '#F2B24C'}"><span class="sr-trophy">${TROPHY_IC}</span>
+        hero = `<div class="sr-hero" style="--tc:${teamColor(top.t) || '#3E7BE0'}"><span class="sr-trophy">${TROPHY_IC}</span>
           <div class="sr-k">${y} · best record</div><div class="sr-champ">${esc(top.t)}</div>
           <div class="sr-how">Won ${top.w} of ${plural(top.p, 'match', 'matches')}${c.meta.intl ? '. No World Cup, Champions Trophy or Asia Cup final this year, so this is the full member with the best win rate (5+ matches).' : '.'}</div></div>`;
       }
@@ -1235,8 +1241,8 @@ function rivalryView(app) {
       const yrs = Object.keys(byYear).map(Number).sort((a, b) => a - b), maxR = Math.max(...yrs.map(y => byYear[y][1]), 1);
       const W = CW(720), H = 190, pad = 34, bw = Math.min(46, (W - 2 * pad) / Math.max(yrs.length, 1) * 0.66);
       const X = i => pad + (i + 0.5) * (W - 2 * pad) / yrs.length, Y = v => H - pad - v / maxR * (H - 2 * pad - 10);
-      const bars = yrs.map((y, i) => { const v = byYear[y]; return `<g><rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(v[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - pad - Y(v[1])).toFixed(1)}" rx="3" fill="#E59A2F" fill-opacity=".85"><title>${y}: ${v[1]} runs off ${v[0]} balls, out ${v[2]} time${v[2] === 1 ? '' : 's'}</title></rect>
-        ${Array.from({ length: v[2] }, (_, k) => `<circle cx="${X(i).toFixed(1)}" cy="${(Y(v[1]) - 9 - k * 11).toFixed(1)}" r="4.2" fill="#E5484D"/>`).join('')}
+      const bars = yrs.map((y, i) => { const v = byYear[y]; return `<g><rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(v[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - pad - Y(v[1])).toFixed(1)}" rx="3" fill="#3E7BE0" fill-opacity=".85"><title>${y}: ${v[1]} runs off ${v[0]} balls, out ${v[2]} time${v[2] === 1 ? '' : 's'}</title></rect>
+        ${Array.from({ length: v[2] }, (_, k) => `<circle cx="${X(i).toFixed(1)}" cy="${(Y(v[1]) - 9 - k * 11).toFixed(1)}" r="4.2" fill="#DC4B43"/>`).join('')}
         <text x="${X(i).toFixed(1)}" y="${H - pad + 14}" text-anchor="middle" fill="#8B8E96" font-size="9.5">'${String(y).slice(2)}</text></g>`; }).join('');
       const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Runs and dismissals by season">${axisTicksSVG(null, Y, null, [0, maxR], [pad, pad, W - pad, H - pad])}${bars}</svg>`;
       const k = (l, v, s2) => `<div class="s3"><div class="panel kpi"><div class="l">${l}</div><div class="n">${v}</div>${s2 ? `<div class="s">${s2}</div>` : ''}</div></div>`;
@@ -1284,7 +1290,7 @@ function photoOf(pid, name) {
   return playerImg(name, '', pid) || m.photo || '';
 }
 /* a steady colour for teams without one of their own, picked from the name */
-const _FACE_PAL = ['#60A5FA', '#F472B6', '#34D399', '#FBBF24', '#A78BFA', '#F87171', '#22D3EE', '#FB923C', '#4ADE80', '#C084FC'];
+const _FACE_PAL = ['#3E7BE0', '#D9468F', '#2B8FD1', '#B8962E', '#9B5DE5', '#DC4B43', '#5A6FD6', '#E2852F', '#8E6CC9', '#C9568A'];
 const faceCol = team => !team ? null : teamColor(team) || _FACE_PAL[[...String(team)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % _FACE_PAL.length];
 const faceHTML = (pid, name, cls, team) => `<span class="face ${cls || ''}"${faceCol(team) ? ` style="--fc:${faceCol(team)}"` : ''}>${(() => { const u = photoOf(pid, name);
   return u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"/>` : ''; })()}<i>${esc(initials(name))}</i></span>`;
@@ -1301,10 +1307,10 @@ function glanceStrip(c, x) {
   const last = T[T.length - 1], yr = last[col('yr')];
   const rr = last[col('balls')] ? (6 * last[col('runs')] / last[col('balls')]).toFixed(2) : null;
   const tiles = [
-    ['matches', 'Matches', sum('matches').toLocaleString(), `${c.meta.coverage_from ? String(c.meta.coverage_from).slice(0, 4) : ''}–${yr}`, '#F2B24C'],
-    ['runs', 'Runs scored', sum('runs').toLocaleString(), rr ? `${rr} an over in ${yr}` : '', '#6FA8FF'],
-    ['sixes', 'Sixes hit', sum('sixes').toLocaleString(), `${last[col('sixes')].toLocaleString()} in ${yr}`, '#33D17A'],
-    ['wkts', 'Wickets', sum('wkts').toLocaleString(), `${last[col('wkts')].toLocaleString()} in ${yr}`, '#FF6B7E'],
+    ['matches', 'Matches', sum('matches').toLocaleString(), `${c.meta.coverage_from ? String(c.meta.coverage_from).slice(0, 4) : ''}–${yr}`, '#3E7BE0'],
+    ['runs', 'Runs scored', sum('runs').toLocaleString(), rr ? `${rr} an over in ${yr}` : '', '#9B5DE5'],
+    ['sixes', 'Sixes hit', sum('sixes').toLocaleString(), `${last[col('sixes')].toLocaleString()} in ${yr}`, '#3E7BE0'],
+    ['wkts', 'Wickets', sum('wkts').toLocaleString(), `${last[col('wkts')].toLocaleString()} in ${yr}`, '#DC4B43'],
   ];
   return $(`<div class="glance">${tiles.map(([k, l, v, sub, colr]) => `<a class="gl-t" style="--gc:${colr}" ${goAttr('view', 'trends')}>
     <span class="gl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GLANCE_IC[k]}</svg></span>
