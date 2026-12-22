@@ -246,7 +246,7 @@ function withSince(fn, app) {
 }
 const FILTER_VIEWS = ['players', 'bowlers', 'records', 'bowlto', 'matchups', 'home'];
 /* Light or dark: the scorebook or the night scoreboard. Follows the device until chosen, remembered on this device. */
-const BG_OPTS = [['dark', 'Floodlit (dark)'], ['light', 'Daylight (light)']];
+const BG_OPTS = [['dark', 'Dusk'], ['light', 'Afternoon']];
 function curMode() { let v = 'dark'; try { v = localStorage.getItem('cil-mode') || 'dark'; } catch (e) {} return v === 'light' ? 'light' : 'dark'; }
 function setBg(v) {
   if (v !== 'light') v = 'dark';
@@ -255,7 +255,7 @@ function setBg(v) {
   try { if (v === 'light') localStorage.setItem('cil-mode', 'light'); else localStorage.removeItem('cil-mode'); } catch (e) {}
   document.querySelectorAll('.themedrop').forEach(t => t.dataset.cur = v);
   if (window._themeDrop && window._themeDrop.setValue) window._themeDrop.setValue(v);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = v === 'light' ? '#f6f0e4' : '#1a1222'; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = v === 'light' ? '#c9bdab' : '#1a1222'; });
   if (window._modeTimer) clearTimeout(window._modeTimer);
   window._modeTimer = setTimeout(() => { if (typeof render === 'function' && window._modeRendered) render(); window._modeRendered = true; }, 0);
 }
@@ -270,7 +270,7 @@ function mountSinceControl() {
   const slot = wrap.querySelector('.hf-drop'), fmb = wrap.querySelector('#fmbtn');
   const tslot = wrap.querySelector('.themedrop');
   window._themeDrop = dropdown(BG_OPTS.map(([v, l]) => ({ v, label: l })), curMode(), v => setBg(v));
-  window._themeDrop.querySelector('.drop-btn').setAttribute('aria-label', 'Light or dark');
+  window._themeDrop.querySelector('.drop-btn').setAttribute('aria-label', 'Colour mode');
   tslot.appendChild(window._themeDrop);
   setBg(curMode());
   fmb.onclick = () => { state.fm = !state.fm; render(); };

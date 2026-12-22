@@ -62,6 +62,7 @@ def main():
                              WHERE m.format='t20' AND {where} AND substr(m.match_date,1,4)=?
                              ORDER BY m.match_date, d.match_id, d.innings_no, d.over_no, d.ball_in_over""", (yr,)).fetchall()
         bat = defaultdict(lambda: [set(), 0, 0, 0, 0, 0])   # innings, runs, balls, fours, sixes, outs
+        inn_of = defaultdict(lambda: defaultdict(lambda: [0, 0]))   # batter -> match -> runs, balls
         team_of = defaultdict(Counter)
         sixes = []
         side = defaultdict(lambda: [0, 0, 0, 0, 0])   # runs, legal balls, fours, sixes, wickets lost
@@ -79,6 +80,9 @@ def main():
             s[1] += runs
             if extra != "wides":
                 s[2] += 1
+            ib = inn_of[batter][order[mid]]
+            ib[0] += runs
+            ib[1] += extra != "wides"
             s[3] += runs == 4
             s[4] += runs == 6
             if out:
@@ -96,6 +100,10 @@ def main():
                "cols": ["id", "name", "team", "innings", "runs", "balls", "fours", "sixes", "outs"], "players": players,
                "sixes": [[m, o, pidx[b], teams.index(t)] for m, o, b, t in sixes],
                "tcols": ["team", "played", "won", "runs", "balls", "fours", "sixes", "wkts"],
+               "results": [[teams.index(m[2]) if m[2] in teams else -1, teams.index(m[3]) if m[3] in teams else -1,
+                            teams.index(m[4]) if m[4] in teams else -1] for m in matches],
+               "innings": [[pidx[b], [[g, r, bl] for g, (r, bl) in sorted(inn_of[b].items())]]
+                            for b in sorted(hitters, key=lambda b: -bat[b][1])[:4]],
                "table": [[i, sum(t in (m[2], m[3]) for m in matches), sum(m[4] == t for m in matches)] + side[t] for i, t in enumerate(teams)]}
         write_js(os.path.join(a.out, key + ".js"), "CIL_LAND", key, obj)
         listing.append({"key": key, "label": label, "season": yr, "matches": len(matches), "sixes": len(sixes)})

@@ -70,7 +70,7 @@ From the data, using complete seasons up to 2025:
 
 ### Exploring the data
 
-- A landing page set out like a ground: a scoreboard that hangs a plate for each figure and cycles through the season's top run scorers, then a scorebook page where the top six-hitter's sixes are inked into the over they were hit in as you scroll, a head to head of the two leading run scorers, a team table that sorts itself by wins, run rate, sixes or wickets lost, and an honours board of the most sixes. A picker on the board switches between the latest IPL, men's and women's T20 World Cups, PSL, CPL, T20 Blast, MLC, SA20 and WPL seasons.
+- A landing page set out like a ground, where scrolling plays the season back: a scoreboard that hangs a plate for each figure and cycles through the season's top run scorers, a scorebook that opens and inks in the top six-hitter's sixes over by over, a run worm of the two leading run scorers climbing match by match, a points table that replays the season with each team's last five results, and an honours board lettered in name by name. The page darkens from dusk to night as you go down. A picker on the board switches between the latest IPL, men's and women's T20 World Cups, PSL, CPL, T20 Blast, MLC, SA20 and WPL seasons.
 - Search across all competitions (Ctrl/Cmd-K), with each player's team, runs and wickets so namesakes are easy to tell apart, a shareable URL for every view, and a "?" explanation next to each advanced metric.
 - Notes on every page that explain what Cricsheet's data doesn't cover.
 - Works offline, installs as an app and has a bottom tab bar on phones.
@@ -180,10 +180,10 @@ Cricket-Intelligence-Lab/
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
 │   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
-│   ├── landing_data.py            # Latest season per competition: batters, every six, team table -> web/dashboard/landing/
+│   ├── landing_data.py            # Latest season per competition: batters, every six, innings, results, team table -> web/dashboard/landing/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
-│   ├── landing.html, landing.js   # Landing page: the scoreboard, scorebook, head to head, table and honours board
+│   ├── landing.html, landing.js   # Landing page: the scoreboard, scorebook, run worm, points table and honours board
 │   ├── og.png, favicon.svg, shots/
 │   └── dashboard/
 │       ├── index.html             # The dashboard

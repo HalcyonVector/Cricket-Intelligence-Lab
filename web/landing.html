@@ -28,7 +28,7 @@
 <style>
 /* Hallmark · shape: a ground scoreboard as the hero, then four sections each built around one cricket object, then a ruled contents list · genre: editorial · theme: custom · redesign: full · job: try · idea: "the scorer hangs a plate for every figure: the player count, the season's top scorers, and the page that follows is the scorebook, the head to head, the table and the honours board" · vibe: "a pink-ball Test at dusk, the old scoreboard lit" */
 /* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V4 · weakest: V, the board is type and plates rather than a photograph; every figure on it is real and changes with the season picker */
-/* Hallmark · answered F8 · the scorebook pen follows scroll through one passive listener because the sheet is written as you read it; under reduced motion every six is already written */
+/* Hallmark · answered F8 · each section pins while its object plays (the book opens, the worm climbs, the table replays, the board is lettered) through one passive scroll listener; under reduced motion or a short window nothing pins and every object shows its finished state */
 /* Hallmark · waive 64 · mono only on the shell commands in Run it yourself · those lines are code a reader copies */
 /* Hallmark · answered F4 · the nav's small filled button and the hero's are one recipe at two sizes · same token pair, the nav copy is the persistent route in */
 /* Hallmark · dismissed 42 · two links and one action on the dusk bar; the wordmark carries the scorebook grid */
@@ -61,6 +61,7 @@
   /* the evening, section by section: dusk plum, plum wine, rose umber, the dark wood the honours board hangs on */
   --ev-0:#24142b;--ev-1:#29152e;--ev-2:#30172f;--ev-3:#37192c;--ev-4:#2b1712;
   --ev-muted:#c4aebb;--ev-rule:#4a2f44;--ev-rule-strong:#6e4c62;--ev-pink-text:#f6a3c6;
+  --pitch-lead:#e6d3ad;--cover-bg:#4a1d33;--cover-edge:#7a3a58;--cover-ink:#e9c9d6;
   --pitch-bg:#d9c39a;--pitch-ink:#24170f;--pitch-ink-2:#3e2c1f;--pitch-muted:#5c4632;--pitch-rule:#c2a97c;--pitch-rule-strong:#8a6f4a;--pitch-accent:#7a2550;
   /* the scoreboard: a wooden frame, recessed slots, painted lettering */
   --color-slot:#0b0610;--color-gold-shade:#c89a3a;--color-slot-edge:#2e2236;--color-plate-shade:#d8cbb6;--color-paint:#efe3cf;
@@ -68,14 +69,14 @@
   --font-display:"Fraunces",ui-serif,Georgia,serif;--font-body:"Archivo",ui-sans-serif,system-ui,sans-serif;--font-outlier:"Overpass Mono",ui-monospace,monospace;
   --radius-card:6px;--radius-control:6px;
 }
-/* daylight: the sections below the scene on a cream page; the ground itself stays at dusk */
+/* afternoon: warm sandstone instead of white; the scoreboard and the evening bands keep their own colours */
 [data-mode="light"]{
-  --color-paper:#f6efe4;--color-paper-2:#efe5d6;--color-paper-3:#e6d9c6;
-  --color-ink:#211726;--color-ink-2:#40334a;--color-muted:#64566c;
-  --color-rule:#ddd0bd;--color-rule-strong:#a8977f;
-  --color-accent:#8a5a00;--color-accent-ink:#fff8ec;--color-focus:#8a5a00;
-  --color-button:#211726;--color-button-ink:#f6efe4;
-  --color-gold-text:#8a5a00;--color-pink-text:#a8285e;
+  --color-paper:#c9bdab;--color-paper-2:#d3c8b7;--color-paper-3:#bfb29f;
+  --color-ink:#1e1620;--color-ink-2:#3a2e3c;--color-muted:#4f4250;
+  --color-rule:#b3a591;--color-rule-strong:#8f806c;
+  --color-accent:#6e4600;--color-accent-ink:#f0e6d6;--color-focus:#6e4600;
+  --color-button:#1e1620;--color-button-ink:#ece2d2;
+  --color-gold-text:#6e4600;--color-pink-text:#8e2a5c;
   color-scheme:light;
 }
 
@@ -204,59 +205,98 @@ svg{display:block}
 .pen.on{opacity:1}
 
 /* head to head: two batters, the bars grow out from the middle */
-.duel{border-top:2px solid var(--color-ink)}
-.duel-names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-lg);padding:var(--space-lg) 0;border-bottom:1px solid var(--color-rule)}
-.duel-names a{font:600 var(--text-2xl)/1.1 var(--font-display);text-decoration:none;color:var(--color-ink)}
-.duel-names a:hover{color:var(--color-accent)}
-.duel-names span{display:block;margin-top:var(--space-2xs);font-size:var(--text-sm);color:var(--color-muted)}
-.duel-names>div:last-child{text-align:right}
-.duel-row{display:grid;grid-template-columns:4.4em minmax(0,1fr) 8em minmax(0,1fr) 4.4em;align-items:center;gap:var(--space-sm);padding:var(--space-sm) 0;border-bottom:1px solid var(--color-rule);font-variant-numeric:tabular-nums}
-.duel-row dt{text-align:center;font-size:var(--text-sm);color:var(--color-muted);order:3}
-.duel-row .v{font:600 var(--text-xl)/1 var(--font-display)}
-.duel-row .v.a{order:1;color:var(--color-gold-text)}
-.duel-row .v.b{order:5;text-align:right;color:var(--color-pink-text)}
-.duel-row .bar{height:10px;border-radius:5px;transform:scaleX(0);transition:transform .9s var(--ease-out)}
-.duel-row .bar.a{order:2;background:var(--gl-gold);transform-origin:100% 50%}
-.duel-row .bar.b{order:4;background:var(--gl-ball);transform-origin:0 50%}
-.duel-row dd{margin:0;display:contents}
 
 /* the team table: the rows find their own order */
-.tsort{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin-bottom:var(--space-md)}
-.tsort button{min-height:40px;padding:0 var(--space-md);border-radius:999px;border:1px solid var(--color-rule-strong);background:none;color:var(--color-ink-2);font:600 var(--text-sm) var(--font-body);cursor:pointer;transition:background-color var(--dur-short) var(--ease-out),color var(--dur-short) var(--ease-out),border-color var(--dur-short) var(--ease-out)}
-.tsort button:disabled{color:var(--color-muted);border-color:var(--color-rule);cursor:not-allowed}
-.tsort button:hover{border-color:var(--color-accent);color:var(--color-ink)}
-.tsort button[aria-pressed="true"]{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink)}
-.ttable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;border-top:2px solid var(--color-ink)}
-.ttable th{font:400 var(--text-sm)/1.2 var(--font-body);color:var(--color-muted);text-align:right;padding:var(--space-sm) var(--space-xs);border-bottom:1px solid var(--color-rule-strong)}
-.ttable th:first-child,.ttable th:nth-child(2),.ttable td:first-child,.ttable td:nth-child(2){text-align:left}
-.ttable td{padding:var(--space-sm) var(--space-xs);border-bottom:1px solid var(--color-rule);text-align:right}
-.ttable tr{transition:transform .7s var(--ease-out)}
-.ttable td:first-child{width:2.5ch;color:var(--color-muted)}
-.ttable td:nth-child(2){font-weight:600;color:var(--color-ink)}
-.ttable td.k{font-weight:700;color:var(--color-ink)}
-.ttable .tbar{display:block;height:3px;margin-top:var(--space-xs);background:var(--color-accent);border-radius:2px;transform-origin:0 50%;transition:transform .7s var(--ease-out)}
 .tnote{margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--color-muted)}
 
 /* the honours board: gold lettering, a name at a time */
 .honours{background:linear-gradient(to bottom,var(--tone-3a2116),var(--tone-2a170f));border:10px solid var(--tone-5a3a24);outline:1px solid var(--tone-7a5434);border-radius:4px;padding:var(--space-xl);color:var(--color-night-ink);text-align:center}
 .honours h3{font-size:clamp(1.6rem,2.6vw,2.4rem);color:var(--gl-gold)}
 .honours .sub{margin-top:var(--space-2xs);font-size:var(--text-sm);color:var(--tone-d9c3a6)}
-.honours .rule{display:block;height:1px;margin:var(--space-lg) auto;width:min(420px,70%);background:var(--gl-gold);transform:scaleX(0);transition:transform 1s var(--ease-out)}
-.honours.on .rule{transform:none}
 .honours ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2xs);font-variant-numeric:tabular-nums}
-.js .honours li{display:grid;grid-template-columns:3ch minmax(0,1fr) minmax(0,1fr) 4ch;gap:var(--space-md);align-items:baseline;text-align:left;padding:var(--space-xs) 0;border-bottom:1px solid var(--tone-ba24019490);opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
-.js .honours.on li{opacity:1;transform:none}
 .honours li b{font:600 clamp(1.05rem,1.4vw,1.375rem)/1.2 var(--font-display);color:var(--gl-gold)}
 .honours li b a{color:inherit;text-decoration:none}
 .honours li b a:hover{text-decoration:underline}
 .honours li span{color:var(--tone-d9c3a6);font-size:var(--text-sm)}
 .honours li em{font:600 clamp(1.05rem,1.4vw,1.375rem)/1 var(--font-display);font-style:normal;text-align:right;color:var(--color-night-ink)}
 .honours li i{font-style:normal;color:var(--tone-c9a978);font-size:var(--text-sm)}
+
+#season:disabled,#bat-pause:disabled{opacity:.5;cursor:not-allowed}
+/* pinned sections: the section holds still while its object plays */
+.hero{--band-bg:var(--ev-0)}
+.contents{--band-bg:var(--color-paper)}
+.run{--band-bg:var(--color-night-2)}
+.foot{--band-bg:var(--color-paper)}
+.js body [data-tone]{background:transparent}
+body{transition:none}
+@media (prefers-reduced-motion:no-preference){
+  html.js:not(.short) .scrub{height:250vh;padding:0}
+  html.js:not(.short) .scrub .sec-pin{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));display:flex;align-items:center;overflow:hidden}
+  html.js:not(.short) .scrub .sec-pin>.container{width:100%}
+  html.js:not(.short) .scrub .sec-text{position:static}
+}
+.at{font-size:var(--text-sm);color:var(--color-muted);font-variant-numeric:tabular-nums;margin-bottom:var(--space-xs);min-height:1.4em}
+
+/* the scorebook's leather cover swings open on its spine */
+.book{position:relative;perspective:1800px}
+.cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--space-xs);border-radius:4px;background:var(--cover-bg);color:var(--gl-gold);transform-origin:0 50%;backface-visibility:hidden;border:1px solid var(--cover-edge);box-shadow:inset 0 0 0 10px var(--cover-bg),inset 0 0 0 11px var(--cover-edge)}
+.cover span{font-size:var(--text-sm);color:var(--cover-ink)}
+.cover b{font:600 clamp(1.8rem,3vw,2.8rem)/1.1 var(--font-display)}
+.sheet{margin:0}
+
+/* the worm */
+.wormbox{min-width:0}
+.worm{display:block;width:100%;height:auto;overflow:visible}
+.worm .grid{stroke:var(--color-rule);stroke-width:1}
+.worm .tick{fill:var(--color-muted);font:400 12px var(--font-body)}
+.worm .line{fill:none;stroke-width:3;stroke-linejoin:round}
+.worm .line.l0{stroke:var(--gl-gold)}.worm .line.l1{stroke:var(--gl-ball)}
+.worm .head circle{stroke:var(--color-night);stroke-width:1.5}
+.worm .h0 circle{fill:var(--gl-gold)}.worm .h1 circle{fill:var(--gl-ball)}
+.worm .seam{fill:none;stroke:var(--color-night);stroke-width:1.1;stroke-dasharray:1.6 1.2}
+.worm text.lbl{font:600 14px var(--font-body);fill:var(--color-ink);paint-order:stroke;stroke:var(--ev-2);stroke-width:5px;stroke-linejoin:round}
+.duel{margin-top:var(--space-md);border-top:1px solid var(--color-rule)}
+.duel-names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-lg);padding:var(--space-sm) 0}
+.duel-names b{font:600 var(--text-lg)/1.2 var(--font-display);color:var(--color-gold-text)}
+.duel-names>div:last-child{text-align:right}
+.duel-names>div:last-child b{color:var(--color-pink-text)}
+.duel-names span{display:block;font-size:var(--text-sm);color:var(--color-muted)}
+.duel-row{display:grid;grid-template-columns:4.4em minmax(0,1fr) 7em minmax(0,1fr) 4.4em;align-items:center;gap:var(--space-sm);padding:var(--space-xs) 0;border-top:1px solid var(--color-rule);font-variant-numeric:tabular-nums}
+.duel-row .k{text-align:center;font-size:var(--text-sm);color:var(--color-muted)}
+.duel-row .v{font:600 var(--text-lg)/1 var(--font-display)}
+.duel-row .v.a{color:var(--color-gold-text)}
+.duel-row .v.b{text-align:right;color:var(--color-pink-text)}
+.duel-row .bar{height:8px;border-radius:4px;transform:scaleX(0)}
+.duel-row .bar.a{background:var(--gl-gold);transform-origin:100% 50%}
+.duel-row .bar.b{background:var(--gl-ball);transform-origin:0 50%}
+
+/* the points table: rows climb and fall as the season replays */
+.thead,.tlist li{display:grid;grid-template-columns:2.4ch minmax(0,1fr) 3ch 3ch 3ch 4ch 6.4em;gap:var(--space-sm);align-items:center;font-variant-numeric:tabular-nums}
+.thead{padding:var(--space-xs) var(--space-xs);border-top:2px solid var(--color-ink);border-bottom:1px solid var(--color-rule-strong);font-size:var(--text-sm);color:var(--color-muted)}
+.thead span:nth-child(n+3){text-align:right}
+.tlist{--row-h:44px;position:relative;list-style:none;margin:0;padding:0}
+.tlist li{position:absolute;left:0;right:0;top:0;height:var(--row-h);padding:0 var(--space-xs);border-bottom:1px solid var(--color-rule);transition:transform .45s var(--ease-out),background-color var(--dur-short) var(--ease-out)}
+.tlist li.lead{background:var(--pitch-lead)}
+.tlist .pos{color:var(--color-muted)}
+.tlist .tn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlist .pl,.tlist .w,.tlist .l,.tlist .pts{text-align:right}
+.tlist .pts{font-weight:700}
+.tlist .form{display:flex;gap:var(--space-2xs);justify-content:flex-end}
+.tlist .form i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--color-ink-2)}
+.tlist .form .f-w{background:var(--pitch-accent);border-color:var(--pitch-accent)}
+.tlist .form .f-n{border-style:dashed}
+
+/* honours board lettering */
+.honours .rule{display:block;height:1px;margin:var(--space-lg) auto;width:min(420px,70%);background:var(--gl-gold);transform:scaleX(var(--rule,1))}
+.honours li{display:grid;grid-template-columns:3ch minmax(0,1fr) minmax(0,1fr) 4ch;gap:var(--space-md);align-items:baseline;text-align:left;padding:var(--space-xs) 0;border-bottom:1px solid var(--tone-ba24019490)}
+.js .honours .lt{opacity:.12;transition:opacity .25s var(--ease-out)}
+.js .honours .lt.on{opacity:1}
+.js .honours li em{opacity:0;transition:opacity .3s var(--ease-out)}
+.js .honours li.done em{opacity:1}
 @media (prefers-reduced-motion:reduce){
   .plate.lift,.plate.drop{animation:none}
-  .six,.duel-row .bar,.ttable tr,.ttable .tbar,.honours .rule,.honours li,.pen{transition:none}
+  .six,.tlist li,.honours .lt,.honours li em,.pen,.book .cover{transition:none}
 }
-
 /* the dashboard's other pages: a ruled contents list */
 .contents{padding-block:var(--space-3xl)}
 .contents-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap-columns)}
@@ -298,6 +338,14 @@ svg{display:block}
   .contents li p{grid-column:2}
 }
 @media (max-width:820px){
+  .scrub .sec-text>p:not(.read){display:none}
+  .scrub .sec h2,.scrub h2{font-size:2rem}
+  .tlist{--row-h:36px}
+  .thead,.tlist li{grid-template-columns:2.2ch minmax(0,1fr) 2.6ch 2.6ch 3.4ch 4.2em;gap:var(--space-xs);font-size:var(--text-sm)}
+  .thead span:nth-child(5),.tlist .l{display:none}
+  .worm text.lbl{font-size:24px}
+  .worm .tick{font-size:20px}
+  .duel-row{grid-template-columns:3.6em minmax(0,1fr) 5.6em minmax(0,1fr) 3.6em;gap:var(--space-xs)}
   .clock{width:52px;top:12px;right:12px}
   .board-title{padding-right:56px}
   .board{border-width:10px;outline-offset:-11px}
@@ -307,16 +355,11 @@ svg{display:block}
   .hero-foot{grid-template-columns:minmax(0,1fr)}
   .sec-grid{grid-template-columns:minmax(0,1fr)}
   .sec-text{position:static}
-  .duel-row{grid-template-columns:3.6em minmax(0,1fr) 5.6em minmax(0,1fr) 3.6em;gap:var(--space-xs)}
-  .duel-row .v{font-size:var(--text-lg)}
-  .duel-names a{font-size:var(--text-xl)}
-  .ttable th:nth-child(5),.ttable td:nth-child(5),.ttable th:nth-child(3),.ttable td:nth-child(3){display:none}
-  .honours li{grid-template-columns:3ch minmax(0,1fr) 4ch}
-  .honours li span{display:none}
+          .honours li{grid-template-columns:3ch minmax(0,1fr) 4ch}
+  .honours li>span{display:none}
 }
 @media (max-width:30rem){
-  .duel-row dt{font-size:var(--text-xs)}
-}
+  }
 </style>
 </head>
 <body>
@@ -334,7 +377,7 @@ svg{display:block}
 </header>
 
 <main id="main">
-<section class="hero" aria-labelledby="board-h">
+<section class="hero" data-tone aria-labelledby="board-h">
   <div class="container">
     <div class="board" id="board">
       <svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="var(--color-plate)" stroke="currentColor" stroke-width="3"/><g stroke="var(--color-plate-ink)" stroke-width="3" stroke-linecap="round"><path d="M50 10v8M50 82v8M10 50h8M82 50h8"/></g><g stroke="var(--color-plate-ink)" stroke-width="1.6" stroke-linecap="round"><path d="M70 15.4l-2 3.5M84.6 30l-3.5 2M84.6 70l-3.5-2M70 84.6l-2-3.5M30 84.6l2-3.5M15.4 70l3.5-2M15.4 30l3.5 2M30 15.4l2 3.5"/></g><path class="hand" id="clock-h" d="M50 50V28" stroke="var(--color-plate-ink)" stroke-width="5" stroke-linecap="round"/><path class="hand" id="clock-m" d="M50 50V16" stroke="var(--color-plate-ink)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="var(--gl-ball)"/></svg>
@@ -383,7 +426,8 @@ svg{display:block}
   </div>
 </section>
 
-<section class="sec band-dusk" id="players" aria-labelledby="pl-h">
+<section class="sec band-dusk scrub" data-tone id="players" aria-labelledby="pl-h">
+  <div class="sec-pin">
   <div class="container sec-grid">
     <div class="sec-text">
       <h2 id="pl-h">Player pages</h2>
@@ -391,15 +435,18 @@ svg{display:block}
       <p class="read" id="pl-read"></p>
       <a class="btn btn-quiet" id="pl-go" href="dashboard/index.html" target="_blank" rel="noopener">Open player pages</a>
     </div>
-    <figure class="sheet" id="sheet" style="margin:0">
+    <div class="book"><div class="cover" id="cover" aria-hidden="true"><span>Scorebook</span><b id="cover-name"></b><span id="cover-season"></span></div>
+    <figure class="sheet" id="sheet">
       <figcaption class="sheet-head"><b id="sheet-name">The season’s sixes</b><span id="sheet-tally"></span></figcaption>
       <table id="sheet-t"><caption class="visually-hidden" id="sheet-cap"></caption></table>
       <svg class="pen" id="pen" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 30l3-9L25 3l6 6L13 27Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 30l3-9 6 6Z" fill="currentColor"/></svg>
-    </figure>
+    </figure></div>
+  </div>
   </div>
 </section>
 
-<section class="sec band-wine" id="compare" aria-labelledby="cm-h">
+<section class="sec band-wine scrub" data-tone id="compare" aria-labelledby="cm-h">
+  <div class="sec-pin">
   <div class="container sec-grid">
     <div class="sec-text">
       <h2 id="cm-h">Compare</h2>
@@ -407,11 +454,13 @@ svg{display:block}
       <p class="read" id="cm-read"></p>
       <a class="btn btn-quiet" id="cm-go" href="dashboard/index.html#c=indian_premier_league&amp;v=compare" target="_blank" rel="noopener">Open Compare</a>
     </div>
-    <div class="duel" id="duel"></div>
+    <div class="wormbox"><p class="at" id="worm-at"></p><svg class="worm" id="worm" role="img" aria-label="Cumulative runs for the two leading run scorers, match by match through the season"></svg><div class="duel" id="duel"></div></div>
+  </div>
   </div>
 </section>
 
-<section class="sec band-rose" id="teams" aria-labelledby="tm-h">
+<section class="sec band-rose scrub" data-tone id="teams" aria-labelledby="tm-h">
+  <div class="sec-pin">
   <div class="container sec-grid">
     <div class="sec-text">
       <h2 id="tm-h">Teams</h2>
@@ -420,19 +469,18 @@ svg{display:block}
       <a class="btn btn-quiet" id="tm-go" href="dashboard/index.html#c=indian_premier_league&amp;v=teams" target="_blank" rel="noopener">Open Teams</a>
     </div>
     <div class="pitch">
-      <div class="tsort" role="group" aria-label="Order the table by">
-        <button type="button" data-k="won" aria-pressed="true">Wins</button>
-        <button type="button" data-k="rr" aria-pressed="false">Run rate</button>
-        <button type="button" data-k="sixes" aria-pressed="false">Sixes</button>
-        <button type="button" data-k="wkts" aria-pressed="false">Wickets lost</button>
-      </div>
-      <table class="ttable" id="ttable"></table>
-      <p class="tnote">Played and won include the playoffs. Run rate is runs per six legal balls.</p>
+      <p class="at" id="t-at"></p>
+      <div class="thead" aria-hidden="true"><span></span><span>Team</span><span>P</span><span>W</span><span>L</span><span>Pts</span><span>Last five</span></div>
+      <ol class="tlist" id="tlist" aria-hidden="true"></ol>
+      <p class="visually-hidden" id="t-sr"></p>
+      <p class="tnote">Two points a win, one for a no result. Playoffs included.</p>
     </div>
+  </div>
   </div>
 </section>
 
-<section class="sec band-umber" id="records" aria-labelledby="rc-h">
+<section class="sec band-umber scrub" data-tone id="records" aria-labelledby="rc-h">
+  <div class="sec-pin">
   <div class="container sec-grid">
     <div class="sec-text">
       <h2 id="rc-h">Records</h2>
@@ -442,9 +490,10 @@ svg{display:block}
     </div>
     <div class="honours" id="honours"><h3 id="hon-h">Most sixes</h3><p class="sub" id="hon-sub"></p><span class="rule"></span><ol id="hon-list"></ol></div>
   </div>
+  </div>
 </section>
 
-<section class="contents" id="contents" aria-labelledby="contents-h">
+<section class="contents" data-tone id="contents" aria-labelledby="contents-h">
   <div class="container contents-grid">
     <h2 id="contents-h">More in the dashboard</h2>
     <ol>
@@ -456,7 +505,7 @@ svg{display:block}
   </div>
 </section>
 
-<section class="run" id="run" aria-labelledby="run-h">
+<section class="run" data-tone id="run" aria-labelledby="run-h">
   <div class="container run-grid">
     <div>
       <h2 id="run-h">Run it yourself</h2>
@@ -475,7 +524,7 @@ svg{display:block}
 </section>
 </main>
 
-<footer class="foot">
+<footer class="foot" data-tone>
   <div class="container">
     <p><b>Cricket Intelligence Lab</b>: ball-by-ball cricket analysis, not official statistics. Data from <a href="https://cricsheet.org" target="_blank" rel="noopener">Cricsheet</a> (ball-by-ball, ODbL), <a href="https://www.cricbuzz.com" target="_blank" rel="noopener">Cricbuzz</a> (live scores), <a href="https://www.icc-cricket.com/rankings" target="_blank" rel="noopener">ICC</a> (rankings), <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and <a href="https://cricketdata.org" target="_blank" rel="noopener">CricketData.org</a> (photos).</p>
     <p>Built by <b>Sagnik</b>. <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener">GitHub @HalcyonVector</a>, <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab" target="_blank" rel="noopener">source code</a>, <a href="https://github.com/HalcyonVector/Cricket-Intelligence-Lab/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.</p>
