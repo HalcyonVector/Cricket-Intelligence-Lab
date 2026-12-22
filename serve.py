@@ -111,6 +111,30 @@ def _http_get(url):
     return r.text
 
 
+# Cricbuzz answers a missing or briefly unavailable headshot with its own logo (a redirect to
+# c582022, or the stored "no photo" id c182026) instead of an error. /api/face fetches the
+# headshot without following redirects and answers 404 for anything that isn't the photo, so the
+# page shows the player's initials instead of the logo. Only Cricbuzz headshot paths are accepted.
+CB_FACE = re.compile(r"/a/img/v1/i1/c(\d+)/[a-z0-9-]+\.jpg")
+CB_NOPHOTO = {"182026", "582022"}
+
+
+def get_face(path):
+    m = CB_FACE.fullmatch(path or "")
+    if not m or m.group(1) in CB_NOPHOTO:
+        return None
+    global _session
+    if _session is None:
+        import requests
+        _session = requests.Session()
+        _session.headers.update(HEADERS)
+    r = _session.get("https://static.cricbuzz.com" + path + "?d=high&p=gthumb", timeout=10, allow_redirects=False)
+    ctype = r.headers.get("Content-Type", "")
+    if r.status_code != 200 or not ctype.startswith("image/") or len(r.content) < 400:
+        return None
+    return r.content, ctype
+
+
 _JSON = json.JSONDecoder()
 
 
@@ -905,6 +929,14 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/player":
                 p = get_player(name=g("name"), url=g("url"), cid=g("id"))
                 return self._send(200 if p else 404, p or {"error": "player not found"})
+            if path == "/api/face":
+                try:
+                    f = get_face(g("u"))
+                except Exception:
+                    f = None
+                if f:
+                    return self._send(200, f[0], f[1], "public, max-age=604800, s-maxage=2592000")
+                return self._send(404, {"error": "no photo"}, cache="public, max-age=3600, s-maxage=3600")
             if path == "/api/photo":
                 p = None
                 if g("url") or g("name") or g("id"):
