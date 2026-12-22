@@ -1676,8 +1676,7 @@ function fillHero(hero, c, d) {
   hero.tabIndex = 0; hero.setAttribute('role', 'link'); hero.setAttribute('aria-label', 'Open ' + d.head);
   hero.onclick = () => _openFind(hero._disc);
   hero.onkeydown = e => { if (e.target === hero && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); _openFind(hero._disc); } };
-  const n = _picks._n || 0, at = (_picks._at || 0) + 1;
-  const nav = n > 1 ? `<span class="dh-nav"><span class="dh-count">${at} of ${n}</span><button type="button" class="dh-next" aria-label="Next discovery, ${at === n ? 1 : at + 1} of ${n}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>` : '';
+  const nav = (_picks._n || 0) > 1 ? `<span class="dh-nav"><span class="dh-count" hidden></span><button type="button" class="dh-next" aria-label="Next discovery"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>` : '';
   const pic = person ? faceHTML(d.pid, name, 'xl', p.team)
     : `<span class="face xl dh-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.kind === 'venue'
       ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><rect x="10.5" y="9" width="3" height="6" rx=".5"/>' : '<path d="M12 3l7 3v5c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'}</svg></span>`;
@@ -1694,6 +1693,16 @@ function fillHero(hero, c, d) {
     <div class="dh-side">${pic}<div class="dh-stat"><span class="dh-num kpi-like">${esc(d.num)}</span><span class="dh-unit">${esc(d.unit)}</span></div></div>${detail}`;
   const next = hero.querySelector('.dh-next');
   if (next) next.onclick = e => { e.stopPropagation(); const d2 = stepPick(c, 1); if (!d2) return; fillHero(hero, c, d2); const b = hero.querySelector('.dh-next'); if (b) b.focus(); };
+  heroCount(hero, c);
+}
+/* the count waits until every find is in: some need the season file, which arrives after the page */
+const _noSeason = new Set();
+const _findsReady = c => filtersOn() || _noSeason.has(c.meta.key) || !!(xNow() && xNow().yb);
+function heroCount(hero, c) {
+  const el = hero.querySelector('.dh-count'), btn = hero.querySelector('.dh-next'); if (!el) return;
+  const n = _picks._n || 0, at = (_picks._at || 0) + 1, ready = _findsReady(c);
+  el.hidden = !ready; el.textContent = ready ? `${at} of ${n}` : '';
+  if (btn) btn.setAttribute('aria-label', ready ? `Next discovery, ${at === n ? 1 : at + 1} of ${n}` : 'Next discovery');
 }
 function heroDress(app, c) {
   const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return; hero.dataset.dressed = '1';
@@ -1708,8 +1717,11 @@ homeView = function (app) {
   slot.before($(`<div style="margin-top:10px">${covNote(c, 'site')}</div>`));
   app.prepend($(`<h1 class="sr-only">${esc(compLabel(c.meta))} overview</h1>`));
   ensureHome(key, x => {
-    if (!x || dataKey() !== key) { slot.remove(); return; }
-    setTimeout(() => { if (dataKey() === key) ensureExtras(key, () => {}); }, 2500); // warm the full file for other views
+    if (!x || dataKey() !== key) { slot.remove(); if (!x) { _noSeason.add(key); const h = app.querySelector('.dhero'); if (h && h._disc) heroCount(h, c); } return; }
+    { const h = app.querySelector('.dhero'); if (h && h._disc) { shufflePicks(c); heroCount(h, c); } }
+    setTimeout(() => { if (dataKey() === key) ensureExtras(key, full => { // warm the full file for other views; its season rows complete the discovery pool
+      if (!full) _noSeason.add(key);
+      const h = app.querySelector('.dhero'); if (h && h._disc && h.isConnected && dataKey() === key) { shufflePicks(c); heroCount(h, c); } }); }, 2500);
     { const g = glanceStrip(c, x), hero = app.querySelector('.dhero'); if (g && hero && !app.querySelector('.glance')) { hero.after(g); wireLinks(g); } }
     // "Full members only" also applies here: keep performances where both sides are full members
     const fmOn = !!(state.fm && x.fm), FM = new Set(fmOn ? x.fm.teams : []);
