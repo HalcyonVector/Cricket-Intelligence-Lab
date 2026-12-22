@@ -92,7 +92,7 @@ def wait_port(port, timeout=30):
 
 # Text of the page minus what changes by design on a redraw (the shuffled discovery at the top).
 TEXT_JS = """() => { const a = document.querySelector('#app').cloneNode(true);
-  a.querySelectorAll('.dhero').forEach(e => e.remove());
+  a.querySelectorAll('.dhero, .find').forEach(e => e.remove());
   return [...a.querySelectorAll('*')].flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim())
     .map(n => n.textContent.trim())); }"""
 

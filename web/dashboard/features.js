@@ -1604,8 +1604,14 @@ function shufflePicks(c) {
     .filter(t => { const k = t.pid || t.name; return !seen.has(k) && seen.add(k); });
   // the first card stays full-member in internationals; the rest mix freely
   const head = _picks.slice(0, 1), rest = _picks.slice(1).sort(() => Math.random() - .5);
-  return (_picks = head.concat(rest));
+  _picks = head.concat(rest);
+  // a redraw of the same competition (more data arriving) keeps the find already on screen
+  const key = c.meta.key, was = _pickKey === key && _pickHead;
+  if (was) { const j = _picks.findIndex(t => t.head === was); if (j > 0) _picks.unshift(_picks.splice(j, 1)[0]); }
+  _pickKey = key; _pickHead = _picks[0] && _picks[0].head;
+  return _picks;
 }
+let _pickKey = '', _pickHead = '';
 discovery = c => shufflePicks(c)[0] || null;
 const _openFind = t => { state.player = state.bowler = null; state.venue = state.team = state.match = null;
   if (t.go) { if (t.go[0] === 'venue') { state.view = 'venues'; state.venue = t.go[1]; } else { state.view = 'teams'; state.team = t.go[1]; } }
