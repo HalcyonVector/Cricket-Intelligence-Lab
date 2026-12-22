@@ -176,7 +176,7 @@
   let ld = null;
   function leaders() {
     const runs = [...data.players].sort((a, b) => b[4] - a[4]).slice(0, 5), six = data.players.slice(0, 5), wk = data.bowlers.rows;
-    const card = (href, name, sub, v, max) => `<li class="card" style="--max:${max}"><span class="pos"></span><div class="who">${href ? `<a href="${href}" target="_blank" rel="noopener">${esc(name)}</a>` : `<a>${esc(name)}</a>`}<span>${esc(sub)}</span></div><b class="num" data-n="${v}">0</b><i class="u" data-u="${(v / max).toFixed(3)}"></i></li>`;
+    const card = (href, name, sub, v, max) => `<li class="card" style="--max:${max}"><span class="pos"></span><div class="who">${href ? `<a href="${href}">${esc(name)}</a>` : `<a>${esc(name)}</a>`}<span>${esc(sub)}</span></div><b class="num" data-n="${v}">0</b><i class="u" data-u="${(v / max).toFixed(3)}"></i></li>`;
     $("ld-run").innerHTML = runs.map(p => card(player(data, p), p[1], `${data.teams[p[2]] || ""}, strike rate ${f1(p[4] / p[5] * 100)}`, p[4], runs[0][4])).join("");
     $("ld-wk").innerHTML = wk.map(r => card(`${DASH}#c=${data.cohort}&p=${r[0]}&b=${r[0]}`, r[1], `economy ${f1(r[4] / r[3] * 6)}, ${r[5]} bowled`, r[2], wk[0][2])).join("");
     $("ld-six").innerHTML = six.map(p => card(player(data, p), p[1], `${data.teams[p[2]] || ""}, ${nf(p[4])} runs`, p[7], six[0][7])).join("");
