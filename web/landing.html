@@ -285,7 +285,20 @@ svg{display:block}
 @media (prefers-reduced-motion:no-preference){
   html.js:not(.short) .scrub{height:220vh;padding:0}
   html.js:not(.short) .scrub .sec-pin{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));display:flex;align-items:center;overflow:hidden}
-  html.js:not(.short) .scrub .sec-pin>.container{width:100%}
+  html.js:not(.short) .scrub .sec-pin>.container{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;padding-block:var(--space-md)}
+  html.js:not(.short) .scrub .sec-pin>.container>*{flex:none}
+  html.js:not(.short) .scrub .sec-pin .mh{flex:0 1 clamp(240px,38vh,400px);height:auto;min-height:170px}
+  html.js:not(.short) .scrub.loose{height:auto;padding-block:var(--space-3xl)}
+  html.js:not(.short) .scrub.loose .sec-pin{position:static;height:auto;display:block;overflow:visible}
+  html.js:not(.short) .scrub.loose .sec-pin>.container{height:auto;display:block;padding-block:0}
+}
+@media (prefers-reduced-motion:no-preference) and (max-height:880px){
+  html.js:not(.short) .scrub .slab-h{margin-bottom:var(--space-xs)}
+  html.js:not(.short) .scrub .slab-h h2{font-size:clamp(1.5rem,2.6vw,2.4rem)}
+  html.js:not(.short) .scrub .mh{margin-top:var(--space-md)}
+  html.js:not(.short) .scrub .wk{height:44px;margin-top:var(--space-lg)}
+  html.js:not(.short) .scrub .phases,html.js:not(.short) .scrub .bc-foot{margin-top:var(--space-sm)}
+  html.js:not(.short) .scrub .phase div{padding-block:var(--space-xs)}
 }
 
 /* the opening scene: a floodlit pitch at dusk, drawn in WebGL */

@@ -76,10 +76,19 @@
   function progress(el) {
     const r = el.getBoundingClientRect(), vh = innerHeight, top = 64;
     if (still.matches) return 1;
-    if (!pinned()) { const o = el.querySelector(".mh,.chase,.leaders,.tgrid") || el, q = o.getBoundingClientRect(); return Math.max(0, Math.min(1, (vh * 0.85 - q.top) / (q.height * 0.9 + vh * 0.25))); }
+    if (!pinned() || el.classList.contains("loose")) { const o = el.querySelector(".mh,.chase,.leaders,.tgrid") || el, q = o.getBoundingClientRect(); return Math.max(0, Math.min(1, (vh * 0.85 - q.top) / (q.height * 0.9 + vh * 0.25))); }
     return Math.max(0, Math.min(1, (top - r.top) / Math.max(1, r.height - (vh - top))));
   }
   const band = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  /* a pinned section whose content cannot fit the window scrolls in normal flow instead of being cut off */
+  function fit() {
+    document.querySelectorAll(".scrub").forEach(el => {
+      el.classList.remove("loose");
+      if (!pinned()) return;
+      const pin = el.querySelector(".sec-pin"), box = pin && pin.firstElementChild;
+      if (box && box.scrollHeight > pin.clientHeight + 1) el.classList.add("loose");
+    });
+  }
   function frame() {
     document.documentElement.classList.toggle("short", innerHeight < 600 || innerWidth <= 820);
     scrubs.forEach(s => { if (!data) return; const p = progress(s.el); if (p !== s.p) { s.p = p; s.draw(p); } });
@@ -87,7 +96,7 @@
   }
   let ticking = false;
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } }, { passive: true });
-  addEventListener("resize", () => { scrubs.forEach(s => s.p = -1); frame(); });
+  addEventListener("resize", () => { scrubs.forEach(s => s.p = -1); frame(); fit(); frame(); });
 
   /* the evening falls as you scroll: the page colour blends from one section's tone to the next */
   const hex = c => { c = c.trim(); if (c.startsWith("#")) { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
@@ -234,7 +243,7 @@
   const sel = $("season");
   if (IDX) [...sel.options].forEach(o => { const c = IDX.comps.find(c => c.key === o.value); if (c) o.textContent = `${c.label} ${c.season}`; else o.remove(); });
   function load(k) {
-    const go = () => { data = L[k]; if (!data) return; pick = 0; batsman(first ? 0 : 1500); first = true; scene(); innings(); chase(); leaders(); table(); scrubs.forEach(x => x.p = -1); frame(); run(); };
+    const go = () => { data = L[k]; if (!data) return; pick = 0; batsman(first ? 0 : 1500); first = true; scene(); innings(); chase(); leaders(); table(); scrubs.forEach(x => x.p = -1); frame(); fit(); frame(); run(); };
     if (L[k]) return go();
     const s = document.createElement("script"); s.src = `dashboard/landing/${k}.js`; s.onload = go; document.head.append(s);
   }

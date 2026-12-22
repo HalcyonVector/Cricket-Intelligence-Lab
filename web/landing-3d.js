@@ -37,9 +37,9 @@ function start() {
 
   /* outfield in dusk shadow, mown in stripes */
   { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
-    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#3a2340" : "#432947"; g.fillRect(0, i * 32, 512, 32); }
+    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#47294a" : "#523253"; g.fillRect(0, i * 32, 512, 32); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
-    const f = new THREE.Mesh(new THREE.CircleGeometry(80, 96), new THREE.MeshStandardMaterial({ map: t, roughness: .95 }));
+    const f = new THREE.Mesh(new THREE.CircleGeometry(70.3, 128), new THREE.MeshStandardMaterial({ map: t, roughness: .95 }));
     f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
 
   /* the pitch: 22 yards of clay with chalk creases */
@@ -76,16 +76,45 @@ function start() {
   const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(C.gold), transparent: true, opacity: .55 }));
   trail.geometry.setAttribute("position", new THREE.BufferAttribute(trailPos, 3)); scene.add(trail);
 
-  /* light: a dusk fill and four floodlight towers */
+  /* light: a dusk fill and four floodlight towers, each lamp bank haloed in the evening haze */
+  const glow = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"),
+    r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,240,220,.9)"); r.addColorStop(.25, "rgba(255,210,170,.35)"); r.addColorStop(1, "rgba(255,180,140,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   scene.add(new THREE.HemisphereLight(0x9a7ab0, 0x2a1530, .6));
   const sun = new THREE.DirectionalLight(0xffb48a, .7); sun.position.set(-40, 20, -60); scene.add(sun);
   [[-45, -45], [45, -45], [-45, 45], [45, 45]].forEach(([x, z], i) => {
     const l = new THREE.SpotLight(0xfff0dc, 260, 0, .45, .6, 1.4); l.position.set(x, 38, z); l.target.position.set(0, 0, 0);
     if (i === 1 && !phone) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; }
     scene.add(l, l.target);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 38, 8), new THREE.MeshStandardMaterial({ color: 0x1c1224 })); pole.position.set(x * 1.05, 19, z * 1.05); scene.add(pole);
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(6, 3, .6), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); lamp.position.set(x * 1.05, 38.5, z * 1.05); lamp.lookAt(0, 0, 0); scene.add(lamp);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 38, 8), new THREE.MeshStandardMaterial({ color: 0x1c1224 })); pole.position.set(x * 1.32, 19, z * 1.32); scene.add(pole);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(6, 3, .6), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); lamp.position.set(x * 1.32, 38.5, z * 1.32); lamp.lookAt(0, 0, 0); scene.add(lamp);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffe6c4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    halo.scale.set(26, 26, 1); halo.position.copy(lamp.position); scene.add(halo);
   });
+
+  /* the ground around the square: the 30-yard circle, the boundary rope, the stands and their crowd */
+  { const chalk = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.cream), transparent: true, opacity: .55 });
+    const ring30 = 27.43, dash = new THREE.PlaneGeometry(.22, 1.6);
+    for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2, d = new THREE.Mesh(dash, chalk);
+      d.rotation.x = -Math.PI / 2; d.rotation.z = -a; d.position.set(Math.cos(a) * ring30, .02, Math.sin(a) * ring30); scene.add(d); }
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(70, .22, 8, 160), new THREE.MeshStandardMaterial({ color: new THREE.Color(C.cream), roughness: .6 }));
+    rope.rotation.x = -Math.PI / 2; rope.position.y = .2; scene.add(rope);
+    const apron = new THREE.Mesh(new THREE.RingGeometry(70.3, 86, 128), new THREE.MeshStandardMaterial({ color: 0x2a1a2e, roughness: 1 }));
+    apron.rotation.x = -Math.PI / 2; apron.position.y = .005; scene.add(apron);
+    /* tiers of seats, the crowd as specks of light: phone torches and lit faces under the floodlights */
+    const c = document.createElement("canvas"); c.width = 2048; c.height = 256; const g = c.getContext("2d");
+    g.fillStyle = "#1c1224"; g.fillRect(0, 0, 2048, 256);
+    for (let r = 0; r < 12; r++) { g.fillStyle = r % 2 ? "#24182c" : "#201527"; g.fillRect(0, r * 21, 2048, 21); }
+    const tints = ["#f5ece0", "#f0c25a", "#e86ca0", "#c9a978"];
+    for (let i = 0; i < 5200; i++) { const y = Math.random() * 250; g.globalAlpha = .25 + Math.random() * .6 * (1 - y / 300);
+      g.fillStyle = tints[Math.random() < .7 ? 0 : 1 + (Math.random() * 3 | 0)]; g.fillRect(Math.random() * 2048, y, 2, 2); }
+    g.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(118, 88, 22, 128, 1, true),
+      new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: true }));
+    stand.position.y = 11; scene.add(stand);
+    const roof = new THREE.Mesh(new THREE.RingGeometry(104, 124, 128), new THREE.MeshBasicMaterial({ color: 0x140c1a, side: THREE.DoubleSide }));
+    roof.rotation.x = -Math.PI / 2; roof.position.y = 23; scene.add(roof); }
 
   /* the scoreboard, beyond the far boundary over the bowler's end. Flat colours, no fog and no tone mapping, so its
      face is exactly the colour of the page's board when one replaces the other */
@@ -93,6 +122,18 @@ function start() {
   const SB = new THREE.Vector3(0, 13, -HALF - 58), SBH = 9;
   const sb = new THREE.Group(), sbFrame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat(C.frame)), sbFace = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat(C.face));
   const sbBack = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x2a1d18, roughness: .9 }));
+  /* from the ground, the board shows rows of lit number plates; it turns flat as the page's board takes over */
+  const plates = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
+    g.fillStyle = C.face; g.fillRect(0, 0, 512, 160);
+    [[18, 46, 4, C.gold], [72, 30, 8, C.cream], [112, 30, 8, C.cream]].forEach(([y, h, n, col], r) => {
+      g.fillStyle = col; g.globalAlpha = r ? .5 : .8; g.fillRect(24, y + 4, r ? 120 : 200, r ? 8 : 14);
+      for (let i = 0; i < n; i++) g.fillRect(512 - 24 - (n - i) * (r ? 30 : 46), y, r ? 24 : 38, h);
+    }); g.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  sbFace.material.map = plates; sbFace.material.color.set(0xffffff); sbFace.material.needsUpdate = true;
+  let flatFace = false;
+  const faceFlat = on => { if (on === flatFace) return; flatFace = on; sbFace.material.map = on ? null : plates;
+    sbFace.material.color.set(on ? new THREE.Color(C.face) : 0xffffff); sbFace.material.needsUpdate = true; };
   sbFace.position.z = .02; sbBack.position.z = -.35; sb.add(sbBack, sbFrame, sbFace); sb.position.copy(SB); scene.add(sb);
   const legs = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, 1, 10), new THREE.MeshStandardMaterial({ color: 0x1c1224 })); scene.add(m); return [m, s]; });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshStandardMaterial({ color: 0xe9dccb, roughness: 1 }));
@@ -122,7 +163,7 @@ function start() {
 
   /* camera path: above the ground, behind the bowler, with the ball, close on the stumps, pulled away */
   const K = [
-    { p: 0, pos: [14, 30, 30], look: [0, 0, 0] },
+    { p: 0, pos: [20, 12, 40], look: [-14, 8, -14] },
     { p: .18, pos: [6, 9, -HALF - 14], look: [0, .6, HALF] },
     { p: .3, pos: [.9, 2.2, -HALF - 3.5], look: [0, .8, HALF - 4] },
     { p: .56, pos: [3.2, 1.1, HALF - 3.8], look: [0, .35, HALF] },
@@ -165,6 +206,7 @@ function start() {
   let lit = false;
   function draw(p) {
     if (p > .85) fit();
+    faceFlat(p > .9);
     camAt(p);
     const flight = band(p, .32, .64), bp = ballAt(flight);
     const w = ease(band(p, .28, .36)) * (1 - ease(band(p, .6, .66)));   // ride behind the ball during the delivery
