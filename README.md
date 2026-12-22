@@ -8,9 +8,9 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Landing page: the 2016 men's World T20 final between England (155 for 9) and West Indies (161 for 6), all 245 balls written in scorer's marks with one pen colour per bowler and Brathwaite's four last-over sixes ringed](docs/screenshots/landing.png)
+![Landing page at night: West Indies' chase in the 2016 men's World T20 final replayed ball by ball, the win-chance line dropping to 5% needing 19 off the last over before Brathwaite's four sixes take it to 100%, with the runs off each ball as bars and a scoreboard reading 161 for 6](docs/screenshots/landing.png)
 
-![Dashboard overview for the Indian Premier League: a discovery about KL Rahul and N Rana's 220-run stand, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets on a ruled scorecard strip, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
+![Dashboard overview for the Indian Premier League in the floodlit theme: a discovery naming B Sai Sudharsan the steadiest scorer, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
 ---
 
@@ -182,7 +182,7 @@ Cricket-Intelligence-Lab/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
 │   ├── landing.html, og.png, favicon.svg, shots/
-│   ├── landing-match.js           # The 2016 World T20 final, ball by ball, for the landing page
+│   ├── landing-match.js           # The 2016 World T20 final, ball by ball, for the landing page's replay and scorebook
 │   └── dashboard/
 │       ├── index.html             # The dashboard
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary

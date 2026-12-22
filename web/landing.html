@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="theme-color" content="#f6f7fa" media="(prefers-color-scheme: light)"/>
-<meta name="theme-color" content="#151923" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#0f0e12"/>
 <title>Cricket Intelligence Lab: every ball, written down</title>
 <meta name="description" content="Ball-by-ball cricket stats for 49 competitions, built from Cricsheet's open data: player profiles and rankings, matchups, who should bowl to whom, win probability and live scores."/>
 <link rel="apple-touch-icon" href="dashboard/icon-180.png"/>
@@ -25,14 +24,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Hepta+Slab:wght@700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');try{var m=localStorage.getItem('cil-mode');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m;}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}</script>
 <style>
 /* Hallmark · shape: the scorer's sheet, one pinned sheet whose marks regroup chapter by chapter · genre: editorial · theme: custom · redesign: full · job: try · idea: "every number on the site is a ball someone wrote down, so the page is one real match in scorer's marks that rearranges into what the dashboard does with them" · vibe: "a scorer's coloured pens on a ruled sheet"
- * paper: oklch(97.6% 0.004 250) · accent: oklch(47% 0.17 262), fountain-pen blue · display: Hepta Slab · body: Archivo · hero: the 2016 men's World T20 final, all 245 balls in scorer's notation on a ruled sheet, written in on load · nav: edge-aligned, wordmark, two links, one action · footer: two compact lines · imagery: the product's own data drawn, no photographs · signature: the last over, 6 6 6 6, ringed in six orange, and the same marks becoming a Manhattan, a win line, an innings and a matchup grid
- * axes: light/slab-serif/chromatic-blue · posture: full palette (paper, navy ink, pen blue as signal, wicket red as seal, one pen colour per bowler in the charts) · modes: light+dark (dark is the night scoreboard) · contrast: pass · fold: pass · v2.0.0 */
+ * paper: oklch(16% 0.012 300), the night ground · accent: oklch(53% 0.2 28), ball leather, with floodlight amber oklch(81% 0.15 78) · display: Hepta Slab · body: Archivo · hero: West Indies' chase in the 2016 men's World T20 final replayed across the screen, the win line drawn ball by ball and the scoreboard counting down · nav: edge-aligned, wordmark, two links, one action · footer: two compact lines · imagery: the product's own data drawn, no photographs · signature: the last over, 6 6 6 6, ringed in six orange, and the same marks becoming a Manhattan, a win line, an innings and a matchup grid
+ * axes: dark/slab-serif/chromatic-red-amber · posture: full palette (night ground, ivory figures, ball red for the action and wickets, amber for sixes and the live figure, one pen colour per bowler) · modes: dark (default, floodlit) + light (daylight) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, a canvas scene can hide text from readers; every chapter states its numbers in HTML beside it and the canvas carries an aria-label per form */
 /* Hallmark · answered F8 · the sheet is scrubbed by a passive rAF scroll listener because 245 canvas marks each need their own position; it is the page's one scroll pattern and snaps without motion under reduced motion */
 /* Hallmark · waive 64 · mono only on the scorer's marks, the figures and the shell commands · those are figures and code, the material of a scorebook */
+/* Hallmark · waive 26b · guard · no control on the page is ever disabled */
 /* Hallmark · dismissed 42 · two links and one action on a sheet-ruled bar; the wordmark carries the scorebook grid and its red wicket dot */
 :root{
   --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
@@ -44,44 +44,36 @@
   --z-raised:10;--z-sticky:200;--z-sticky-nav:300;
   --nav-h:64px;
 
-  /* the scorebook: a neutral ruled sheet, navy ink, red for wickets, a pen colour for each bowler */
-  --color-paper:oklch(97.6% .004 250);--color-paper-2:oklch(95% .007 250);--color-paper-3:oklch(92% .009 250);
-  --color-ink:oklch(23% .035 265);--color-ink-2:oklch(36% .03 265);--color-muted:oklch(47% .025 265);
-  --color-rule:oklch(87% .018 250);--color-rule-strong:oklch(68% .03 250);
-  --color-accent:oklch(47% .17 262);--color-accent-ink:oklch(98% .005 250);--color-focus:oklch(50% .2 262);
-  --color-seal:oklch(54% .21 27);--color-four:oklch(47% .17 262);--color-six:oklch(60% .17 55);
-  /* the scorer's pens: one colour per bowler */
-  --pen-1:oklch(47% .17 262);--pen-2:oklch(50% .17 305);--pen-3:oklch(52% .1 210);--pen-4:oklch(60% .17 55);
-  --pen-5:oklch(52% .19 350);--pen-6:oklch(58% .12 85);--pen-7:oklch(38% .07 240);--pen-8:oklch(30% .03 265);
+  /* ball and floodlights: a night ground, ball-leather red, floodlight amber, ivory figures, a pen colour for each bowler */
+  --color-paper:oklch(16% .012 300);--color-paper-2:oklch(19.5% .014 300);--color-paper-3:oklch(23.5% .016 300);
+  --color-ink:oklch(95% .016 85);--color-ink-2:oklch(86% .016 85);--color-muted:oklch(72% .016 85);
+  --color-rule:oklch(28% .014 300);--color-rule-strong:oklch(42% .018 300);
+  --color-accent:oklch(53% .2 28);--color-accent-ink:oklch(97% .012 85);--color-accent-text:oklch(70% .17 30);--color-focus:oklch(82% .15 78);
+  --color-seal:oklch(64% .21 28);--color-four:oklch(75% .12 235);--color-six:oklch(81% .15 78);
+  --pen-1:oklch(81% .15 78);--pen-2:oklch(67% .17 295);--pen-3:oklch(75% .12 235);--pen-4:oklch(74% .16 50);
+  --pen-5:oklch(69% .18 350);--pen-6:oklch(90% .02 85);--pen-7:oklch(66% .09 262);--pen-8:oklch(79% .08 305);
+  --color-band-ink:oklch(30% .12 28);--color-band-code:oklch(22% .08 28);--color-band-text:oklch(96% .015 85);--color-band-muted:oklch(78% .05 40);
+  color-scheme:dark;
   --font-display:"Hepta Slab",ui-serif,Georgia,serif;--font-body:"Archivo",ui-sans-serif,system-ui,sans-serif;--font-outlier:"Overpass Mono",ui-monospace,monospace;
   --radius-card:3px;--radius-control:3px;
-  color-scheme:light dark;
 }
-/* the night scoreboard: the same system on a charcoal board, painted figures */
-[data-mode="dark"]{
-  --color-paper:oklch(18.5% .018 262);--color-paper-2:oklch(22% .02 262);--color-paper-3:oklch(25.5% .022 262);
-  --color-ink:oklch(95% .008 250);--color-ink-2:oklch(85% .01 250);--color-muted:oklch(75% .014 250);
-  --color-rule:oklch(31% .02 262);--color-rule-strong:oklch(46% .03 262);
-  --color-accent:oklch(74% .13 262);--color-accent-ink:oklch(18% .02 262);--color-focus:oklch(78% .16 262);
-  --color-seal:oklch(70% .17 27);--color-four:oklch(74% .13 262);--color-six:oklch(80% .15 70);
-  --pen-1:oklch(74% .13 262);--pen-2:oklch(74% .14 305);--pen-3:oklch(78% .1 210);--pen-4:oklch(80% .15 70);
-  --pen-5:oklch(74% .15 350);--pen-6:oklch(84% .13 95);--pen-7:oklch(72% .07 240);--pen-8:oklch(88% .01 250);
+/* daylight: the same match on a cream scorebook page, chosen in the dashboard or here */
+[data-mode="light"]{
+  --color-paper:oklch(96.5% .013 85);--color-paper-2:oklch(93.5% .016 85);--color-paper-3:oklch(90% .018 85);
+  --color-ink:oklch(20% .02 300);--color-ink-2:oklch(33% .02 300);--color-muted:oklch(45% .02 300);
+  --color-rule:oklch(86% .02 85);--color-rule-strong:oklch(66% .025 85);
+  --color-accent:oklch(50% .2 28);--color-accent-ink:oklch(98% .01 85);--color-accent-text:oklch(47% .19 28);--color-focus:oklch(50% .2 28);
+  --color-seal:oklch(52% .21 28);--color-four:oklch(50% .13 240);--color-six:oklch(60% .15 62);
+  --pen-1:oklch(60% .15 62);--pen-2:oklch(50% .19 295);--pen-3:oklch(50% .13 240);--pen-4:oklch(58% .17 45);
+  --pen-5:oklch(52% .2 350);--pen-6:oklch(34% .03 300);--pen-7:oklch(48% .1 262);--pen-8:oklch(55% .1 305);
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-mode]){
-  --color-paper:oklch(18.5% .018 262);--color-paper-2:oklch(22% .02 262);--color-paper-3:oklch(25.5% .022 262);
-  --color-ink:oklch(95% .008 250);--color-ink-2:oklch(85% .01 250);--color-muted:oklch(75% .014 250);
-  --color-rule:oklch(31% .02 262);--color-rule-strong:oklch(46% .03 262);
-  --color-accent:oklch(74% .13 262);--color-accent-ink:oklch(18% .02 262);--color-focus:oklch(78% .16 262);
-  --color-seal:oklch(70% .17 27);--color-four:oklch(74% .13 262);--color-six:oklch(80% .15 70);
-  --pen-1:oklch(74% .13 262);--pen-2:oklch(74% .14 305);--pen-3:oklch(78% .1 210);--pen-4:oklch(80% .15 70);
-  --pen-5:oklch(74% .15 350);--pen-6:oklch(84% .13 95);--pen-7:oklch(72% .07 240);--pen-8:oklch(88% .01 250);
-}}
 
 *,*::before,*::after{box-sizing:border-box}
 html,body{overflow-x:clip}
 html{scrollbar-color:var(--color-muted) var(--color-paper);scroll-padding-top:calc(var(--nav-h) + var(--space-lg))}
 body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.55;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent);font-synthesis:none}
-::selection{background:color-mix(in oklab,var(--color-accent) 24%,transparent);color:var(--color-ink)}
+::selection{background:color-mix(in oklab,var(--color-accent) 40%,transparent);color:var(--color-ink)}
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}
 h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:700;overflow-wrap:break-word;min-width:0;text-wrap:balance;color:var(--color-ink)}
@@ -100,8 +92,8 @@ svg{display:block}
 .btn-primary:active{transform:translateY(1px)}
 .btn-text{min-height:48px;display:inline-flex;align-items:center;font-weight:700;color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-rule-strong);text-underline-offset:.3em;
   transition:text-decoration-color var(--dur-short) var(--ease-out)}
-.btn-text:hover{text-decoration-color:var(--color-accent)}
-.go{display:inline-flex;align-items:center;gap:var(--space-xs);min-height:44px;font-weight:700;color:var(--color-accent);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:var(--space-3xs);line-height:1.2;
+.btn-text:hover{text-decoration-color:var(--color-accent-text)}
+.go{display:inline-flex;align-items:center;gap:var(--space-xs);min-height:44px;font-weight:700;color:var(--color-accent-text);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:var(--space-3xs);line-height:1.2;
   transition:color var(--dur-short) var(--ease-out)}
 .go:hover{color:var(--color-ink)}
 .go svg{width:16px;height:16px;flex-shrink:0;transition:transform var(--dur-short) var(--ease-out)}
@@ -115,6 +107,37 @@ svg{display:block}
 .nav a.nl{font-size:var(--text-sm);text-decoration:none;color:var(--color-ink-2);min-height:44px;display:inline-flex;align-items:center;transition:color var(--dur-short) var(--ease-out)}
 .nav a.nl:hover{color:var(--color-ink)}
 .nav .btn{min-height:40px;padding:0 var(--space-md);font-size:var(--text-sm)}
+
+/* the hero: West Indies' chase replayed across the whole screen, the scoreboard counting it down */
+.hero{position:relative;min-height:calc(100svh - var(--nav-h));display:flex;flex-direction:column;border-bottom:1px solid var(--color-rule);overflow:clip}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap-columns);align-items:start;padding-top:var(--space-xl)}
+.hero h1{font-size:clamp(2.75rem,5.2vw + .5rem,6.25rem);line-height:.96;letter-spacing:-.03em;max-width:13ch}
+.hero .lede{margin-top:var(--space-lg);font-size:var(--text-lead);color:var(--color-ink-2);max-width:34ch}
+.hero .actions{margin-top:var(--space-lg);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-lg)}
+.board{justify-self:end;width:min(100%,21rem);border-top:2px solid var(--color-six);padding-top:var(--space-sm);display:grid;gap:var(--space-2xs);font-variant-numeric:tabular-nums}
+.board .bm{font-size:var(--text-sm);color:var(--color-muted)}
+.board .bt{font:700 var(--text-xl)/1.15 var(--font-display);margin-top:var(--space-xs)}
+.board .bs{font:700 clamp(2.25rem,2.6vw + 1rem,3.5rem)/1 var(--font-outlier);letter-spacing:-.02em;color:var(--color-ink)}
+.board .bn{font:400 var(--text-md)/1.4 var(--font-outlier);color:var(--color-ink-2);min-height:1.4em}
+.board .bw{display:flex;align-items:baseline;gap:var(--space-xs);margin-top:var(--space-sm);padding-top:var(--space-sm);border-top:1px solid var(--color-rule)}
+.board .bw b{font:700 var(--text-2xl)/1 var(--font-outlier);color:var(--color-six)}
+.board .bw span{font-size:var(--text-sm);color:var(--color-muted)}
+.replay{margin-top:var(--space-sm);justify-self:start;min-height:40px;padding:0 var(--space-md);background:none;border:1px solid var(--color-rule-strong);border-radius:var(--radius-control);color:var(--color-ink);font:700 var(--text-sm)/1 var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-xs);
+  transition:border-color var(--dur-short) var(--ease-out),color var(--dur-short) var(--ease-out)}
+.replay:hover{border-color:var(--color-six);color:var(--color-six)}
+.replay svg{width:14px;height:14px}
+.hero-cap{position:relative;margin-top:auto;padding-block:var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
+.hero-cap b{color:var(--color-ink-2)}
+@media (max-width:60rem){
+  .hero-in{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .board{justify-self:start;width:100%;grid-template-columns:auto 1fr;column-gap:var(--space-lg);align-items:baseline}
+  .board .bm,.board .bt{grid-column:1 / -1}
+  .board .bs{font-size:2.25rem}
+  .board .bw{grid-column:1 / -1}
+}
+@media (max-width:60rem){.hero-cap{margin-top:clamp(300px,42svh,420px)}.board .bn{grid-column:1 / -1}}
+@media (max-width:40rem){.board .bw{display:none}.hero .lede{max-width:none}}
 
 /* the stage: a sticky sheet on the right, chapters scrolling on the left */
 .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-columns);align-items:start}
@@ -160,7 +183,7 @@ svg{display:block}
 .contents li a:hover svg{transform:translateX(3px)}
 .contents h3{font-size:var(--text-xl);line-height:1.15}
 .contents li p{color:var(--color-ink-2)}
-.contents li svg{width:18px;height:18px;color:var(--color-accent);align-self:center;transition:transform var(--dur-short) var(--ease-out)}
+.contents li svg{width:18px;height:18px;color:var(--color-accent-text);align-self:center;transition:transform var(--dur-short) var(--ease-out)}
 
 /* how it is built: the week as a timeline */
 .how{padding-block:var(--space-3xl) var(--section-gap);border-top:1px solid var(--color-rule)}
@@ -168,8 +191,8 @@ svg{display:block}
 .how h2{font-size:var(--text-section);line-height:1.06;letter-spacing:-.02em;max-width:14ch}
 .how-head p{max-width:44ch;color:var(--color-ink-2)}
 .steps{list-style:none;margin:var(--space-2xl) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap-columns);counter-reset:st}
-.steps li{counter-increment:st;border-top:2px solid var(--color-accent);padding-top:var(--space-md);display:grid;gap:var(--space-xs);align-content:start}
-.steps li::before{content:counter(st);font:700 var(--text-2xl)/1 var(--font-display);color:var(--color-accent)}
+.steps li{counter-increment:st;border-top:2px solid var(--color-six);padding-top:var(--space-md);display:grid;gap:var(--space-xs);align-content:start}
+.steps li::before{content:counter(st);font:700 var(--text-2xl)/1 var(--font-display);color:var(--color-six)}
 .steps h3{font-size:var(--text-lg);line-height:1.2}
 .steps p{color:var(--color-ink-2)}
 
@@ -183,23 +206,23 @@ svg{display:block}
 .tags li{font:700 var(--text-xl)/1.2 var(--font-display);padding:var(--space-xs) 0;border-bottom:1px solid var(--color-rule)}
 
 /* run it yourself */
-.run{background:var(--color-ink);color:var(--color-paper);padding-block:var(--space-3xl)}
+.run{background:var(--color-accent);color:var(--color-accent-ink);padding-block:var(--space-3xl)}
 .run-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-columns);align-items:start}
-.run h2{color:var(--color-paper);font-size:var(--text-section);line-height:1.06;letter-spacing:-.02em}
-.run p{margin-top:var(--space-lg);color:color-mix(in oklab,var(--color-paper) 82%,var(--color-ink));max-width:40ch}
+.run h2{color:var(--color-accent-ink);font-size:var(--text-section);line-height:1.06;letter-spacing:-.02em}
+.run p{margin-top:var(--space-lg);color:var(--color-accent-ink);max-width:40ch}
 .run .actions{margin-top:var(--space-xl)}
-.run .btn-primary{background:var(--color-paper);color:var(--color-ink)}
-.run .btn-primary:hover{background:color-mix(in oklab,var(--color-paper) 86%,var(--color-ink))}
-.run pre{margin:0;padding:var(--space-lg);border:1px solid color-mix(in oklab,var(--color-paper) 22%,var(--color-ink));border-radius:var(--radius-card);overflow-x:auto;
-  font:400 var(--text-sm)/1.8 var(--font-outlier);color:var(--color-paper)}
-.run pre .c{color:color-mix(in oklab,var(--color-paper) 66%,var(--color-ink))}
+.run .btn-text{color:var(--color-accent-ink);text-decoration-color:color-mix(in oklab,var(--color-accent-ink) 60%,transparent)}
+.run .btn-text:hover{text-decoration-color:var(--color-accent-ink)}
+.run pre{margin:0;padding:var(--space-lg);border:1px solid color-mix(in oklab,var(--color-accent-ink) 35%,var(--color-accent));background:var(--color-band-code);border-radius:var(--radius-card);overflow-x:auto;
+  font:400 var(--text-sm)/1.8 var(--font-outlier);color:var(--color-band-text)}
+.run pre .c{color:var(--color-band-muted)}
 
 /* footer: two compact lines */
 .foot{padding-block:var(--space-xl);font-size:var(--text-sm);color:var(--color-ink-2);border-top:1px solid var(--color-rule)}
 .foot .container{display:grid;gap:var(--space-xs)}
 .foot b{color:var(--color-ink)}
 .foot a{color:var(--color-ink)}
-.foot a:hover{color:var(--color-accent)}
+.foot a:hover{color:var(--color-accent-text)}
 
 @media (max-width:60rem){
   :root{--gutter:24px;--section-gap:96px}
@@ -245,6 +268,29 @@ svg{display:block}
 </header>
 
 <main id="top">
+<section class="hero" aria-labelledby="hero-h">
+  <canvas id="replay" role="img" aria-label="West Indies' chase in the 2016 men's World T20 final, ball by ball: their win chance stays between 10 and 60 percent, falls to 5 percent needing 19 off the last over, then four sixes take it to 100 percent."></canvas>
+  <div class="container hero-in" id="herocopy">
+    <div>
+      <h1 id="hero-h">Every ball, written down.</h1>
+      <p class="lede">Cricket stats for <span id="ncomp">49</span> competitions, worked out from Cricsheet’s ball-by-ball records.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="dashboard/index.html">Open the dashboard</a>
+        <a class="btn-text" href="#run">Run it yourself</a>
+      </div>
+    </div>
+    <div class="board" id="board">
+      <p class="bm">World T20 final, Kolkata, 3 April 2016</p>
+      <p class="bt">West Indies chasing 156</p>
+      <p class="bs num" id="b-score">161 for 6</p>
+      <p class="bn" id="b-need">won with 2 balls to spare</p>
+      <p class="bw"><b id="b-wp">100%</b><span>win chance, from the site’s own model</span></p>
+      <button class="replay" type="button" id="b-replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg>Replay the chase</button>
+    </div>
+  </div>
+  <p class="container hero-cap"><b>Every ball of the chase.</b> The line is West Indies’ win chance; the bars are runs off each ball.</p>
+</section>
+
 <section class="container stage" aria-label="One match, ball by ball">
   <figure class="sheet" id="sheetbox" style="margin:0">
     <canvas id="sheet" role="img" aria-label="The scorebook of the 2016 men's World T20 final: every ball of both innings in scorer's marks, over by over."></canvas>
@@ -253,15 +299,11 @@ svg{display:block}
   </figure>
 
   <div class="chapters">
-    <div class="chap chap--hero" data-form="0">
-      <h1>Every ball, written down.</h1>
-      <p class="lede">Cricket stats for <span id="ncomp">49</span> competitions, worked out from Cricsheet’s ball-by-ball records.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="dashboard/index.html">Open the dashboard</a>
-        <a class="btn-text" href="#run">Run it yourself</a>
-      </div>
-      <p class="meta">Beside this: one match in a scorer’s marks, a pen for each bowler. Scroll and the marks regroup.</p>
-    </div>
+    <article class="chap" data-form="0">
+      <h2>The whole match, in scorer’s marks</h2>
+      <p>Both innings, a pen colour for each bowler, red for wickets. Scroll and the same 245 marks regroup.</p>
+      <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=matches">Scorecards for 23,000 matches<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+    </article>
 
     <article class="chap" id="chapters" data-form="1">
       <h2>Each ball, as tall as its runs</h2>
@@ -278,7 +320,7 @@ svg{display:block}
 
     <article class="chap" data-form="3">
       <h2>85 not out from 66 balls</h2>
-      <p>Pull out one batter and the marks become an innings. Marlon Samuels held the chase together.</p>
+      <p>One batter’s marks, pulled out: Marlon Samuels held the chase together.</p>
       <a class="go" href="dashboard/index.html#c=t20i_men&amp;v=players">Player profiles and percentiles<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
     </article>
 
@@ -345,7 +387,7 @@ svg{display:block}
     <div>
       <h2 id="run-h">Run it yourself</h2>
       <p>Plain HTML and data files. Fetch them once and all but live scores works offline.</p>
-      <div class="actions"><a class="btn btn-primary" href="dashboard/index.html">Open the dashboard</a></div>
+      <div class="actions"><a class="btn-text" href="dashboard/index.html">Open the dashboard</a></div>
     </div>
 <pre><span class="c">$</span> git clone https://github.com/HalcyonVector/Cricket-Intelligence-Lab
 <span class="c">$</span> cd Cricket-Intelligence-Lab
@@ -596,6 +638,89 @@ svg{display:block}
   }
   var go=function(){if(start){var s=start;start=null;s();}};
   if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 16px "Overpass Mono"'),document.fonts.load('700 16px "Hepta Slab"'),document.fonts.load('400 12px Archivo')]).then(go,go);setTimeout(go,1200);}else go();
+})();
+</script>
+<script>
+/* The hero: West Indies' chase replayed ball by ball. The win line is drawn across the screen, the runs
+   off each ball stand as bars beneath it, the scoreboard counts down, and the last over's sixes land one
+   at a time. Under reduced motion the finished chase is shown at once. */
+(function(){
+  var M=window.CIL_MATCH,cv=document.getElementById('replay'),hero=cv&&cv.parentNode,copy=document.getElementById('herocopy');
+  if(!M||!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)'),dpr=1,W=0,H=0,top=0,base=0,strip=0,x0=0,x1=0;
+  var elS=document.getElementById('b-score'),elN=document.getElementById('b-need'),elW=document.getElementById('b-wp'),btn=document.getElementById('b-replay');
+  var all=M.balls,first=all.filter(function(b){return b[0]===1;}),target=first.reduce(function(a,b){return a+b[5]+b[6];},0)+1;
+  var B=all.filter(function(b){return b[0]===2;}),N=B.length,LEG=function(b){return b[7]!=='wd'&&b[7]!=='nb';};
+  var st=[],r=0,w=0,lb=0;B.forEach(function(b){r+=b[5]+b[6];if(LEG(b))lb++;if(b[8]!=='')w++;st.push({r:r,w:w,lb:lb});});
+  var mod=window.CIL_WINPROB&&window.CIL_WINPROB.models&&window.CIL_WINPROB.models.t20_male,T=mod?mod.T:120;
+  function prob(r,b,w){if(r>=target)return 1;if(w>=10||b>=T)return 0;if(!mod)return .5;var wl=Math.min(w,10)/10,need=Math.max(target-r,0),left=Math.max(T-b,1),rrr=Math.min(need*6/left,36)/10;
+    var f=[1,rrr,wl,left/T,Math.log1p(need)/5,(1-wl)*left/T,rrr*wl],z=f.reduce(function(a,x,j){return a+x*mod.inn2[j];},0);return 1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));}
+  var wp=[prob(0,0,0)].concat(st.map(function(s){return prob(s.r,s.lb,s.w);}));
+  var sixes=[];B.forEach(function(b,i){if(b[1]===19&&b[5]===6)sixes.push(i);});
+  var col={};function rc(){var s=getComputedStyle(document.documentElement);['ink','ink-2','muted','rule','rule-strong','accent','seal','four','six','paper'].forEach(function(k){col[k]=s.getPropertyValue('--color-'+k).trim();});}
+  var X=function(i){return x0+(i/(N))*(x1-x0);},Y=function(p){return top+(1-p)*(base-top);};
+  function layout(){var hr=hero.getBoundingClientRect(),cr=copy.getBoundingClientRect(),narrow=innerWidth<960;
+    W=hr.width;H=hr.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    var g=parseFloat(getComputedStyle(copy).paddingLeft)||24;x0=g+(narrow?30:44);x1=W-g-(narrow?14:28);
+    strip=Math.max(30,Math.min(64,H*.07));var cp=hero.querySelector('.hero-cap'),capH=cp?cp.getBoundingClientRect().height+14:52;base=H-capH-strip-14;top=Math.min(base-110,(cr.bottom-hr.top)+(narrow?64:76));}
+  /* the ball itself: leather red with an ivory seam */
+  function ball(x,y,rad){ctx.fillStyle=col.accent;ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.globalAlpha=.85;ctx.lineWidth=Math.max(1,rad*.14);ctx.beginPath();ctx.arc(x-rad*1.55,y,rad*1.25,-.62,.62);ctx.stroke();
+    ctx.globalAlpha=.5;ctx.setLineDash([1.2,2.2]);ctx.beginPath();ctx.arc(x-rad*1.55,y,rad*1.05,-.6,.6);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  function draw(k,landed){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    var mono='"Overpass Mono", ui-monospace, monospace';
+    /* rules: 0, 50 and 100 percent, and the overs */
+    ctx.lineWidth=1;ctx.font='400 11px '+mono;ctx.textBaseline='middle';ctx.textAlign='right';
+    [0,.5,1].forEach(function(p){var y=Math.round(Y(p))+.5;ctx.strokeStyle=col.rule;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle=col.muted;ctx.fillText(Math.round(p*100)+'%',x0-8,y);});
+    ctx.textAlign='center';var lastOv=-1;
+    B.forEach(function(b,i){if(b[1]!==lastOv){lastOv=b[1];var ov=b[1]+1;if(ov===1||ov%5===0){var x=X(i)+.5;ctx.strokeStyle=col.rule;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,base+6);ctx.lineTo(Math.round(x)+.5,base+strip+8);ctx.stroke();ctx.fillStyle=col.muted;ctx.fillText(ov===1?'over 1':String(ov),x+(ov===1?22:10),base+strip+20);}}});
+    var kk=Math.floor(k),fr=k-kk;
+    /* the runs off each ball, standing under the line */
+    var bw=Math.max(2,(x1-x0)/N*.62);
+    for(var i=0;i<Math.min(N,Math.ceil(k));i++){var b=B[i],runs=b[5]+b[6],h=Math.max(2,runs/6*strip),a=i<kk?1:fr;
+      ctx.globalAlpha=a;ctx.fillStyle=b[8]!==''?col.seal:b[5]===6?col.six:b[5]===4?col.four:col['ink-2'];
+      if(b[8]!==''){ctx.fillRect(X(i+.5)-bw/2,base+6,bw,strip);}else ctx.fillRect(X(i+.5)-bw/2,base+6+strip-h,bw,h);}
+    ctx.globalAlpha=1;
+    /* the win line, in ivory, with the last over in amber */
+    ctx.lineJoin='round';ctx.lineCap='round';
+    var upto=Math.min(N,k),lastStart=sixes.length?sixes[0]:N;
+    function seg(from,to,c,wid){if(to<=from)return;ctx.strokeStyle=c;ctx.lineWidth=wid;ctx.beginPath();for(var j=from;j<=Math.floor(to);j++){var x=X(j),y=Y(wp[j]);j===from?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      if(to%1&&Math.floor(to)<N){var a2=Math.floor(to),f2=to-a2;ctx.lineTo(X(a2+f2),Y(wp[a2]+(wp[a2+1]-wp[a2])*f2));}ctx.stroke();}
+    /* the area under the line, lit faintly by the floodlights */
+    if(upto>0){ctx.fillStyle=col.ink;ctx.globalAlpha=.05;ctx.beginPath();ctx.moveTo(X(0),Y(0));for(var j=0;j<=Math.floor(upto);j++)ctx.lineTo(X(j),Y(wp[j]));ctx.lineTo(X(Math.floor(upto)),Y(0));ctx.closePath();ctx.fill();ctx.globalAlpha=1;}
+    seg(0,Math.min(upto,lastStart),col.ink,2.25);seg(lastStart,upto,col.six,3);
+    /* the 5 percent moment */
+    if(k>=lastStart){var lx=X(lastStart),ly=Y(wp[lastStart]),ty=Y(.78);ctx.strokeStyle=col.seal;ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(lx,ly-6);ctx.lineTo(lx,ty+10);ctx.stroke();ctx.setLineDash([]);
+      ctx.font='700 13px '+mono;ctx.textAlign='right';ctx.fillStyle=col.seal;ctx.fillText(Math.round(wp[lastStart]*100)+'% needing 19 off 6',lx-10,ty);}
+    /* the four sixes, stamped as they land */
+    var R=Math.max(12,Math.min(19,(base-top)*.075)),sx0=x1-R-(sixes.length-1)*R*2.5,sy=top-R-12;
+    sixes.forEach(function(si,n){var t=landed[n];if(!t)return;var x=sx0+n*R*2.5,y=sy,e=1-Math.pow(1-t,3),rad=lerp(R*1.9,R,e),px=X(si+1),py=Y(wp[si+1]);
+      ctx.globalAlpha=t;ctx.fillStyle=col.six;ctx.beginPath();ctx.arc(px,py,3.5,0,6.283);ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle=col.six;ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.stroke();ctx.fillStyle=col.six;ctx.font='700 '+Math.round(rad*1.1)+'px '+mono;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('6',x,y+1);ctx.globalAlpha=1;});
+    if(landed[3]>=1&&W>=700){ctx.font='400 12px '+mono;ctx.textAlign='right';ctx.fillStyle=col.muted;ctx.fillText('Brathwaite off Stokes, the last over',sx0-R-12,sy);}
+    /* the ball, at the head of the line */
+    if(k<N){var hx=X(upto),a3=Math.floor(upto),hy=Y(wp[a3]+((wp[a3+1]||wp[a3])-wp[a3])*(upto-a3));ball(hx,hy,7);}
+  }
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function board(k){var i=Math.max(0,Math.min(N,Math.floor(k))),s=i?st[i-1]:{r:0,w:0,lb:0},p=wp[i];
+    elS.textContent=s.r+' for '+s.w;
+    var need=target-s.r,left=T-s.lb;elN.textContent=need<=0?'won with '+left+' balls to spare':'need '+need+' from '+left;
+    elW.textContent=Math.round(p*100)+'%';}
+  /* timeline: the chase at a steady pace, then the last over a ball at a time */
+  var D1=3400,D2=520,raf=0,t0=0,playing=false;
+  var lastStart=sixes.length?sixes[0]:N,landed=[0,0,0,0];
+  function at(t){t=Math.max(0,t);if(t<D1)return {k:lastStart*(t/D1),l:[0,0,0,0]};var u=t-D1,n=Math.floor(u/D2),f=(u%D2)/D2,l=[0,0,0,0];
+    for(var j=0;j<4;j++)l[j]=j<n?1:j===n?Math.min(1,f*2.2):0;return {k:Math.min(N,lastStart+n+Math.min(1,f*1.6)),l:l,done:n>=4};}
+  function tick(now){var a=at(now-t0);draw(a.k,a.l);board(a.k);if(a.done||a.k>=N&&a.l[3]>=1){playing=false;draw(N,[1,1,1,1]);board(N);return;}raf=requestAnimationFrame(tick);}
+  function play(){if(calm.matches){draw(N,[1,1,1,1]);board(N);return;}cancelAnimationFrame(raf);playing=true;t0=performance.now();raf=requestAnimationFrame(tick);}
+  function still(){draw(N,[1,1,1,1]);board(N);}
+  function resize(){rc();layout();if(!playing)still();}
+  addEventListener('resize',resize);
+  new MutationObserver(function(){rc();if(!playing)still();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+  btn.addEventListener('click',play);
+  var go=function(){rc();layout();play();go=function(){};};
+  if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 16px "Overpass Mono"'),document.fonts.load('700 16px "Hepta Slab"')]).then(function(){go();},function(){go();});setTimeout(function(){go();},1200);}else go();
 })();
 </script>
 </body>

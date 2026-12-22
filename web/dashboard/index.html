@@ -20,8 +20,7 @@
 <meta name="twitter:description" content="Search any player across 49 competitions, compare them, find who should bowl to whom, and explore matches ball by ball."/>
 <meta name="twitter:image" content="https://cricket-intelligence-lab.vercel.app/og.png"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<meta name="theme-color" content="#f6f7fa" media="(prefers-color-scheme: light)"/>
-<meta name="theme-color" content="#151923" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#0f0e12"/>
 <meta name="description" content="Ball-by-ball cricket analytics across 49 competitions: players, matchups, win probability, records and live scores."/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1288,39 +1287,32 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,var(--ink))}
 
 /* ==========================================================================================
    Scorebook redesign layer. Hallmark · theme: custom · redesign: restyle (the dashboard keeps its views, wiring and layout)
-   idea: "the same scorer's sheet as the landing page: a ruled page, navy ink, red for wickets, one pen colour per series"
-   paper: oklch(97.6% 0.004 250) · accent: oklch(47% 0.17 262) · display: Hepta Slab · body: Archivo · figures: Overpass Mono
-   modes: light (the scorebook) + dark (the night scoreboard), following the device unless chosen
+   idea: "ball and floodlights: a night ground, floodlight amber for what you are looking at, ball-leather red for the one action, ivory figures, a pen colour per series"
+   paper: oklch(16% 0.012 300) · accent: oklch(81% 0.15 78) · display: Hepta Slab · body: Archivo · figures: Overpass Mono
+   modes: dark (floodlit, the default) + light (daylight, a cream scorebook page)
    ========================================================================================== */
 :root{
-  --base:oklch(97.6% .004 250);--panel:oklch(98.9% .003 250);--panel2:oklch(95.4% .007 250);--panel3:oklch(92.6% .009 250);
-  --hair:oklch(89% .014 250);--hair2:oklch(80% .02 250);
-  --ink:oklch(23% .035 265);--muted:oklch(38% .03 265);--dim:oklch(47% .025 265);
-  --accent:oklch(47% .17 262);--accent2:oklch(47% .17 262);--accent-ink:oklch(98% .005 250);
-  --violet:oklch(50% .17 305);--teal:oklch(60% .17 55);--six:oklch(60% .17 55);--amber:oklch(58% .12 85);--gold:oklch(60% .17 55);
-  --pos:oklch(47% .17 262);--neg:oklch(54% .21 27);--wk:oklch(50% .17 305);
+  --base:oklch(16% .012 300);--panel:oklch(19% .013 300);--panel2:oklch(22% .015 300);--panel3:oklch(25.5% .017 300);
+  --hair:oklch(27% .014 300);--hair2:oklch(36% .018 300);
+  --ink:oklch(95% .016 85);--muted:oklch(85% .016 85);--dim:oklch(72% .016 85);
+  --accent:oklch(81% .15 78);--accent2:oklch(81% .15 78);--accent-ink:oklch(17% .02 300);
+  --ball:oklch(53% .2 28);--ball-ink:oklch(97% .012 85);
+  --violet:oklch(70% .16 295);--teal:oklch(75% .12 235);--six:oklch(81% .15 78);--amber:oklch(81% .15 78);--gold:oklch(81% .15 78);
+  --pos:oklch(75% .12 235);--neg:oklch(66% .2 28);--wk:oklch(70% .16 295);
+  color-scheme:dark;
   --body:'Archivo',ui-sans-serif,system-ui,sans-serif;--display:'Hepta Slab',ui-serif,Georgia,serif;--mono:'Overpass Mono',ui-monospace,monospace;
   --ease-out:cubic-bezier(.16,1,.3,1);--dur-short:220ms;--dur-long:420ms;
+}
+html[data-mode="light"]{
+  --base:oklch(96.5% .013 85);--panel:oklch(98.5% .008 85);--panel2:oklch(94% .015 85);--panel3:oklch(90.5% .018 85);
+  --hair:oklch(88% .018 85);--hair2:oklch(78% .022 85);
+  --ink:oklch(20% .02 300);--muted:oklch(34% .02 300);--dim:oklch(45% .02 300);
+  --accent:oklch(52% .15 55);--accent2:oklch(52% .15 55);--accent-ink:oklch(98% .01 85);
+  --ball:oklch(50% .2 28);--ball-ink:oklch(98% .01 85);
+  --violet:oklch(50% .19 295);--teal:oklch(50% .13 240);--six:oklch(58% .15 60);--amber:oklch(58% .15 60);--gold:oklch(58% .15 60);
+  --pos:oklch(50% .13 240);--neg:oklch(52% .21 28);--wk:oklch(50% .19 295);
   color-scheme:light;
 }
-html[data-mode="dark"]{
-  --base:oklch(18.5% .018 262);--panel:oklch(21.5% .02 262);--panel2:oklch(24.5% .021 262);--panel3:oklch(28% .022 262);
-  --hair:oklch(29.5% .02 262);--hair2:oklch(38% .025 262);
-  --ink:oklch(95% .008 250);--muted:oklch(84% .01 250);--dim:oklch(73% .014 250);
-  --accent:oklch(74% .13 262);--accent2:oklch(74% .13 262);--accent-ink:oklch(18% .02 262);
-  --violet:oklch(74% .14 305);--teal:oklch(80% .15 70);--six:oklch(80% .15 70);--amber:oklch(84% .13 95);--gold:oklch(80% .15 70);
-  --pos:oklch(74% .13 262);--neg:oklch(70% .17 27);--wk:oklch(74% .14 305);
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:dark){html:not([data-mode]){
-  --base:oklch(18.5% .018 262);--panel:oklch(21.5% .02 262);--panel2:oklch(24.5% .021 262);--panel3:oklch(28% .022 262);
-  --hair:oklch(29.5% .02 262);--hair2:oklch(38% .025 262);
-  --ink:oklch(95% .008 250);--muted:oklch(84% .01 250);--dim:oklch(73% .014 250);
-  --accent:oklch(74% .13 262);--accent2:oklch(74% .13 262);--accent-ink:oklch(18% .02 262);
-  --violet:oklch(74% .14 305);--teal:oklch(80% .15 70);--six:oklch(80% .15 70);--amber:oklch(84% .13 95);--gold:oklch(80% .15 70);
-  --pos:oklch(74% .13 262);--neg:oklch(70% .17 27);--wk:oklch(74% .14 305);
-  color-scheme:dark;
-}}
 html,body{overflow-x:clip}
 body,body[data-bg]{background:var(--base)!important;color:var(--ink);font-family:var(--body)!important;font-synthesis:none}
 .bgglow,.pitchbg{display:none!important}
@@ -1331,7 +1323,7 @@ body[data-bg] header,header{background:var(--base)!important;border-bottom:1px s
 #app .panel>h2{font-size:17px!important;line-height:1.25}
 .sechead{font-size:22px!important;margin-top:36px!important}
 .dh-kic{display:none!important}
-.dh-lbl{font:700 13px/1.3 var(--body)!important;color:var(--neg)!important}
+.dh-lbl{font:700 13px/1.3 var(--body)!important;color:var(--accent)!important}
 .dh-head{font-size:clamp(26px,2.4vw,36px)!important;line-height:1.12!important;letter-spacing:-.015em!important;max-width:28ch}
 .gl-v,.hx-big,.kpi-like,.kpi .v,.dh-n,.dh-num{font-family:var(--display)!important;font-weight:700!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
 .num,td.n,.n{font-variant-numeric:tabular-nums}
@@ -1342,7 +1334,7 @@ body[data-bg] header,header{background:var(--base)!important;border-bottom:1px s
 .dcard:hover,.ccard:hover{transform:none!important;border-color:var(--hair2)!important}
 .dic,.gl-ic,.mb-ic{background:none!important}
 /* the discovery: a ruled headline, not a tinted card */
-.dhero,.dhero-x{background:none!important;background-image:none!important;border:0!important;border-top:2px solid var(--ink)!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important;padding:22px 0 24px!important}
+.dhero,.dhero-x{background:none!important;background-image:none!important;border:0!important;border-top:2px solid var(--accent)!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;box-shadow:none!important;padding:22px 0 24px!important}
 .dhero::before,.dhero::after{display:none!important}
 /* headline figures: one scorecard strip with vertical rules, not four tiles */
 .glance{gap:0!important;border-bottom:1px solid var(--hair)!important;margin-top:4px!important}
@@ -1353,11 +1345,11 @@ body[data-bg] header,header{background:var(--base)!important;border-bottom:1px s
 .gl-l{font-size:13px!important;color:var(--dim)!important}
 .gl-v{font-size:clamp(28px,2.6vw,40px)!important;color:var(--ink)!important}
 /* ---- chrome ---- */
-header .wm{background:var(--ink)!important;color:var(--base)!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important;font-family:var(--display)!important;letter-spacing:0!important}
+header .wm{background:var(--ball)!important;color:var(--ball-ink)!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important;font-family:var(--display)!important;letter-spacing:0!important}
 .pill,.drop-btn,.mtab,.seg,.seg button,.fmsw,.hf-time,.cmd,.ac input,#search,.toolbar button,.fmbtn,.conf{border-radius:4px!important;box-shadow:none!important}
-.pill.on,.mtab.on,.seg .on,.subnav a.on,.subnav button.on{background:var(--ink)!important;color:var(--base)!important;border-color:var(--ink)!important}
+.pill.on,.mtab.on,.seg .on,.subnav a.on,.subnav button.on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
 .rank{border-radius:3px!important}
-.rank.r1,.rank.r2,.rank.r3{background:var(--ink)!important;color:var(--base)!important}
+.rank.r1,.rank.r2,.rank.r3{background:var(--accent)!important;color:var(--accent-ink)!important}
 .conf{background:none!important;border:1px solid var(--hair2)!important;color:var(--muted)!important}
 .conf-high{border-color:var(--accent)!important;color:var(--accent)!important}
 .conf-low{border-color:var(--neg)!important;color:var(--neg)!important}
@@ -1405,7 +1397,7 @@ svg [stroke="#16181D" i],svg [stroke="#121317" i]{stroke:var(--panel)}
 svg text{font-family:var(--mono)}
 </style>
 </head>
-<body><script>try{var m=localStorage.getItem('cil-mode');if(m==='dark'||m==='light')document.documentElement.dataset.mode=m;}catch(e){}document.body.dataset.bg='book'</script><div class="bgglow" aria-hidden="true"></div>
+<body><script>try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}document.body.dataset.bg='book'</script><div class="bgglow" aria-hidden="true"></div>
 <svg class="pitchbg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <g fill="none" stroke="#B4B7BE" stroke-width="1">
   <ellipse cx="870" cy="250" rx="70" ry="52"/><ellipse cx="868" cy="248" rx="135" ry="100"/>
@@ -1492,12 +1484,12 @@ function ensureRest(key,cb){
   s.onload=done;s.onerror=done;document.head.appendChild(s);
 }
 
-const ARCH_COLOR={Anchor:"#3E7BE0",Accumulator:"#9B5DE5",Aggressor:"#DC4B43",Finisher:"#E2852F",Rotator:"#6A7F99"};
+const ARCH_COLOR={Anchor:"#E8932E",Accumulator:"#8E6BF0",Aggressor:"#D6322B",Finisher:"#3A9AD9",Rotator:"#8A8FA8"};
 const CRED_NOTE='Rate-stat boards rank by the value shown. A format-aware minimum-ball qualifier (noted above) is applied first, so two-ball wonders are excluded while the order matches the displayed number.';
 const HOME_NOTE='Boards here rank by a confidence-adjusted score: a player with fewer balls in a given situation is pulled toward the field average. The number shown is the raw value, so the order can differ from it. Rate stats also need a minimum number of balls to qualify.';
 const SHRINK_TIP='Ranked by a confidence-adjusted score, not the raw number shown. A player with fewer balls in this situation gets pulled toward the field average, so a small sample can rank below a bigger sample with a higher raw number - this keeps small-sample flukes from topping the list.';
 const infoIcon=(t)=>`<span class="infoi" title="${esc(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg></span>`;
-const FMT_COLOR={t20:"#DC4B43",odi:"#3E7BE0",test:"#B8962E"};
+const FMT_COLOR={t20:"#D6322B",odi:"#E8932E",test:"#C9A227"};
 const METRICS=[["avg","Average"],["sr","Strike Rate"],["boundary_pct","Boundary %"],["dot_pct","Dot %"],
  ["rps","Runs/Scoring Shot"],["boundary_dep","Boundary Dependency %"],["consistency","Consistency"],
  ["conversion","Conversion %"],["runs","Runs"],["balls","Balls Faced"],["sixes","Sixes"],
@@ -2016,7 +2008,7 @@ function playerView(pid){
   const g2=$(`<div class="grid bento" style="margin-top:13px"></div>`);
   const axes=[["avg","Avg"],["sr","SR"],["boundary_pct","Bnd%"],["dot_pct","Dot%"],["consistency","Cons"],["conversion","Conv"]];
   if(p.pct){
-    g2.appendChild($(`<div class="panel s5 pcol"><h2>Percentile profile <span class="r">vs ${c.meta.n_qual_bat} rated batters</span></h2><div class="pmid">${radar([p],axes,["#3E7BE0"])}</div></div>`));
+    g2.appendChild($(`<div class="panel s5 pcol"><h2>Percentile profile <span class="r">vs ${c.meta.n_qual_bat} rated batters</span></h2><div class="pmid">${radar([p],axes,["#E8932E"])}</div></div>`));
     const pcOrder=[["avg","Average"],["sr","Strike Rate"],["boundary_pct","Boundary %"],["dot_pct","Dot % (inv)"],["consistency","Consistency"],["conversion","Conversion"],["rps","Runs/Scoring"]];
     g2.appendChild($(`<div class="panel s7 pcol"><h2>Percentile ranks</h2><div class="pmid">${pcOrder.filter(o=>p.pct[o[0]]!=null).map(o=>`<div class="pctrow"><span class="k">${o[1]}</span><span class="bar"><span style="width:${Math.max(2,p.pct[o[0]])}%;background:${pctColor(p.pct[o[0]])}"></span></span><span class="v num">${p.pct[o[0]].toFixed(0)}</span></div>`).join('')}</div></div>`));
   } else {
@@ -2072,7 +2064,7 @@ function compareView(app){
   const nameOf=i=>c.players[i]?c.players[i].name:'';
   const picker=$(`<div class="panel"><div class="row" style="gap:10px;flex-wrap:wrap">${[0,1,2,3].map(s=>`<div class="swrap2 ac" data-s="${s}" style="position:relative;flex:1;min-width:150px"><input class="cmpq" placeholder="Search player ${s+1}…" autocomplete="off" value="${esc(picked[s]?nameOf(picked[s]):'')}"/><div class="aclist" style="display:none"></div></div>`).join('')}</div></div>`);app.appendChild(picker);
   const out=$(`<div style="margin-top:13px"></div>`);app.appendChild(out);
-  const cols=["#3E7BE0","#3E7BE0","#E2852F","#DC4B43"];
+  const cols=["#E8932E","#E8932E","#3A9AD9","#D6322B"];
   function draw(){const ids=picked.filter(Boolean);
     if(!ids.length){out.innerHTML='<p class="note">Select players.</p>';return;}
     const sn=i=>esc((c.players[i].name.split(' ').slice(-1)[0])||c.players[i].name);
@@ -2258,8 +2250,8 @@ function scatter(pts,slope,inter,colmode,xl,yl){
   const sx=x=>pad+(x-xmin)/((xmax-xmin)||1)*(W-2*pad),sy=y=>H-pad-(y-ymin)/((ymax-ymin)||1)*(H-2*pad);
   let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(yl)} against ${esc(xl)}, ${pts.length} players">`;
   svg+=axisTicksSVG(sx,sy,[xmin,xmax],[ymin,ymax],[pad,pad,W-pad,H-pad],{fs:10});
-  svg+=`<line x1="${sx(xmin)}" y1="${sy(slope*xmin+inter)}" x2="${sx(xmax)}" y2="${sy(slope*xmax+inter)}" stroke="#3E7BE0" stroke-dasharray="5 4" opacity=".7"/>`;
-  pts.forEach(p=>{const fill=colmode==='flag'?(p.flag?'#DC4B43':'#2E3138'):(ARCH_COLOR[p.arch]||'#3E7BE0');
+  svg+=`<line x1="${sx(xmin)}" y1="${sy(slope*xmin+inter)}" x2="${sx(xmax)}" y2="${sy(slope*xmax+inter)}" stroke="#E8932E" stroke-dasharray="5 4" opacity=".7"/>`;
+  pts.forEach(p=>{const fill=colmode==='flag'?(p.flag?'#D6322B':'#2E3138'):(ARCH_COLOR[p.arch]||'#E8932E');
     svg+=`<circle class="scatter-pt" cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.flag?5.5:3.6}" fill="${fill}" opacity="${p.flag?1:.72}" data-n="${esc(p.name).replace(/"/g,'')}" data-x="${p.x}" data-y="${p.y}" data-z="${p.z}" data-pid="${p.pid}"/>`;});
   svg+=`<text x="${W/2}" y="${H-6}" fill="#B4B7BE" font-size="11" text-anchor="middle">${xl}</text><text x="11" y="${H/2}" fill="#B4B7BE" font-size="11" text-anchor="middle" transform="rotate(-90 11 ${H/2})">${yl}</text></svg>`;
   const el=$(`<div>${svg}</div>`);
@@ -2653,7 +2645,7 @@ function scatterSVG(c){
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
   const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
   const X=v=>pad+(v-xmin)/((xmax-xmin)||1)*(W-2*pad),Y=v=>H-pad-(v-ymin)/((ymax-ymin)||1)*(H-2*pad);
-  const dots=pts.map(p=>{const fl=p.flag;return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${fl?4.4:2.3}" fill="${fl?'#DC4B43':'#3E7BE0'}" fill-opacity="${fl?0.95:0.38}" ${p.pid?`class="spt" data-pid="${p.pid}"`:''}><title>${esc(p.name)} - avg ${p.x}, SR ${p.y}</title></circle>`;}).join('');
+  const dots=pts.map(p=>{const fl=p.flag;return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${fl?4.4:2.3}" fill="${fl?'#D6322B':'#E8932E'}" fill-opacity="${fl?0.95:0.38}" ${p.pid?`class="spt" data-pid="${p.pid}"`:''}><title>${esc(p.name)} - avg ${p.x}, SR ${p.y}</title></circle>`;}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${axisTicksSVG(X,Y,[xmin,xmax],[ymin,ymax],[pad,pad,W-pad,H-pad])}
     <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#33363E"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#33363E"/>
@@ -2742,10 +2734,10 @@ function _egoNet(c,pid){
   let edges='',nodes='';
   sims.forEach((s,i)=>{const a=(i/sims.length)*2*Math.PI-Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
     const t=(s.score-smin)/((smax-smin)||1),wdt=(1.2+t*3).toFixed(1);
-    edges+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#3E7BE0" stroke-opacity="${(0.25+t*0.5).toFixed(2)}" stroke-width="${wdt}"/>`;
-    const col=ARCH_COLOR[(P[s.pid]||{}).archetype]||'#3E7BE0';
+    edges+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E8932E" stroke-opacity="${(0.25+t*0.5).toFixed(2)}" stroke-width="${wdt}"/>`;
+    const col=ARCH_COLOR[(P[s.pid]||{}).archetype]||'#E8932E';
     nodes+=`<g class="netn" data-pid="${s.pid}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${col}" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+30).toFixed(1)}" text-anchor="middle" fill="#ECEDEE" font-size="10.5" font-weight="600">${esc(s.name)}</text><text x="${x.toFixed(1)}" y="${(y+42).toFixed(1)}" text-anchor="middle" fill="#A0A3AC" font-size="9.5">${Math.round(s.score*100)}% similar</text></g>`;});
-  const fcol=ARCH_COLOR[focal.archetype]||'#3E7BE0';
+  const fcol=ARCH_COLOR[focal.archetype]||'#E8932E';
   nodes+=`<g><circle cx="${cx}" cy="${cy}" r="30" fill="${fcol}"/><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#fff" stroke-opacity=".5"/><text x="${cx}" y="${cy+50}" text-anchor="middle" fill="#fff" font-size="13" font-weight="760">${esc(focal.name)}</text></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${edges}${nodes}</svg>`;
 }
@@ -2814,12 +2806,12 @@ function careerSVG(years,metric){
   let marks;
   if(M.bar){
     marks=years.map((y,i)=>{const x=cx(i)-bw/2,h=(val(y)/mx)*(H-2*pad-14),pk=y.year===peak.year;
-      return `<g><rect x="${x.toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="2" fill="${pk?'#E2852F':'#3E7BE0'}" fill-opacity="${pk?1:0.8}"><title>${tip(y)}</title></rect>${lab(y,i)}</g>`;}).join('');
+      return `<g><rect x="${x.toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="2" fill="${pk?'#3A9AD9':'#E8932E'}" fill-opacity="${pk?1:0.8}"><title>${tip(y)}</title></rect>${lab(y,i)}</g>`;}).join('');
   }else{
     const pts=years.map((y,i)=>`${cx(i).toFixed(1)},${cy(val(y)).toFixed(1)}`).join(' ');
-    marks=`<polyline points="${pts}" fill="none" stroke="#3E7BE0" stroke-width="2" stroke-opacity=".8"/>`+
+    marks=`<polyline points="${pts}" fill="none" stroke="#E8932E" stroke-width="2" stroke-opacity=".8"/>`+
       years.map((y,i)=>{const pk=y.year===peak.year,small=(y.balls||0)<60;
-        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk?5:3.6}" fill="${pk?'#E2852F':small?'#22252B':'#3E7BE0'}" stroke="#3E7BE0" stroke-width="${small?1.2:0}"><title>${tip(y)}${small?' (small sample)':''}</title></circle>${lab(y,i)}</g>`;}).join('');
+        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk?5:3.6}" fill="${pk?'#3A9AD9':small?'#22252B':'#E8932E'}" stroke="#E8932E" stroke-width="${small?1.2:0}"><title>${tip(y)}${small?' (small sample)':''}</title></circle>${lab(y,i)}</g>`;}).join('');
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${M.lab} per year, peak ${peak.year}">${axisTicksSVG(null,cy,null,[0,mx],[pad,pad,W-pad,H-pad],{ny:3})}<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#33363E"/>${marks}<text x="${pad}" y="18" fill="#B4B7BE" font-size="10">Peak ${peak.year}: ${val(peak)} ${M.unit}</text></svg>`;
 }
