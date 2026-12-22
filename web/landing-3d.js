@@ -1,6 +1,7 @@
 /* The landing page's opening scene: a floodlit pitch at dusk, drawn with three.js.
    Scrolling through the scene flies the camera from above the ground to behind the bowler, rides with a pink ball
-   down the pitch, and the ball hits middle stump. The closing figure (batters bowled this season) comes from the
+   down the pitch, and the ball hits middle stump. Then it turns and flies down the ground into the scoreboard, which
+   becomes the page's own scoreboard: the 3D board is fitted to the HTML board's exact rectangle. The closing figure (batters bowled this season) comes from the
    season data that landing.js loads. The delivery is drawn for illustration: Cricsheet has no ball tracking.
    No WebGL, or reduced motion: the scene is one still frame and nothing pins. */
 import * as THREE from "three";
@@ -22,7 +23,8 @@ function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   root.classList.toggle("gl", !still.matches);
 
-  const C = { ball: css("--gl-ball"), gold: css("--gl-gold"), cream: css("--bc-cream"), sand: css("--color-sand") || "#c9a978" };
+  const C = { ball: css("--gl-ball"), gold: css("--gl-gold"), cream: css("--bc-cream"), sand: css("--color-sand") || "#c9a978",
+    frame: css("--color-frame"), face: css("--color-board"), edge: css("--color-frame-edge") };
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .05, 600);
 
   /* dusk sky: violet overhead, rose at the horizon */
@@ -85,6 +87,29 @@ function start() {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(6, 3, .6), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); lamp.position.set(x * 1.05, 38.5, z * 1.05); lamp.lookAt(0, 0, 0); scene.add(lamp);
   });
 
+  /* the scoreboard, beyond the far boundary over the bowler's end. Flat colours, no fog and no tone mapping, so its
+     face is exactly the colour of the page's board when one replaces the other */
+  const flat = c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c), fog: false, toneMapped: false });
+  const SB = new THREE.Vector3(0, 13, -HALF - 58), SBH = 9;
+  const sb = new THREE.Group(), sbFrame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat(C.frame)), sbFace = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat(C.face));
+  const sbBack = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x2a1d18, roughness: .9 }));
+  sbFace.position.z = .02; sbBack.position.z = -.35; sb.add(sbBack, sbFrame, sbFace); sb.position.copy(SB); scene.add(sb);
+  const legs = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, 1, 10), new THREE.MeshStandardMaterial({ color: 0x1c1224 })); scene.add(m); return [m, s]; });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshStandardMaterial({ color: 0xe9dccb, roughness: 1 }));
+  screen.position.set(0, 2.5, -HALF - 52); scene.add(screen);
+  const sbEl = $("board"), sbWrap = $("sc-board"), veil = section.querySelector(".veil"), shade = section.querySelector(".shade");
+  const fin = { pos: [0, SB.y, SB.z + 20], look: [0, SB.y, SB.z] };
+  function fit() {   // size the 3D board like the page's board, and find the camera pose that frames it on that rectangle
+    const c = canvas.getBoundingClientRect(), r = sbEl.getBoundingClientRect(); if (!r.width || !c.height) return;
+    const bw = parseFloat(getComputedStyle(sbEl).borderTopWidth) || 0, W = SBH * r.width / r.height;
+    sbFrame.scale.set(W, SBH, 1); sbFace.scale.set(W * (1 - 2 * bw / r.width), SBH * (1 - 2 * bw / r.height), 1); sbBack.scale.set(W, SBH, .6);
+    legs.forEach(([m, s]) => { const h = SB.y - SBH / 2; m.scale.y = h; m.position.set(s * W * .32, h / 2, SB.z - .4); });
+    const tan = Math.tan(cam.fov * Math.PI / 360), d = SBH * c.height / (r.height * 2 * tan), k = 2 * d * tan / c.height;
+    const dx = (r.left + r.width / 2) - (c.left + c.width / 2), dy = (r.top + r.height / 2) - (c.top + c.height / 2);
+    fin.pos = [SB.x - dx * k, SB.y + dy * k, SB.z + .02 + d]; fin.look = [fin.pos[0], fin.pos[1], SB.z];
+    K[K.length - 2].pos = K[K.length - 1].pos = fin.pos; K[K.length - 2].look = K[K.length - 1].look = fin.look;
+  }
+
   /* the delivery: release, bounce on a good length, hit middle stump */
   const REL = new THREE.Vector3(.25, 2.15, -HALF + 1.5), BOUNCE = new THREE.Vector3(.08, .036, HALF - 5.2), HIT = new THREE.Vector3(0, .32, HALF);
   const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) ** 2).add(b.clone().multiplyScalar(2 * (1 - t) * t)).add(c.clone().multiplyScalar(t * t));
@@ -102,8 +127,10 @@ function start() {
     { p: .3, pos: [.9, 2.2, -HALF - 3.5], look: [0, .8, HALF - 4] },
     { p: .56, pos: [3.2, 1.1, HALF - 3.8], look: [0, .35, HALF] },
     { p: .7, pos: [1.6, .6, HALF - 1.6], look: [0, .4, HALF] },
-    { p: .84, pos: [-7, 5, HALF + 8], look: [0, .4, HALF - 2] },
-    { p: 1, pos: [-24, 22, HALF + 30], look: [0, 0, 0] },
+    { p: .8, pos: [-5, 2.6, HALF + 6], look: [0, .4, HALF] },
+    { p: .87, pos: [-1.5, 4, HALF + 12], look: [SB.x, SB.y, SB.z] },
+    { p: .97, pos: fin.pos, look: fin.look },
+    { p: 1, pos: fin.pos, look: fin.look },
   ];
   const look = new THREE.Vector3();
   function camAt(p) {
@@ -127,18 +154,24 @@ function start() {
   function copy(p) {
     open.style.setProperty("--o1", (1 - band(p, .2, .27)).toFixed(3));
     open.style.visibility = p > .27 ? "hidden" : "";
-    end.style.setProperty("--o2", band(p, .74, .8).toFixed(3));
-    big.textContent = Math.round((+big.dataset.n || 0) * out(band(p, .74, .92))).toLocaleString("en-US");
+    end.style.setProperty("--o2", (band(p, .72, .76) * (1 - band(p, .84, .87))).toFixed(3));
+    big.textContent = Math.round((+big.dataset.n || 0) * out(band(p, .72, .84))).toLocaleString("en-US");
+    const ob = band(p, .945, .97);   // the page's board takes over from the 3D one, then the ground settles into the page
+    sbWrap.style.setProperty("--ob", ob.toFixed(3)); sbWrap.style.visibility = ob > .01 ? "" : "hidden";
+    veil.style.setProperty("--ov", band(p, .955, .995).toFixed(3)); shade.style.setProperty("--os", (1 - band(p, .86, .94)).toFixed(3));
+    if (p > .96 && !lit) { lit = true; dispatchEvent(new CustomEvent("cil:board")); }
   }
 
+  let lit = false;
   function draw(p) {
+    if (p > .85) fit();
     camAt(p);
     const flight = band(p, .32, .64), bp = ballAt(flight);
     const w = ease(band(p, .28, .36)) * (1 - ease(band(p, .6, .66)));   // ride behind the ball during the delivery
     if (w > 0) { cam.position.lerp(bp.clone().add(new THREE.Vector3(.7, .55 + (1 - flight) * .5, -2.6)), w); look.lerp(bp.clone().lerp(HIT, .6), w); }
     if (p > .64 && p < .7 && !still.matches) { const k = (1 - band(p, .64, .7)) * .03; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; }
     cam.lookAt(look);
-    ball.position.copy(bp); ball.rotation.x = flight * 40; ball.visible = flight > 0 && p < .9;
+    ball.position.copy(bp); ball.rotation.x = flight * 40; ball.visible = flight > 0 && p < .86;
     mark.material.opacity = flight >= .7 ? .55 : 0; mark.position.set(BOUNCE.x, .015, BOUNCE.z);
     for (let i = 0; i < TN; i++) { const q = ballAt(flight * i / (TN - 1)); trailPos.set([q.x, q.y, q.z], i * 3); }
     trail.geometry.attributes.position.needsUpdate = true; trail.geometry.setDrawRange(0, Math.max(2, Math.floor(TN * flight)));
@@ -157,12 +190,13 @@ function start() {
   };
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false);
-    cam.aspect = w / h; cam.fov = w < 700 ? 52 : 38; cam.updateProjectionMatrix(); dirty = true; kick();
+    cam.aspect = w / h; cam.fov = w < 700 ? 52 : 38; cam.updateProjectionMatrix(); fit(); dirty = true; kick();
   }
   function loop() {
     raf = 0;
     const d = target - cur; cur = Math.abs(d) < .0005 ? target : cur + d * .08;
-    if (still.matches) { draw(.72); open.style.setProperty("--o1", 1); open.style.visibility = ""; end.style.setProperty("--o2", 0); }
+    if (still.matches) { draw(.72); open.style.setProperty("--o1", 1); open.style.visibility = ""; end.style.setProperty("--o2", 0);
+      sbWrap.style.removeProperty("--ob"); sbWrap.style.visibility = ""; veil.style.setProperty("--ov", 0); shade.style.setProperty("--os", 1); }
     else draw(cur);
     dirty = false;
     if (cur !== target && seen) kick();
@@ -173,5 +207,10 @@ function start() {
   addEventListener("resize", resize);
   addEventListener("cil:season", () => { dirty = true; read(); cur = still.matches ? 1 : cur; kick(); });
   still.addEventListener?.("change", () => { root.classList.toggle("gl", !still.matches); read(); cur = target; resize(); });
+  /* "See the season" plays the scene through to the board instead of jumping past it */
+  document.querySelectorAll('a[href="#board"]').forEach(a => a.addEventListener("click", e => {
+    if (still.matches || !root.classList.contains("gl")) return;
+    e.preventDefault(); scrollTo({ top: scrollY + section.getBoundingClientRect().top + section.offsetHeight - innerHeight, behavior: "smooth" });
+  }));
   read(); if (still.matches) cur = target; resize();
 }

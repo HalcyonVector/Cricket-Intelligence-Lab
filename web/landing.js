@@ -16,7 +16,9 @@
   const view = (d, v) => `${DASH}#c=${d.cohort}${v ? "&v=" + v : ""}`;
 
   /* ---- plates: lift the old one off the hook, hang the new one ---- */
+  let lit = false; const held = new Map();
   function hang(el, text, wait = 0) {
+    if (!lit) { held.set(el, [text, wait]); return; }
     const chars = el.classList.contains("name") ? [text] : [...text];
     while (el.children.length > chars.length) el.lastElementChild.remove();
     while (el.children.length < chars.length) { const s = document.createElement("span"); s.className = "plate"; s.innerHTML = "<i></i>"; el.append(s); }
@@ -106,8 +108,7 @@
   new MutationObserver(() => { toneList = null; tint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
 
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const back = t => { const c = 1.7; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-  const slab = (el, p) => { const h = el.querySelector(".slab-h"); if (!h) return; h.style.setProperty("--a", ease(band(p, 0, .06))); h.style.setProperty("--b", ease(band(p, .03, .1))); };
+  const slab = () => {};
   const phaseOf = o => o < 6 ? "pp" : o < 15 ? "mid" : "death";
   const PH = [["pp", "Powerplay", 0, 6], ["mid", "Middle overs", 6, 15], ["death", "Death overs", 15, 20]];
 
@@ -134,9 +135,9 @@
   }
   function drawInnings(p) {
     if (!mh) return; slab($("innings"), p);
-    mh.cols.forEach((c, o) => { const t = band(p, .1 + o * .03, .2 + o * .03); c.style.setProperty("--s", back(t).toFixed(3)); c.style.setProperty("--v", band(t, .7, 1)); c.style.setProperty("--g", ease(band(p, .04, .12))); });
-    mh.wk.forEach((w, o) => w.style.setProperty("--s", ease(band(p, .16 + o * .03, .26 + o * .03)).toFixed(3)));
-    mh.ph.forEach((el, i) => { const end = [6, 15, 20][i], t = ease(band(p, .1 + end * .03 + .02, .1 + end * .03 + .1)); el.style.setProperty("--p", t);
+    mh.cols.forEach((c, o) => { const t = band(p, o * .032, .12 + o * .032); c.style.setProperty("--s", ease(t).toFixed(3)); c.style.setProperty("--v", band(t, .7, 1)); });
+    mh.wk.forEach((w, o) => w.style.setProperty("--s", ease(band(p, .06 + o * .032, .16 + o * .032)).toFixed(3)));
+    mh.ph.forEach((el, i) => { const end = [6, 15, 20][i], t = ease(band(p, end * .032, end * .032 + .1));
       const st = el.querySelector("strong"); st.textContent = f1(+st.dataset.n * t); });
   }
   scrubs.push({ el: $("innings"), p: -1, draw: drawInnings });
@@ -157,12 +158,12 @@
   }
   function drawChase(p) {
     if (!ch) return; slab($("chase"), p);
-    ch.bands.forEach((b, i) => { const t = band(p, .12 + i * .1, .3 + i * .1); b.style.setProperty("--p", ease(t)); b.querySelector(".split").style.setProperty("--s", back(t).toFixed(3)); });
-    const n = +$("ch-big").dataset.n; $("ch-big").innerHTML = `${Math.round(n * ease(band(p, .1, .7)))}<small>%</small>`;
+    ch.bands.forEach((b, i) => { const t = band(p, i * .1, .22 + i * .1); b.querySelector(".split").style.setProperty("--s", ease(t).toFixed(3)); });
+    const n = +$("ch-big").dataset.n; $("ch-big").innerHTML = `${Math.round(n * ease(band(p, 0, .6)))}<small>%</small>`;
   }
   scrubs.push({ el: $("chase"), p: -1, draw: drawChase });
 
-  /* ---- season leaders: lower-third cards slide in, figures tick up ---- */
+  /* ---- season leaders: name cards, figures tick up ---- */
   let ld = null;
   function leaders() {
     const runs = [...data.players].sort((a, b) => b[4] - a[4]).slice(0, 5), six = data.players.slice(0, 5), wk = data.bowlers.rows;
@@ -177,8 +178,8 @@
   }
   function drawLeaders(p) {
     if (!ld) return; slab($("leaders"), p);
-    ld.cards.forEach((c, i) => { const t = band(p, .1 + i * .045, .24 + i * .045), e = ease(t);
-      c.style.setProperty("--p", e.toFixed(3)); c.querySelector(".u").style.setProperty("--u", (+c.querySelector(".u").dataset.u * ease(band(t, .4, 1))).toFixed(3));
+    ld.cards.forEach((c, i) => { const t = band(p, i * .045, .2 + i * .045);
+      c.querySelector(".u").style.setProperty("--u", (+c.querySelector(".u").dataset.u * ease(band(t, .4, 1))).toFixed(3));
       const n = c.querySelector(".num"); n.textContent = nf(+n.dataset.n * ease(band(t, .3, 1))); });
   }
   scrubs.push({ el: $("leaders"), p: -1, draw: drawLeaders });
@@ -246,6 +247,10 @@
     $("clock-h").style.transform = `rotate(${h * 30}deg)`; $("clock-m").style.transform = `rotate(${m * 6}deg)`;
   }
   tick(); setInterval(tick, 30000);
+  /* the board lights up when the opening scene's camera arrives at it (or at once, with no 3D scene) */
+  const light = () => { if (lit) return; lit = true; held.clear(); board(); pick = 0; if (data) { batsman(300); run(); } };
+  addEventListener("cil:board", light);
+  addEventListener("DOMContentLoaded", () => { if (!document.documentElement.classList.contains("gl")) light(); });
   board();
   const q = new URLSearchParams(location.search).get("c");
   if (q && [...sel.options].some(o => o.value === q)) sel.value = q;
