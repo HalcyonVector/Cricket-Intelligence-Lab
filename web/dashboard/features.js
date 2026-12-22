@@ -92,12 +92,12 @@ function yearChartSVG(years, defs, metric, minBalls) {
   let marks;
   if (M.bar) {
     marks = years.map((y, i) => { const v = val(y) || 0, x = cx(i) - bw / 2, h = (v / mx) * (H - 2 * pad - 14), pk = y === peak;
-      return `<g><rect x="${x.toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="${pk ? '#4FA3C7' : '#E8A93A'}" fill-opacity="${pk ? 1 : .8}"><title>${esc(y.tip || '')}</title></rect>${lab(y, i)}</g>`; }).join('');
+      return `<g><rect x="${x.toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="2" fill="${pk ? 'var(--accent)' : 'var(--dim)'}" fill-opacity="${pk ? 1 : .5}"><title>${esc(y.tip || '')}</title></rect>${lab(y, i)}</g>`; }).join('');
   } else {
     const pts = years.map((y, i) => val(y) == null ? null : `${cx(i).toFixed(1)},${cy(val(y)).toFixed(1)}`).filter(Boolean).join(' ');
-    marks = `<polyline points="${pts}" fill="none" stroke="#E8A93A" stroke-width="2" stroke-opacity=".8"/>` +
+    marks = `<polyline points="${pts}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-opacity=".7"/>` +
       years.map((y, i) => { if (val(y) == null) return lab(y, i); const pk = y === peak, small = (y.balls || 0) < (minBalls || 60);
-        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk ? 5 : 3.6}" fill="${pk ? '#4FA3C7' : small ? '#2A1F36' : '#E8A93A'}" stroke="#E8A93A" stroke-width="${small ? 1.2 : 0}"><title>${esc(y.tip || '')}${small ? ' (small sample)' : ''}</title></circle>${lab(y, i)}</g>`; }).join('');
+        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk ? 5 : 3.6}" fill="${pk ? 'var(--accent)' : small ? 'var(--panel)' : 'var(--dim)'}" stroke="${pk ? 'var(--accent)' : 'var(--dim)'}" stroke-width="${small ? 1.2 : 0}"><title>${esc(y.tip || '')}${small ? ' (small sample)' : ''}</title></circle>${lab(y, i)}</g>`; }).join('');
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${esc(M.lab)} per year">${axisTicksSVG(null, cy, null, [0, mx], [pad, pad, W - pad, H - pad], { ny: 3 })}<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#3D3048"/>${marks}${peak ? `<text x="${pad}" y="18" fill="#BCAFC0" font-size="10">${M.lowerBetter ? 'Best' : 'Peak'} ${peak.year}: ${fmtN(val(peak))} ${M.unit}</text>` : ''}</svg>`;
 }
@@ -1611,28 +1611,79 @@ const _openFind = t => { state.player = state.bowler = null; state.venue = state
   if (t.go) { if (t.go[0] === 'venue') { state.view = 'venues'; state.venue = t.go[1]; } else { state.view = 'teams'; state.team = t.go[1]; } }
   else if (t.kind === 'bowl') state.bowler = t.pid; else state.player = t.pid;
   render(); };
-function heroDress(app, c) {
-  const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return; hero.dataset.dressed = '1';
-  const d = hero._disc; if (!d) return;  // the same discovery the hero's text shows
+/* ---------- the Discovery, drawn as the ground's scoreboard ----------
+   One find at a time, with the figure on number plates, and a strip that places the player
+   among every regular in the competition on the trait behind the find. "Next find" steps
+   through the shuffled pool without redrawing the page. */
+const FIND_FIELD = {
+  bat: { avg: 'Batting average', sr: 'Strike rate', collapse_resist: 'Strike rate at 3+ down, vs own norm (100 = no change)', pressure_sr: 'Strike rate under pressure',
+    era_index: 'Era-adjusted output (100 = typical for the time)', win_sr_ratio: 'Strike rate in wins, vs overall (100 = no change)', clutch_index: 'Knockout strike rate, vs overall (100 = no change)',
+    partner_dep: 'Share of runs with their most frequent partner, %', accel_index: 'Death-overs strike rate, as a multiple of powerplay', strike_rot: 'Balls turned into 1s, 2s or 3s, %',
+    conversion: 'Fifty-plus scores turned into hundreds, %', boundary_pct: 'Balls hit for four or six, %', dot_pct: 'Dot balls faced, %', consistency: 'Consistency score, out of 100' },
+  bowl: { bowl_sr: 'Balls per wicket', economy: 'Runs an over', dot_pct: 'Dot balls bowled, %', era_index: 'Era-adjusted output (100 = typical for the time)', bowl_avg: 'Runs per wicket', bnd_pct: 'Balls hit to the boundary, %' },
+};
+const FIND_LOW = { bat: new Set(['partner_dep', 'dot_pct']), bowl: new Set(['bowl_sr', 'economy', 'bowl_avg', 'bnd_pct']) };
+let _findAt = 0;
+function findStrip(c, d) {
+  const kind = d.kind === 'bowl' ? 'bowl' : d.kind === 'bat' ? 'bat' : null, lab = kind && FIND_FIELD[kind][d.field];
+  if (!lab) return '';
+  const src = (kind === 'bowl' ? c.bowlers : c.players) || {}, vol = kind === 'bowl' ? 'wickets' : 'runs';
+  const pool = Object.entries(src).filter(([id, p]) => p.qualified && !_isId(p.name) && typeof p[d.field] === 'number')
+    .sort((a, b) => (b[1][vol] || 0) - (a[1][vol] || 0)).slice(0, 160);
+  const me = src[d.pid]; if (!me || typeof me[d.field] !== 'number') return '';
+  if (!pool.some(([id]) => id === d.pid)) pool.push([d.pid, me]);
+  if (pool.length < 12) return '';
+  const low = FIND_LOW[kind].has(d.field), vals = pool.map(([, p]) => p[d.field]).sort((a, b) => a - b);
+  const lo = vals[Math.floor(vals.length * .02)], hi = vals[Math.ceil(vals.length * .98) - 1], med = vals[Math.floor(vals.length / 2)];
+  const span = (hi - lo) || 1, at = v => { const t = Math.max(0, Math.min(1, (v - lo) / span)); return 100 * (low ? 1 - t : t); };
+  // a simple beeswarm: dots stack upward within narrow bins
+  const bins = {}, dots = pool.filter(([id]) => id !== d.pid).map(([id, p]) => { const x = at(p[d.field]), k = Math.round(x / 1.6), n = bins[k] = (bins[k] || 0) + 1;
+    return `<i style="left:${x.toFixed(2)}%;bottom:${Math.min(n - 1, 7) * 9}px"></i>`; }).join('');
+  const better = pool.filter(([id, p]) => id !== d.pid && (low ? p[d.field] < me[d.field] : p[d.field] > me[d.field])).length;
+  const dp = Math.min(2, ((String(me[d.field]).split('.')[1]) || '').length), f = v => (+v).toFixed(dp);
+  const ends = low ? [hi, lo] : [lo, hi];
+  return `<figure class="fd-strip"><figcaption><b>${esc(lab)}</b><span>${better === 0 ? 'Best' : better === 1 ? 'One better' : `${better} better`} among ${pool.length} regulars in ${esc(compLabel(c.meta))}. Further right is better.</span></figcaption>
+    <div class="fd-swarm" role="img" aria-label="${esc(me.name)}: ${f(me[d.field])}. Middle of the pack: ${f(med)}.">${dots}
+      <span class="fd-med" style="left:${at(med).toFixed(2)}%"><em>median ${f(med)}</em></span>
+      <span class="fd-me${at(me[d.field]) > 62 ? ' r' : ''}" style="left:${at(me[d.field]).toFixed(2)}%"><em>${esc(me.name)} <b>${f(me[d.field])}</b></em></span></div>
+    <div class="fd-axis"><span>${f(ends[0])}</span><span>${f(ends[1])}</span></div></figure>`;
+}
+function findHTML(c, d, i, n) {
   const bowl = d.kind === 'bowl', person = d.kind === 'bat' || bowl;
   const p = person ? (((bowl ? c.bowlers : c.players) || {})[d.pid] || {}) : {}, name = p.name || d.name || '';
-  const tc = teamColor(_teamOf(c, d)) || 'var(--fmt)';
-  hero.classList.add('dhero-x'); hero.style.setProperty('--tc', tc);
-  hero.onclick = () => _openFind(d);
   const pic = person ? faceHTML(d.pid, name, 'xl', p.team)
     : `<span class="face xl dh-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.kind === 'venue'
       ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><rect x="10.5" y="9" width="3" height="6" rx=".5"/>' : '<path d="M12 3l7 3v5c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'}</svg></span>`;
-  hero.insertAdjacentHTML('beforeend', `<div class="dh-side">${pic}
-    <div class="dh-stat"><span class="dh-num kpi-like">${esc(d.num)}</span><span class="dh-unit">${esc(d.unit)}</span></div></div>`);
-  if (person) {
-    // the player's career line in this competition
-    const fig = (v, l) => v == null ? '' : `<span class="dh-f"><b>${typeof v === 'number' ? v.toLocaleString() : esc(v)}</b>${l}</span>`;
-    const line = bowl ? [fig(p.wickets, 'wkts'), fig(p.economy, 'econ'), fig(p.bowl_avg, 'avg'), fig(p.bowl_sr, 'SR'), fig(p.dot_pct != null ? p.dot_pct + '%' : null, 'dots')]
-      : [fig(p.innings, 'inns'), fig(p.runs, 'runs'), fig(p.avg, 'avg'), fig(p.sr, 'SR'), fig(p.fifties != null ? `${p.fifties}/${p.hundreds}` : null, '50s/100s')];
-    const who = [p.team, p.archetype].filter(Boolean).map(esc).join(' · ');
-    // one compact line: team and style, then the career numbers
-    if (line.join('')) hero.insertAdjacentHTML('beforeend', `<div class="dh-detail">${who ? `<span class="dh-who">${who}</span>` : ''}${line.join('')}</div>`);
-  }
+  const num = String(d.num ?? ''), plates = num.length <= 7
+    ? num.split('').map((ch, k) => /[0-9]/.test(ch) ? `<span class="fd-plate" style="--k:${k}">${ch}</span>` : `<span class="fd-sep">${esc(ch)}</span>`).join('')
+    : `<span class="fd-long">${esc(num)}</span>`;
+  const fig = (v, l) => v == null ? '' : `<span><b>${typeof v === 'number' ? v.toLocaleString() : esc(v)}</b> ${l}</span>`;
+  const line = !person ? [] : bowl ? [fig(p.wickets, 'wickets'), fig(p.economy, 'economy'), fig(p.bowl_avg, 'average'), fig(p.bowl_sr, 'strike rate')]
+    : [fig(p.innings, 'innings'), fig(p.runs, 'runs'), fig(p.avg, 'average'), fig(p.sr, 'strike rate')];
+  const who = [p.team, p.archetype].filter(Boolean).map(esc).join(', ');
+  const conf = d.conf ? `<span class="fd-conf fd-${d.conf.toLowerCase()}">${d.conf} confidence</span>` : '';
+  return `<div class="fd-top"><span class="fd-lbl">Discovery</span>${d.tag ? `<span class="fd-tag">${esc(d.tag)}</span>` : ''}${conf}
+      <span class="fd-count">${i + 1} of ${n}</span></div>
+    <div class="fd-main">
+      <div class="fd-copy"><h2 class="fd-head">${esc(d.head)}</h2><p class="fd-body">${d.body}</p>
+        ${line.join('') ? `<p class="fd-line">${who ? `<span class="fd-who">${who}</span>` : ''}${line.join('')}</p>` : ''}</div>
+      <div class="fd-fig">${pic}<div class="fd-num"><div class="fd-plates" aria-label="${esc(num)}">${plates}</div><div class="fd-unit">${esc(d.unit || '')}</div></div></div>
+    </div>
+    ${findStrip(c, d)}
+    <div class="fd-act"><button type="button" class="fd-open">${person ? `Open ${esc(name)}` : d.kind === 'venue' ? 'Open the ground' : 'Open the team'}</button>
+      ${n > 1 ? `<button type="button" class="fd-prev" aria-label="Previous find">Previous</button><button type="button" class="fd-next">Next find</button>` : ''}</div>`;
+}
+function heroDress(app, c) {
+  const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return;
+  const first = hero._disc; if (!first) return;
+  const picks = (_picks.length && _picks[0] === first) ? _picks : [first], n = Math.min(picks.length, 40);
+  const box = document.createElement('section'); box.className = 'find'; box.setAttribute('aria-label', 'Discovery'); box.setAttribute('aria-live', 'polite');
+  const show = i => { _findAt = (i + n) % n; const d = picks[_findAt]; box.innerHTML = findHTML(c, d, _findAt, n);
+    box.querySelector('.fd-open').onclick = () => _openFind(d);
+    const nx = box.querySelector('.fd-next'), pv = box.querySelector('.fd-prev');
+    if (nx) nx.onclick = () => { show(_findAt + 1); box.querySelector('.fd-next').focus(); };
+    if (pv) pv.onclick = () => { show(_findAt - 1); box.querySelector('.fd-prev').focus(); }; };
+  _findAt = 0; show(0); hero.replaceWith(box);
 }
 homeView = function (app) {
   _homeView(app);
@@ -1644,7 +1695,7 @@ homeView = function (app) {
   ensureHome(key, x => {
     if (!x || dataKey() !== key) { slot.remove(); return; }
     setTimeout(() => { if (dataKey() === key) ensureExtras(key, () => {}); }, 2500); // warm the full file for other views
-    { const g = glanceStrip(c, x), hero = app.querySelector('.dhero'); if (g && hero && !app.querySelector('.glance')) { hero.after(g); wireLinks(g); } }
+    { const g = glanceStrip(c, x), hero = app.querySelector('.find, .dhero'); if (g && hero && !app.querySelector('.glance')) { hero.after(g); wireLinks(g); } }
     // "Full members only" also applies here: keep performances where both sides are full members
     const fmOn = !!(state.fm && x.fm), FM = new Set(fmOn ? x.fm.teams : []);
     const keep = r => !fmOn || (FM.has(r[4]) && FM.has(r[6]));
