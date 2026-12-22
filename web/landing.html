@@ -231,8 +231,15 @@ svg{display:block}
 .band .lbl span{display:block;font:400 var(--text-xs) var(--font-body);color:var(--color-muted)}
 .split{position:relative;display:flex;height:40px;background:var(--bc-plate);overflow:hidden;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .split .def,.split .chs{display:flex;align-items:center;height:100%;font:800 var(--text-sm)/1 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap}
-.split .def{width:var(--d);background:var(--gl-gold);color:var(--bc-ink);justify-content:flex-start;padding-left:var(--space-md);transform:scaleX(var(--s,1));transform-origin:0 50%}
-.split .chs{width:var(--c);margin-left:auto;background:var(--gl-ball);color:var(--bc-ink);justify-content:flex-end;padding-right:var(--space-md);transform:scaleX(var(--s,1));transform-origin:100% 50%}
+.split .def,.split .chs{position:relative;isolation:isolate;color:var(--bc-ink)}
+/* only the colour stretches in; the count on it is never scaled, so it stays sharp */
+.split .def::before,.split .chs::before{content:"";position:absolute;inset:0;z-index:-1;transform:scaleX(var(--s,1))}
+.split .def{width:var(--d);justify-content:flex-start;padding-left:var(--space-md)}
+.split .def::before{background:var(--gl-gold);transform-origin:0 50%}
+.split .chs{width:var(--c);margin-left:auto;justify-content:flex-end;padding-right:var(--space-md)}
+.split .chs::before{background:var(--gl-ball);transform-origin:100% 50%}
+.split{--o:clamp(0,(var(--s,1) - .75) * 4,1)}
+.split .def,.split .chs{color:color-mix(in srgb,var(--bc-ink) calc(var(--o) * 100%),transparent)}
 .band .n{font-size:var(--text-sm);color:var(--color-muted);text-align:right;font-variant-numeric:tabular-nums}
 .chase-key{display:flex;gap:var(--space-lg);font-size:var(--text-sm);color:var(--color-muted);margin-top:var(--space-xs)}
 .chase-key b{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:var(--space-xs);background:var(--gl-gold)}
