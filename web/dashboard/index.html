@@ -20,11 +20,11 @@
 <meta name="twitter:description" content="Search any player across 49 competitions, compare them, find who should bowl to whom, and explore matches ball by ball."/>
 <meta name="twitter:image" content="https://cricket-intelligence-lab.vercel.app/og.png"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<meta name="theme-color" content="#0f0e12"/>
+<meta name="theme-color" content="#1a1222"/>
 <meta name="description" content="Ball-by-ball cricket analytics across 49 competitions: players, matchups, win probability, records and live scores."/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Hepta+Slab:wght@700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
  :root{--mono:'Overpass Mono',ui-monospace,monospace}
  *{box-sizing:border-box}
@@ -919,7 +919,7 @@ header .cmd:focus-within{border-color:var(--accent2)!important;box-shadow:0 0 0 
 /* ---------- cricket identity ---------- */
 /* each format has its own colour: T20 red-pink, ODI green, Test cream */
 body{--fmt:var(--accent)}
-body[data-fmt="t20"]{--fmt:var(--neg)}
+body[data-fmt="t20"]{--fmt:var(--violet)}
 body[data-fmt="odi"]{--fmt:var(--pos)}
 body[data-fmt="test"]{--fmt:var(--six)}
 .fmtb{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font:800 9.5px/1 var(--mono);letter-spacing:.06em;
@@ -1287,30 +1287,30 @@ body{--fmt-text:color-mix(in srgb,var(--fmt) 72%,var(--ink))}
 
 /* ==========================================================================================
    Scorebook redesign layer. Hallmark · theme: custom · redesign: restyle (the dashboard keeps its views, wiring and layout)
-   idea: "ball and floodlights: a night ground, floodlight amber for what you are looking at, ball-leather red for the one action, ivory figures, a pen colour per series"
-   paper: oklch(16% 0.012 300) · accent: oklch(81% 0.15 78) · display: Hepta Slab · body: Archivo · figures: Overpass Mono
-   modes: dark (floodlit, the default) + light (daylight, a cream scorebook page)
+   idea: "a pink-ball Test at dusk: plum night, cream figures, gold for what you are looking at, pink leather for the series that leads"
+   paper: #1a1222 · accent: #f0c25a · display: Fraunces · body: Archivo · figures: Overpass Mono
+   modes: dark (dusk, the default) + light (daylight, a cream scorebook page)
    ========================================================================================== */
 :root{
-  --base:oklch(16% .012 300);--panel:oklch(19% .013 300);--panel2:oklch(22% .015 300);--panel3:oklch(25.5% .017 300);
-  --hair:oklch(27% .014 300);--hair2:oklch(36% .018 300);
-  --ink:oklch(95% .016 85);--muted:oklch(85% .016 85);--dim:oklch(72% .016 85);
-  --accent:oklch(81% .15 78);--accent2:oklch(81% .15 78);--accent-ink:oklch(17% .02 300);
-  --ball:oklch(53% .2 28);--ball-ink:oklch(97% .012 85);
-  --violet:oklch(70% .16 295);--teal:oklch(75% .12 235);--six:oklch(81% .15 78);--amber:oklch(81% .15 78);--gold:oklch(81% .15 78);
-  --pos:oklch(75% .12 235);--neg:oklch(66% .2 28);--wk:oklch(70% .16 295);
+  --base:#1a1222;--panel:#21172b;--panel2:#2a1f36;--panel3:#33263f;
+  --hair:#352842;--hair2:#55445f;
+  --ink:#f5ece0;--muted:#ddd0cf;--dim:#b5a3b6;
+  --accent:#f0c25a;--accent2:#f0c25a;--accent-ink:#1a1222;
+  --ball:#f5ece0;--ball-ink:#1a1222;
+  --violet:#e86ca0;--teal:#4fa3c7;--six:#f0c25a;--amber:#f0c25a;--gold:#f0c25a;
+  --pos:#5fa8e0;--neg:#e0605a;--wk:#e86ca0;
   color-scheme:dark;
-  --body:'Archivo',ui-sans-serif,system-ui,sans-serif;--display:'Hepta Slab',ui-serif,Georgia,serif;--mono:'Overpass Mono',ui-monospace,monospace;
+  --body:'Archivo',ui-sans-serif,system-ui,sans-serif;--display:'Fraunces',ui-serif,Georgia,serif;--mono:'Overpass Mono',ui-monospace,monospace;
   --ease-out:cubic-bezier(.16,1,.3,1);--dur-short:220ms;--dur-long:420ms;
 }
 html[data-mode="light"]{
-  --base:oklch(96.5% .013 85);--panel:oklch(98.5% .008 85);--panel2:oklch(94% .015 85);--panel3:oklch(90.5% .018 85);
-  --hair:oklch(88% .018 85);--hair2:oklch(78% .022 85);
-  --ink:oklch(20% .02 300);--muted:oklch(34% .02 300);--dim:oklch(45% .02 300);
-  --accent:oklch(52% .15 55);--accent2:oklch(52% .15 55);--accent-ink:oklch(98% .01 85);
-  --ball:oklch(50% .2 28);--ball-ink:oklch(98% .01 85);
-  --violet:oklch(50% .19 295);--teal:oklch(50% .13 240);--six:oklch(58% .15 60);--amber:oklch(58% .15 60);--gold:oklch(58% .15 60);
-  --pos:oklch(50% .13 240);--neg:oklch(52% .21 28);--wk:oklch(50% .19 295);
+  --base:#f6efe4;--panel:#fbf7f0;--panel2:#efe5d6;--panel3:#e6d9c6;
+  --hair:#ddd0bd;--hair2:#a8977f;
+  --ink:#211726;--muted:#40334a;--dim:#64566c;
+  --accent:#8a5a00;--accent2:#8a5a00;--accent-ink:#fff8ec;
+  --ball:#211726;--ball-ink:#f6efe4;
+  --violet:#b03a72;--teal:#2f6f8f;--six:#8a5a00;--amber:#8a5a00;--gold:#8a5a00;
+  --pos:#2f62a8;--neg:#b8322b;--wk:#b03a72;
   color-scheme:light;
 }
 html,body{overflow-x:clip}
@@ -1319,13 +1319,13 @@ body,body[data-bg]{background:var(--base)!important;color:var(--ink);font-family
 body[data-bg] header,header{background:var(--base)!important;border-bottom:1px solid var(--hair)!important;box-shadow:none!important}
 
 /* ---- type: slab heads, Archivo body, figures in the scorer's mono or the slab ---- */
-#app h1,#app h2,.sechead,.dh-head,.trh,.dt,.ccard h3,.sr-hero h2{font-family:var(--display)!important;font-weight:700!important;letter-spacing:-.005em}
+#app h1,#app h2,.sechead,.dh-head,.trh,.dt,.ccard h3,.sr-hero h2{font-family:var(--display)!important;font-weight:600!important;letter-spacing:-.005em}
 #app .panel>h2{font-size:17px!important;line-height:1.25}
 .sechead{font-size:22px!important;margin-top:36px!important}
 .dh-kic{display:none!important}
 .dh-lbl{font:700 13px/1.3 var(--body)!important;color:var(--accent)!important}
 .dh-head{font-size:clamp(26px,2.4vw,36px)!important;line-height:1.12!important;letter-spacing:-.015em!important;max-width:28ch}
-.gl-v,.hx-big,.kpi-like,.kpi .v,.dh-n,.dh-num{font-family:var(--display)!important;font-weight:700!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.gl-v,.hx-big,.kpi-like,.kpi .v,.dh-n,.dh-num{font-family:var(--display)!important;font-weight:600!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
 .num,td.n,.n{font-variant-numeric:tabular-nums}
 /* ---- surfaces: ruled sheets, hairlines, no glow and no shadow ---- */
 .panel{background:var(--panel)!important;border:1px solid var(--hair)!important;border-radius:4px!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -1384,22 +1384,22 @@ header::after{display:none!important}
 /* chart neutrals written as attributes in the view code follow the mode */
 svg [fill="#ECEDEE" i],svg [fill="#fff" i],svg [fill="#FFF" i],svg [fill="#D7E0EC" i]{fill:var(--ink)}
 svg [stroke="#ECEDEE" i],svg [stroke="#fff" i],svg [stroke="#FFF" i],svg [stroke="#D7E0EC" i]{stroke:var(--ink)}
-svg [fill="#B4B7BE" i]{fill:var(--muted)}
-svg [stroke="#B4B7BE" i]{stroke:var(--muted)}
-svg [fill="#8B8E96" i],svg [fill="#A0A3AC" i],svg [fill="#9AA0A8" i],svg [fill="#888" i],svg [fill="#aaa" i],svg [fill="#7a7f8c" i]{fill:var(--dim)}
-svg [stroke="#8B8E96" i],svg [stroke="#A0A3AC" i],svg [stroke="#9AA0A8" i],svg [stroke="#888" i],svg [stroke="#aaa" i],svg [stroke="#7a7f8c" i]{stroke:var(--dim)}
-svg [fill="#33363E" i],svg [fill="#5a5d66" i],svg [fill="#2E3138" i],svg [fill="#4A4D56" i]{fill:var(--hair2)}
-svg [stroke="#33363E" i],svg [stroke="#5a5d66" i],svg [stroke="#2E3138" i],svg [stroke="#4A4D56" i]{stroke:var(--hair2)}
-svg [fill="#26282E" i],svg [fill="#1D2026" i],svg [fill="#22252B" i]{fill:var(--hair)}
-svg [stroke="#26282E" i],svg [stroke="#1D2026" i],svg [stroke="#22252B" i]{stroke:var(--hair)}
-svg [fill="#16181D" i],svg [fill="#121317" i]{fill:var(--panel)}
-svg [stroke="#16181D" i],svg [stroke="#121317" i]{stroke:var(--panel)}
+svg [fill="#BCAFC0" i]{fill:var(--muted)}
+svg [stroke="#BCAFC0" i]{stroke:var(--muted)}
+svg [fill="#978BA0" i],svg [fill="#A898AC" i],svg [fill="#9AA0A8" i],svg [fill="#888" i],svg [fill="#aaa" i],svg [fill="#7a7f8c" i]{fill:var(--dim)}
+svg [stroke="#978BA0" i],svg [stroke="#A898AC" i],svg [stroke="#9AA0A8" i],svg [stroke="#888" i],svg [stroke="#aaa" i],svg [stroke="#7a7f8c" i]{stroke:var(--dim)}
+svg [fill="#3D3048" i],svg [fill="#5E5068" i],svg [fill="#3A2E45" i],svg [fill="#4A4D56" i]{fill:var(--hair2)}
+svg [stroke="#3D3048" i],svg [stroke="#5E5068" i],svg [stroke="#3A2E45" i],svg [stroke="#4A4D56" i]{stroke:var(--hair2)}
+svg [fill="#26282E" i],svg [fill="#241A2E" i],svg [fill="#2A1F36" i]{fill:var(--hair)}
+svg [stroke="#26282E" i],svg [stroke="#241A2E" i],svg [stroke="#2A1F36" i]{stroke:var(--hair)}
+svg [fill="#1D1426" i],svg [fill="#150E1B" i]{fill:var(--panel)}
+svg [stroke="#1D1426" i],svg [stroke="#150E1B" i]{stroke:var(--panel)}
 svg text{font-family:var(--mono)}
 </style>
 </head>
 <body><script>try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}document.body.dataset.bg='book'</script><div class="bgglow" aria-hidden="true"></div>
 <svg class="pitchbg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <g fill="none" stroke="#B4B7BE" stroke-width="1">
+ <g fill="none" stroke="#BCAFC0" stroke-width="1">
   <ellipse cx="870" cy="250" rx="70" ry="52"/><ellipse cx="868" cy="248" rx="135" ry="100"/>
   <ellipse cx="872" cy="252" rx="205" ry="150"/><ellipse cx="866" cy="246" rx="280" ry="205"/>
   <ellipse cx="874" cy="254" rx="360" ry="262"/><ellipse cx="864" cy="248" rx="448" ry="322"/>
@@ -1484,12 +1484,12 @@ function ensureRest(key,cb){
   s.onload=done;s.onerror=done;document.head.appendChild(s);
 }
 
-const ARCH_COLOR={Anchor:"#E8932E",Accumulator:"#8E6BF0",Aggressor:"#D6322B",Finisher:"#3A9AD9",Rotator:"#8A8FA8"};
+const ARCH_COLOR={Anchor:"#E8A93A",Accumulator:"#E86CA0",Aggressor:"#9B86E0",Finisher:"#4FA3C7",Rotator:"#9A8CA6"};
 const CRED_NOTE='Rate-stat boards rank by the value shown. A format-aware minimum-ball qualifier (noted above) is applied first, so two-ball wonders are excluded while the order matches the displayed number.';
 const HOME_NOTE='Boards here rank by a confidence-adjusted score: a player with fewer balls in a given situation is pulled toward the field average. The number shown is the raw value, so the order can differ from it. Rate stats also need a minimum number of balls to qualify.';
 const SHRINK_TIP='Ranked by a confidence-adjusted score, not the raw number shown. A player with fewer balls in this situation gets pulled toward the field average, so a small sample can rank below a bigger sample with a higher raw number - this keeps small-sample flukes from topping the list.';
 const infoIcon=(t)=>`<span class="infoi" title="${esc(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.7" r="0.6" fill="currentColor" stroke="none"/></svg></span>`;
-const FMT_COLOR={t20:"#D6322B",odi:"#E8932E",test:"#C9A227"};
+const FMT_COLOR={t20:"#9B86E0",odi:"#E8A93A",test:"#C9A978"};
 const METRICS=[["avg","Average"],["sr","Strike Rate"],["boundary_pct","Boundary %"],["dot_pct","Dot %"],
  ["rps","Runs/Scoring Shot"],["boundary_dep","Boundary Dependency %"],["consistency","Consistency"],
  ["conversion","Conversion %"],["runs","Runs"],["balls","Balls Faced"],["sixes","Sixes"],
@@ -1895,7 +1895,7 @@ function donut(dist){
     const xi1=cx+ir*Math.cos(b),yi1=cy+ir*Math.sin(b),xi2=cx+ir*Math.cos(a),yi2=cy+ir*Math.sin(a);
     const large=ang>Math.PI?1:0;
     svg+=`<path d="M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${xi1},${yi1} A${ir},${ir} 0 ${large} 0 ${xi2},${yi2} Z" fill="${ARCH_COLOR[k]||'#888'}"/>`;a=b;});
-  svg+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#ECEDEE" font-size="15" font-weight="700" font-family="var(--mono)">${total}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" fill="#B4B7BE" font-size="10">rated</text></svg>`;
+  svg+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#ECEDEE" font-size="15" font-weight="700" font-family="var(--mono)">${total}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" fill="#BCAFC0" font-size="10">rated</text></svg>`;
   return `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:4px">${svg}<div class="legend" style="justify-content:center">${entries.map(([k,v])=>`<span><span class="sw" style="background:${ARCH_COLOR[k]||'#888'}"></span>${k} ${v}</span>`).join('')}</div></div>`;
 }
 
@@ -2008,7 +2008,7 @@ function playerView(pid){
   const g2=$(`<div class="grid bento" style="margin-top:13px"></div>`);
   const axes=[["avg","Avg"],["sr","SR"],["boundary_pct","Bnd%"],["dot_pct","Dot%"],["consistency","Cons"],["conversion","Conv"]];
   if(p.pct){
-    g2.appendChild($(`<div class="panel s5 pcol"><h2>Percentile profile <span class="r">vs ${c.meta.n_qual_bat} rated batters</span></h2><div class="pmid">${radar([p],axes,["#E8932E"])}</div></div>`));
+    g2.appendChild($(`<div class="panel s5 pcol"><h2>Percentile profile <span class="r">vs ${c.meta.n_qual_bat} rated batters</span></h2><div class="pmid">${radar([p],axes,["#E8A93A"])}</div></div>`));
     const pcOrder=[["avg","Average"],["sr","Strike Rate"],["boundary_pct","Boundary %"],["dot_pct","Dot % (inv)"],["consistency","Consistency"],["conversion","Conversion"],["rps","Runs/Scoring"]];
     g2.appendChild($(`<div class="panel s7 pcol"><h2>Percentile ranks</h2><div class="pmid">${pcOrder.filter(o=>p.pct[o[0]]!=null).map(o=>`<div class="pctrow"><span class="k">${o[1]}</span><span class="bar"><span style="width:${Math.max(2,p.pct[o[0]])}%;background:${pctColor(p.pct[o[0]])}"></span></span><span class="v num">${p.pct[o[0]].toFixed(0)}</span></div>`).join('')}</div></div>`));
   } else {
@@ -2064,7 +2064,7 @@ function compareView(app){
   const nameOf=i=>c.players[i]?c.players[i].name:'';
   const picker=$(`<div class="panel"><div class="row" style="gap:10px;flex-wrap:wrap">${[0,1,2,3].map(s=>`<div class="swrap2 ac" data-s="${s}" style="position:relative;flex:1;min-width:150px"><input class="cmpq" placeholder="Search player ${s+1}…" autocomplete="off" value="${esc(picked[s]?nameOf(picked[s]):'')}"/><div class="aclist" style="display:none"></div></div>`).join('')}</div></div>`);app.appendChild(picker);
   const out=$(`<div style="margin-top:13px"></div>`);app.appendChild(out);
-  const cols=["#E8932E","#E8932E","#3A9AD9","#D6322B"];
+  const cols=["#E8A93A","#E86CA0","#4FA3C7","#9B86E0"];
   function draw(){const ids=picked.filter(Boolean);
     if(!ids.length){out.innerHTML='<p class="note">Select players.</p>';return;}
     const sn=i=>esc((c.players[i].name.split(' ').slice(-1)[0])||c.players[i].name);
@@ -2097,7 +2097,7 @@ function radar(players,axes,cols){
   const N=axes.length,cx=150,cy=145,R=108,ang=i=>(-Math.PI/2)+i*2*Math.PI/N;
   let svg=`<svg viewBox="0 0 300 290" width="100%" style="max-width:330px">`;
   for(let g=1;g<=4;g++){let pts='';for(let i=0;i<N;i++){const r=R*g/4;pts+=`${cx+r*Math.cos(ang(i))},${cy+r*Math.sin(ang(i))} `;}svg+=`<polygon points="${pts}" fill="none" stroke="#26282E"/>`;}
-  for(let i=0;i<N;i++){svg+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(ang(i))}" y2="${cy+R*Math.sin(ang(i))}" stroke="#26282E"/><text x="${cx+(R+15)*Math.cos(ang(i))}" y="${cy+(R+15)*Math.sin(ang(i))}" fill="#B4B7BE" font-size="9.5" text-anchor="middle">${axes[i][1]}</text>`;}
+  for(let i=0;i<N;i++){svg+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(ang(i))}" y2="${cy+R*Math.sin(ang(i))}" stroke="#26282E"/><text x="${cx+(R+15)*Math.cos(ang(i))}" y="${cy+(R+15)*Math.sin(ang(i))}" fill="#BCAFC0" font-size="9.5" text-anchor="middle">${axes[i][1]}</text>`;}
   players.forEach((p,pi)=>{let pts='';for(let i=0;i<N;i++){const v=(p.pct&&p.pct[axes[i][0]]!=null?p.pct[axes[i][0]]:50)/100;pts+=`${cx+R*v*Math.cos(ang(i))},${cy+R*v*Math.sin(ang(i))} `;}svg+=`<polygon points="${pts}" fill="${cols[pi]}22" stroke="${cols[pi]}" stroke-width="2"/>`;});
   return svg+`</svg><div class="legend">${players.map((p,i)=>`<span><span class="sw" style="background:${cols[i]}"></span>${esc(p.name)}</span>`).join('')}</div>`;
 }
@@ -2238,10 +2238,10 @@ function niceTicks(lo,hi,n){
 }
 function _tickFmt(v){return Math.abs(v)>=1000?(v/1000).toFixed(v%1000?1:0)+'k':(Math.round(v*10)/10).toString();}
 function axisTicksSVG(sx,sy,xr,yr,box,o){
-  o=o||{};const [x0,y0,x1,y1]=box,fs=o.fs||9,col='#A0A3AC',grid=o.grid!==false;
+  o=o||{};const [x0,y0,x1,y1]=box,fs=o.fs||9,col='#A898AC',grid=o.grid!==false;
   let s='';
-  if(xr)niceTicks(xr[0],xr[1],o.nx||5).forEach(v=>{const x=sx(v);s+=(grid?`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="#1D2026"/>`:'')+`<text x="${x.toFixed(1)}" y="${y1+12}" text-anchor="middle" fill="${col}" font-size="${fs}">${_tickFmt(v)}</text>`;});
-  if(yr)niceTicks(yr[0],yr[1],o.ny||4).forEach(v=>{const y=sy(v);s+=(grid?`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#1D2026"/>`:'')+`<text x="${x0-5}" y="${(y+3).toFixed(1)}" text-anchor="end" fill="${col}" font-size="${fs}">${_tickFmt(v)}</text>`;});
+  if(xr)niceTicks(xr[0],xr[1],o.nx||5).forEach(v=>{const x=sx(v);s+=(grid?`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="#241A2E"/>`:'')+`<text x="${x.toFixed(1)}" y="${y1+12}" text-anchor="middle" fill="${col}" font-size="${fs}">${_tickFmt(v)}</text>`;});
+  if(yr)niceTicks(yr[0],yr[1],o.ny||4).forEach(v=>{const y=sy(v);s+=(grid?`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#241A2E"/>`:'')+`<text x="${x0-5}" y="${(y+3).toFixed(1)}" text-anchor="end" fill="${col}" font-size="${fs}">${_tickFmt(v)}</text>`;});
   return s;
 }
 function scatter(pts,slope,inter,colmode,xl,yl){
@@ -2250,10 +2250,10 @@ function scatter(pts,slope,inter,colmode,xl,yl){
   const sx=x=>pad+(x-xmin)/((xmax-xmin)||1)*(W-2*pad),sy=y=>H-pad-(y-ymin)/((ymax-ymin)||1)*(H-2*pad);
   let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(yl)} against ${esc(xl)}, ${pts.length} players">`;
   svg+=axisTicksSVG(sx,sy,[xmin,xmax],[ymin,ymax],[pad,pad,W-pad,H-pad],{fs:10});
-  svg+=`<line x1="${sx(xmin)}" y1="${sy(slope*xmin+inter)}" x2="${sx(xmax)}" y2="${sy(slope*xmax+inter)}" stroke="#E8932E" stroke-dasharray="5 4" opacity=".7"/>`;
-  pts.forEach(p=>{const fill=colmode==='flag'?(p.flag?'#D6322B':'#2E3138'):(ARCH_COLOR[p.arch]||'#E8932E');
+  svg+=`<line x1="${sx(xmin)}" y1="${sy(slope*xmin+inter)}" x2="${sx(xmax)}" y2="${sy(slope*xmax+inter)}" stroke="#E8A93A" stroke-dasharray="5 4" opacity=".7"/>`;
+  pts.forEach(p=>{const fill=colmode==='flag'?(p.flag?'#9B86E0':'#3A2E45'):(ARCH_COLOR[p.arch]||'#E8A93A');
     svg+=`<circle class="scatter-pt" cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.flag?5.5:3.6}" fill="${fill}" opacity="${p.flag?1:.72}" data-n="${esc(p.name).replace(/"/g,'')}" data-x="${p.x}" data-y="${p.y}" data-z="${p.z}" data-pid="${p.pid}"/>`;});
-  svg+=`<text x="${W/2}" y="${H-6}" fill="#B4B7BE" font-size="11" text-anchor="middle">${xl}</text><text x="11" y="${H/2}" fill="#B4B7BE" font-size="11" text-anchor="middle" transform="rotate(-90 11 ${H/2})">${yl}</text></svg>`;
+  svg+=`<text x="${W/2}" y="${H-6}" fill="#BCAFC0" font-size="11" text-anchor="middle">${xl}</text><text x="11" y="${H/2}" fill="#BCAFC0" font-size="11" text-anchor="middle" transform="rotate(-90 11 ${H/2})">${yl}</text></svg>`;
   const el=$(`<div>${svg}</div>`);
   el.querySelectorAll('.scatter-pt').forEach(ci=>{ci.onmousemove=e=>showTip(`<b>${ci.dataset.n}</b><br>${xl}: ${ci.dataset.x}<br>${yl}: ${ci.dataset.y}<br>resid ${ci.dataset.z}σ`,e.clientX,e.clientY);ci.onmouseleave=hideTip;ci.onclick=()=>{state.player=ci.dataset.pid;render();};});
   return el;
@@ -2645,12 +2645,12 @@ function scatterSVG(c){
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
   const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
   const X=v=>pad+(v-xmin)/((xmax-xmin)||1)*(W-2*pad),Y=v=>H-pad-(v-ymin)/((ymax-ymin)||1)*(H-2*pad);
-  const dots=pts.map(p=>{const fl=p.flag;return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${fl?4.4:2.3}" fill="${fl?'#D6322B':'#E8932E'}" fill-opacity="${fl?0.95:0.38}" ${p.pid?`class="spt" data-pid="${p.pid}"`:''}><title>${esc(p.name)} - avg ${p.x}, SR ${p.y}</title></circle>`;}).join('');
+  const dots=pts.map(p=>{const fl=p.flag;return `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${fl?4.4:2.3}" fill="${fl?'#9B86E0':'#E8A93A'}" fill-opacity="${fl?0.95:0.38}" ${p.pid?`class="spt" data-pid="${p.pid}"`:''}><title>${esc(p.name)} - avg ${p.x}, SR ${p.y}</title></circle>`;}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${axisTicksSVG(X,Y,[xmin,xmax],[ymin,ymax],[pad,pad,W-pad,H-pad])}
-    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#33363E"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#33363E"/>
-    <text x="${W/2}" y="${H-4}" text-anchor="middle" fill="#8B8E96" font-size="10">Average →</text>
-    <text x="10" y="${H/2}" transform="rotate(-90 10 ${H/2})" text-anchor="middle" fill="#8B8E96" font-size="10">Strike rate →</text>
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#3D3048"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#3D3048"/>
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" fill="#978BA0" font-size="10">Average →</text>
+    <text x="10" y="${H/2}" transform="rotate(-90 10 ${H/2})" text-anchor="middle" fill="#978BA0" font-size="10">Strike rate →</text>
     ${dots}</svg>`;
 }
 function galaxySVG(c){
@@ -2662,9 +2662,9 @@ function galaxySVG(c){
   const leg=Object.keys(ARCH_COLOR).map(k=>`<span><span class="sw" style="background:${ARCH_COLOR[k]}"></span>${k}</span>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
     ${axisTicksSVG(X,Y,[0,100],[0,100],[pad,pad,W-pad,H-pad],{nx:4,ny:4})}
-    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#33363E"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#33363E"/>
-    <text x="${W/2}" y="${H-4}" text-anchor="middle" fill="#8B8E96" font-size="10">Strike-rate percentile →</text>
-    <text x="10" y="${H/2}" transform="rotate(-90 10 ${H/2})" text-anchor="middle" fill="#8B8E96" font-size="10">Average percentile →</text>
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#3D3048"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#3D3048"/>
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" fill="#978BA0" font-size="10">Strike-rate percentile →</text>
+    <text x="10" y="${H/2}" transform="rotate(-90 10 ${H/2})" text-anchor="middle" fill="#978BA0" font-size="10">Average percentile →</text>
     ${dots}</svg><div class="legend" style="margin-top:8px">${leg}</div>`;
 }
 function wireSpt(root){root.querySelectorAll('.spt').forEach(e=>{const id=e.getAttribute('data-pid');if(id){e.style.cursor='pointer';e.onclick=()=>{state.player=id;render();};}});}
@@ -2734,10 +2734,10 @@ function _egoNet(c,pid){
   let edges='',nodes='';
   sims.forEach((s,i)=>{const a=(i/sims.length)*2*Math.PI-Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
     const t=(s.score-smin)/((smax-smin)||1),wdt=(1.2+t*3).toFixed(1);
-    edges+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E8932E" stroke-opacity="${(0.25+t*0.5).toFixed(2)}" stroke-width="${wdt}"/>`;
-    const col=ARCH_COLOR[(P[s.pid]||{}).archetype]||'#E8932E';
-    nodes+=`<g class="netn" data-pid="${s.pid}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${col}" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+30).toFixed(1)}" text-anchor="middle" fill="#ECEDEE" font-size="10.5" font-weight="600">${esc(s.name)}</text><text x="${x.toFixed(1)}" y="${(y+42).toFixed(1)}" text-anchor="middle" fill="#A0A3AC" font-size="9.5">${Math.round(s.score*100)}% similar</text></g>`;});
-  const fcol=ARCH_COLOR[focal.archetype]||'#E8932E';
+    edges+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E8A93A" stroke-opacity="${(0.25+t*0.5).toFixed(2)}" stroke-width="${wdt}"/>`;
+    const col=ARCH_COLOR[(P[s.pid]||{}).archetype]||'#E8A93A';
+    nodes+=`<g class="netn" data-pid="${s.pid}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${col}" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+30).toFixed(1)}" text-anchor="middle" fill="#ECEDEE" font-size="10.5" font-weight="600">${esc(s.name)}</text><text x="${x.toFixed(1)}" y="${(y+42).toFixed(1)}" text-anchor="middle" fill="#A898AC" font-size="9.5">${Math.round(s.score*100)}% similar</text></g>`;});
+  const fcol=ARCH_COLOR[focal.archetype]||'#E8A93A';
   nodes+=`<g><circle cx="${cx}" cy="${cy}" r="30" fill="${fcol}"/><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#fff" stroke-opacity=".5"/><text x="${cx}" y="${cy+50}" text-anchor="middle" fill="#fff" font-size="13" font-weight="760">${esc(focal.name)}</text></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${edges}${nodes}</svg>`;
 }
@@ -2802,18 +2802,18 @@ function careerSVG(years,metric){
   const pool=elig.length?elig:years,peak=pool.reduce((a,b)=>val(b)>val(a)?b:a,pool[0]);
   const cy=v=>H-pad-(v/mx)*(H-2*pad-14),cx=i=>pad+i*gap+gap/2;
   const tip=y=>`${y.year}: ${y.runs} runs in ${y.inns} inns · avg ${y.avg} · SR ${y.sr} · ${y.balls} balls`;
-  const lab=(y,i)=>n<=24?`<text x="${cx(i).toFixed(1)}" y="${H-pad+13}" text-anchor="middle" fill="#8B8E96" font-size="8.5">'${String(y.year).slice(2)}</text>`:'';
+  const lab=(y,i)=>n<=24?`<text x="${cx(i).toFixed(1)}" y="${H-pad+13}" text-anchor="middle" fill="#978BA0" font-size="8.5">'${String(y.year).slice(2)}</text>`:'';
   let marks;
   if(M.bar){
     marks=years.map((y,i)=>{const x=cx(i)-bw/2,h=(val(y)/mx)*(H-2*pad-14),pk=y.year===peak.year;
-      return `<g><rect x="${x.toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="2" fill="${pk?'#3A9AD9':'#E8932E'}" fill-opacity="${pk?1:0.8}"><title>${tip(y)}</title></rect>${lab(y,i)}</g>`;}).join('');
+      return `<g><rect x="${x.toFixed(1)}" y="${(H-pad-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="2" fill="${pk?'#4FA3C7':'#E8A93A'}" fill-opacity="${pk?1:0.8}"><title>${tip(y)}</title></rect>${lab(y,i)}</g>`;}).join('');
   }else{
     const pts=years.map((y,i)=>`${cx(i).toFixed(1)},${cy(val(y)).toFixed(1)}`).join(' ');
-    marks=`<polyline points="${pts}" fill="none" stroke="#E8932E" stroke-width="2" stroke-opacity=".8"/>`+
+    marks=`<polyline points="${pts}" fill="none" stroke="#E8A93A" stroke-width="2" stroke-opacity=".8"/>`+
       years.map((y,i)=>{const pk=y.year===peak.year,small=(y.balls||0)<60;
-        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk?5:3.6}" fill="${pk?'#3A9AD9':small?'#22252B':'#E8932E'}" stroke="#E8932E" stroke-width="${small?1.2:0}"><title>${tip(y)}${small?' (small sample)':''}</title></circle>${lab(y,i)}</g>`;}).join('');
+        return `<g><circle cx="${cx(i).toFixed(1)}" cy="${cy(val(y)).toFixed(1)}" r="${pk?5:3.6}" fill="${pk?'#4FA3C7':small?'#2A1F36':'#E8A93A'}" stroke="#E8A93A" stroke-width="${small?1.2:0}"><title>${tip(y)}${small?' (small sample)':''}</title></circle>${lab(y,i)}</g>`;}).join('');
   }
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${M.lab} per year, peak ${peak.year}">${axisTicksSVG(null,cy,null,[0,mx],[pad,pad,W-pad,H-pad],{ny:3})}<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#33363E"/>${marks}<text x="${pad}" y="18" fill="#B4B7BE" font-size="10">Peak ${peak.year}: ${val(peak)} ${M.unit}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="${M.lab} per year, peak ${peak.year}">${axisTicksSVG(null,cy,null,[0,mx],[pad,pad,W-pad,H-pad],{ny:3})}<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#3D3048"/>${marks}<text x="${pad}" y="18" fill="#BCAFC0" font-size="10">Peak ${peak.year}: ${val(peak)} ${M.unit}</text></svg>`;
 }
 function mountCareer(app,pid){
   const w=app.firstElementChild;if(!w)return;
