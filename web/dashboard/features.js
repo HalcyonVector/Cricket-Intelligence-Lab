@@ -1644,38 +1644,40 @@ function findStrip(c, d) {
   const span = (hi - lo) || 1, at = v => { const t = Math.max(0, Math.min(1, (v - lo) / span)); return 100 * (low ? 1 - t : t); };
   // a simple beeswarm: dots stack upward within narrow bins
   const bins = {}, dots = pool.filter(([id]) => id !== d.pid).map(([id, p]) => { const x = at(p[d.field]), k = Math.round(x / 1.6), n = bins[k] = (bins[k] || 0) + 1;
-    return `<i style="left:${x.toFixed(2)}%;bottom:${Math.min(n - 1, 3) * 6}px"></i>`; }).join('');
+    return `<i style="left:${x.toFixed(2)}%;bottom:${Math.min(n - 1, 7) * 9}px"></i>`; }).join('');
   const better = pool.filter(([id, p]) => id !== d.pid && (low ? p[d.field] < me[d.field] : p[d.field] > me[d.field])).length;
   const dp = Math.min(2, ((String(me[d.field]).split('.')[1]) || '').length), f = v => (+v).toFixed(dp);
   const ends = low ? [hi, lo] : [lo, hi];
-  return `<figure class="fd-strip"><figcaption><b>${esc(lab)}</b>: ${better === 0 ? 'best' : better === 1 ? 'one better' : `${better} better`} among ${pool.length} regulars, further right is better</figcaption>
+  return `<figure class="fd-strip"><figcaption><b>${esc(lab)}</b><span>${better === 0 ? 'Best' : better === 1 ? 'One better' : `${better} better`} among ${pool.length} regulars in ${esc(compLabel(c.meta))}. Further right is better.</span></figcaption>
     <div class="fd-swarm" role="img" aria-label="${esc(me.name)}: ${f(me[d.field])}. Middle of the pack: ${f(med)}.">${dots}
-      <span class="fd-med" style="left:${at(med).toFixed(2)}%"></span>
+      <span class="fd-med" style="left:${at(med).toFixed(2)}%"><em>median ${f(med)}</em></span>
       <span class="fd-me${at(me[d.field]) > 62 ? ' r' : ''}" style="left:${at(me[d.field]).toFixed(2)}%"><em>${esc(me.name)} <b>${f(me[d.field])}</b></em></span></div>
-    </figure>`;
+    <div class="fd-axis"><span>${f(ends[0])}</span><span>${f(ends[1])}</span></div></figure>`;
 }
 function findHTML(c, d, i, n) {
   const bowl = d.kind === 'bowl', person = d.kind === 'bat' || bowl;
   const p = person ? (((bowl ? c.bowlers : c.players) || {})[d.pid] || {}) : {}, name = p.name || d.name || '';
-  const pic = person ? faceHTML(d.pid, name, 'lg', p.team)
-    : `<span class="face lg dh-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.kind === 'venue'
+  const pic = person ? faceHTML(d.pid, name, 'xl', p.team)
+    : `<span class="face xl dh-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.kind === 'venue'
       ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><rect x="10.5" y="9" width="3" height="6" rx=".5"/>' : '<path d="M12 3l7 3v5c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'}</svg></span>`;
   const num = String(d.num ?? ''), plates = num.length <= 7
     ? num.split('').map((ch, k) => /[0-9]/.test(ch) ? `<span class="fd-plate" style="--k:${k}">${ch}</span>` : `<span class="fd-sep">${esc(ch)}</span>`).join('')
     : `<span class="fd-long">${esc(num)}</span>`;
+  const fig = (v, l) => v == null ? '' : `<span><b>${typeof v === 'number' ? v.toLocaleString() : esc(v)}</b> ${l}</span>`;
+  const line = !person ? [] : bowl ? [fig(p.wickets, 'wickets'), fig(p.economy, 'economy'), fig(p.bowl_avg, 'average'), fig(p.bowl_sr, 'strike rate')]
+    : [fig(p.innings, 'innings'), fig(p.runs, 'runs'), fig(p.avg, 'average'), fig(p.sr, 'strike rate')];
+  const who = [p.team, p.archetype].filter(Boolean).map(esc).join(', ');
   const conf = d.conf ? `<span class="fd-conf fd-${d.conf.toLowerCase()}">${d.conf} confidence</span>` : '';
-  const arrow = dir => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg>`;
-  return `${pic}
-    <div class="fd-copy">
-      <div class="fd-top"><span class="fd-lbl">Discovery</span>${d.tag ? `<span class="fd-tag">${esc(d.tag)}</span>` : ''}${conf}</div>
-      <h2 class="fd-head"><button type="button" class="fd-open">${esc(d.head)}</button></h2>
-      <p class="fd-body">${d.body}</p>
-      ${findStrip(c, d)}
+  return `<div class="fd-top"><span class="fd-lbl">Discovery</span>${d.tag ? `<span class="fd-tag">${esc(d.tag)}</span>` : ''}${conf}
+      <span class="fd-count">${i + 1} of ${n}</span></div>
+    <div class="fd-main">
+      <div class="fd-copy"><h2 class="fd-head">${esc(d.head)}</h2><p class="fd-body">${d.body}</p>
+        ${line.join('') ? `<p class="fd-line">${who ? `<span class="fd-who">${who}</span>` : ''}${line.join('')}</p>` : ''}</div>
+      <div class="fd-fig">${pic}<div class="fd-num"><div class="fd-plates" aria-label="${esc(num)}">${plates}</div><div class="fd-unit">${esc(d.unit || '')}</div></div></div>
     </div>
-    <div class="fd-side">
-      <div class="fd-num"><div class="fd-plates" aria-label="${esc(num)}">${plates}</div><div class="fd-unit">${esc(d.unit || '')}</div></div>
-      ${n > 1 ? `<div class="fd-nav"><button type="button" class="fd-prev" aria-label="Previous find">${arrow(-1)}</button><span class="fd-count">${i + 1} of ${n}</span><button type="button" class="fd-next" aria-label="Next find">${arrow(1)}</button></div>` : ''}
-    </div>`;
+    ${findStrip(c, d)}
+    <div class="fd-act"><button type="button" class="fd-open">${person ? `Open ${esc(name)}` : d.kind === 'venue' ? 'Open the ground' : 'Open the team'}</button>
+      ${n > 1 ? `<button type="button" class="fd-prev" aria-label="Previous find">Previous</button><button type="button" class="fd-next">Next find</button>` : ''}</div>`;
 }
 function heroDress(app, c) {
   const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return;
