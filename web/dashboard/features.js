@@ -1402,7 +1402,7 @@ function discoveries(c) {
     add({ pid: id, name: p.name }, 'bat', { field: 'boundary_pct', tag: 'Six rate', head: `${p.name} hits a six more often than anyone`, num: every, unit: 'balls per six',
       body: `${p.name} clears the rope every <b>${every} balls</b>: ${_n(p.sixes)} sixes from ${_n(p.balls)} balls faced in ${lab}.`, conf: bc(p) }); }
   const elite = bq.filter(([id, p]) => p.pct && p.pct.avg >= 90 && p.pct.sr >= 90 && p.balls >= (lim ? 600 : 2500));
-  if (elite.length) { const [id, p] = elite[Math.floor(Math.random() * elite.length)];
+  if (elite.length) { const [id, p] = best(elite, ([, p]) => p.pct.avg + p.pct.sr);
     add({ pid: id, name: p.name }, 'bat', { field: 'sr', tag: 'Complete batter', head: `${p.name} does both: scores big and scores fast`, num: `${elite.length}`, unit: `batters in the top 10% for both average and strike rate`,
       body: `${p.name} averages <b>${p.avg}</b> at a strike rate of <b>${p.sr}</b>, top-10% for both in ${lab}. Only ${elite.length} regular batters manage that.`, conf: bc(p) }); }
 
@@ -1546,6 +1546,29 @@ function discoveries(c) {
     if (drop && drop.avg_first - drop.avg_second >= (lim ? 15 : 40)) vadd(drop, { head: `${drop.venue} gets harder second time around`, num: `${Math.round(drop.avg_first - drop.avg_second)}`, unit: 'fewer runs in the second innings',
       body: `The first innings averages <b>${drop.avg_first}</b> and the second <b>${drop.avg_second}</b> over ${drop.matches} matches, the biggest drop in ${lab}.${lim ? ' Chases that end early are part of it.' : ''}`, conf: _conf(drop.matches, 30, 15) });
   }
+
+  /* finds from the outlier fits, batting styles, singles and the phase split */
+  const fit = (o, k) => o && o[k] && Array.isArray(o[k].points) ? o[k] : null;
+  const AS = fit(c.outliers, 'avg_vs_sr'), ES = fit(c.bowl_outliers, 'econ_vs_sr');
+  if (AS) { const pts = AS.points.filter(q => (P[q.pid] || {}).qualified && (P[q.pid].balls || 0) >= minBat && !_isId(q.name));
+    if ((b = best(pts, q => q.z)) && b.z >= 1.5) { const pp = P[b.pid], want = AS.intercept + AS.slope * b.x;
+      add({ pid: b.pid, name: b.name }, 'bat', { head: `${b.name} scores faster than their average says they should`, num: `${b.y}`, unit: `strike rate, where an average of ${b.x} usually means ${Math.round(want)}`,
+        body: `Across regular batters in ${lab}, a higher average usually comes with a slower strike rate. ${b.name} averages ${b.x} and still strikes at <b>${b.y}</b>, about ${Math.round(b.y - want)} more than the trend for that average: the furthest above the line.`, conf: bc(pp) }); } }
+  if (ES) { const pts = ES.points.filter(q => (BW[q.pid] || {}).qualified && (BW[q.pid].balls || 0) >= minBowl && !_isId(q.name));
+    if ((b = best(pts, q => -q.z)) && b.z <= -1.5) { const ww = BW[b.pid], want = ES.intercept + ES.slope * b.x;
+      add({ pid: b.pid, name: b.name }, 'bowl', { head: `${b.name} takes wickets faster than their economy suggests`, num: `${b.y}`, unit: `balls per wicket, where ${b.x} an over usually means ${Math.round(want)}`,
+        body: `Bowlers who concede ${b.x} an over in ${lab} usually need about ${Math.round(want)} balls for each wicket. ${b.name} needs <b>${b.y}</b>: ${ww.wickets} wickets, the furthest ahead of that trend.`, conf: wc(ww) }); } }
+  const AR = m.archetypes || {}, nQ = bq.length, rare = Object.entries(AR).filter(([, n]) => n >= 3).sort((a, b) => a[1] - b[1])[0];
+  if (rare && nQ >= 40 && rare[1] / nQ <= .1 && (b = best(bq.filter(([, p]) => p.archetype === rare[0]), ([, p]) => p.runs || 0))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} leads the rarest kind of batter: the ${rare[0].toLowerCase()}`, num: `${rare[1]}`, unit: `of ${nQ} regular batters play this way`,
+      body: `Only <b>${rare[1]} of ${nQ}</b> regular batters in ${lab} bat like a ${rare[0].toLowerCase()}, going by how they score. ${p.name} has the most runs of them: ${_n(p.runs)} at a strike rate of ${p.sr}.`, conf: bc(p) }); }
+  if ((b = best(bq.filter(([, p]) => p.balls >= minBat && p.singles_pct != null), ([, p]) => p.singles_pct))) { const [id, p] = b;
+    add({ pid: id, name: p.name }, 'bat', { head: `${p.name} builds an innings one run at a time`, num: `${p.singles_pct}%`, unit: 'of balls faced turned into a single',
+      body: `<b>${p.singles_pct}%</b> of the balls ${p.name} faces end in a single, the highest share among regular batters in ${lab}, for ${_n(p.runs)} runs at a strike rate of ${p.sr}.`, conf: bc(p) }); }
+  if (lim && (b = best(wq.filter(([, w]) => w.balls >= minBowl && w.phase_share && ['powerplay', 'middle', 'death'].every(k => (w.phase_share[k] || 0) >= 15)),
+      ([, w]) => -Math.max(w.phase_share.powerplay, w.phase_share.middle, w.phase_share.death)))) { const [id, w] = b, sh = w.phase_share;
+    add({ pid: id, name: w.name }, 'bowl', { head: `${w.name} bowls in every phase`, num: `${Math.round(Math.max(sh.powerplay, sh.middle, sh.death))}%`, unit: 'of their balls in their busiest phase',
+      body: `${w.name}'s overs split <b>${Math.round(sh.powerplay)}% powerplay, ${Math.round(sh.middle)}% middle and ${Math.round(sh.death)}% death</b>, the most even spread of any regular bowler in ${lab}: ${w.wickets} wickets at ${w.economy} an over.`, conf: wc(w) }); }
   return out;
 }
 /* finds that need the season-by-season file, which loads after the page: they join the pool once it's here (any later visit to the Overview) */
@@ -1585,6 +1608,16 @@ function seasonFinds(c, x) {
   if (t && t.o - t.n >= .4) { const nm = pName(x, t.i);
     add(t.i, 'bowl', { head: `${nm} is harder to hit than before`, num: t.n.toFixed(2), unit: `runs an over since ${last - 1}`, conf: _conf(t.nb, 900, 300),
       body: `Down from ${t.o.toFixed(2)} an over in earlier years to <b>${t.n.toFixed(2)}</b>, with ${t.w} wickets in that time. The biggest improvement among regular ${lab0} bowlers.` }); }
+  // year after year: the most seasons over a mark
+  const cnt = (by, f) => { const n = {}; for (const rows of Object.values(by || {})) for (const q of rows) if (f(q)) n[q[0]] = (n[q[0]] || 0) + 1; return n; };
+  const top1 = n => { let k = null; for (const i in n) if (k == null || n[i] > n[k]) k = i; return k; };
+  const runMark = lim ? 400 : 800, wkMark = lim ? 15 : 30;
+  { const n = cnt(x._byB, q => q[3] >= runMark), i = top1(n); if (i != null && n[i] >= 4) { const nm = pName(x, +i);
+    add(+i, 'bat', { head: `${nm} delivers year after year`, num: `${n[i]}`, unit: `calendar years with ${runMark}+ runs`,
+      body: `${nm} has passed <b>${runMark} runs in ${n[i]} different years</b> of ${lab0}, more than anyone in this data.` }); } }
+  { const n = cnt(x._byW, q => q[4] >= wkMark), i = top1(n); if (i != null && n[i] >= 4) { const nm = pName(x, +i);
+    add(+i, 'bowl', { head: `${nm} takes wickets year after year`, num: `${n[i]}`, unit: `calendar years with ${wkMark}+ wickets`,
+      body: `${nm} has taken <b>${wkMark} or more wickets in ${n[i]} different years</b> of ${lab0}, more than anyone in this data.` }); } }
   const yrs = []; for (const tm in (x.teams || {})) ((x.teams[tm] || {}).years || []).forEach(q => { if (q[1] >= 8) yrs.push([tm, ...q]); });
   const ty = best(yrs, q => q[3] / q[2] + q[2] / 1e4);
   if (ty) out.push({ kind: 'team', name: ty[0], go: ['team', ty[0]], conf: 'High', head: `${ty[0]} had the best year: ${ty[1]}`, num: `${ty[3]}/${ty[2]}`, unit: `won in ${ty[1]}`,
@@ -1592,57 +1625,80 @@ function seasonFinds(c, x) {
   return out;
 }
 
-/* a fresh shuffle each time the Overview is drawn. In internationals, finds about full-member
-   players lead so the card isn't mostly associates. */
+/* The order is dealt once per visit and kept in sessionStorage: a refresh or a trip back from a
+   profile keeps the same list, the Overview moves one find along each time you come back to it,
+   and a new visit deals a new order. In internationals the first find is about a full-member side,
+   so the card isn't mostly associates. */
 const FULL_MEMBERS = new Set(['India', 'Australia', 'England', 'South Africa', 'New Zealand', 'Pakistan', 'Sri Lanka', 'West Indies', 'Bangladesh', 'Zimbabwe', 'Afghanistan', 'Ireland']);
-let _picks = [];
+let _picks = [], _away = false;
 const _teamOf = (c, t) => t.kind === 'team' ? t.name : t.kind === 'venue' ? null : ((((t.kind === 'bowl' ? c.bowlers : c.players) || {})[t.pid]) || {}).team;
+const _onOverview = () => state.view === 'home' && !state.player && !state.bowler && !state.venue && !state.team && !state.match && !state.since;
+window.addEventListener('hashchange', () => { if (!_onOverview()) _away = true; });
+const _ordKey = c => 'cil-disc:' + c.meta.key;
+const _ordGet = c => { try { const o = JSON.parse(sessionStorage.getItem(_ordKey(c)) || 'null'); if (o && Array.isArray(o.order)) return o; } catch (e) {} return null; };
+const _ordSet = (c, o) => { try { sessionStorage.setItem(_ordKey(c), JSON.stringify(o)); } catch (e) {} };
 function shufflePicks(c) {
   const all = discoveries(c).concat(seasonFinds(c, xNow())), good = all.filter(t => t.conf !== 'Low'), pool = good.length >= 6 ? good : all, seen = new Set();
   const fm = t => c.meta.intl && t.kind !== 'venue' && !FULL_MEMBERS.has(_teamOf(c, t)) ? 1 : 0;
-  _picks = pool.map(t => [fm(t), Math.random(), t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2])
-    .filter(t => { const k = t.pid || t.name; return !seen.has(k) && seen.add(k); });
-  // the first card stays full-member in internationals; the rest mix freely
-  const head = _picks.slice(0, 1), rest = _picks.slice(1).sort(() => Math.random() - .5);
-  _picks = head.concat(rest);
-  // a redraw of the same competition (more data arriving) keeps the find already on screen
-  const key = c.meta.key, was = _pickKey === key && _pickHead;
-  if (was) { const j = _picks.findIndex(t => t.head === was); if (j > 0) _picks.unshift(_picks.splice(j, 1)[0]); }
-  _pickKey = key; _pickHead = _picks[0] && _picks[0].head;
+  const list = pool.filter(t => { const k = t.head; return !seen.has(k) && seen.add(k); });
+  const byHead = new Map(list.map(t => [t.head, t]));
+  let o = _ordGet(c);
+  if (!o) {
+    const lead = list.slice().sort((a, b) => fm(a) - fm(b) || Math.random() - .5).slice(0, 1);
+    const rest = list.filter(t => t !== lead[0]).map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(r => r[1]);
+    o = { order: lead.concat(rest).map(t => t.head), i: 0 }; _away = false;
+  } else {
+    // finds that weren't there when the order was dealt (the season file arrives later) join somewhere after the current one
+    const known = new Set(o.order);
+    list.forEach(t => { if (!known.has(t.head)) { const at = o.i + 1 + Math.floor(Math.random() * Math.max(1, o.order.length - o.i)); o.order.splice(Math.min(at, o.order.length), 0, t.head); } });
+    if (_away && _onOverview()) { o.i++; _away = false; }
+  }
+  const live = o.order.filter(h => byHead.has(h));
+  if (!live.length) { _picks = []; return _picks; }
+  const n = live.length, at = ((o.i % n) + n) % n;
+  o.i = at; o.order = live; _ordSet(c, o);
+  _picks = live.slice(at).concat(live.slice(0, at)).map(h => byHead.get(h));
+  _picks._at = at; _picks._n = n;
   return _picks;
 }
-let _pickKey = '', _pickHead = '';
+function stepPick(c, by) { const o = _ordGet(c); if (!o) return null; o.i += by; _ordSet(c, o); _away = false; return shufflePicks(c)[0] || null; }
 discovery = c => shufflePicks(c)[0] || null;
 const _openFind = t => { state.player = state.bowler = null; state.venue = state.team = state.match = null;
   if (t.go) { if (t.go[0] === 'venue') { state.view = 'venues'; state.venue = t.go[1]; } else { state.view = 'teams'; state.team = t.go[1]; } }
   else if (t.kind === 'bowl') state.bowler = t.pid; else state.player = t.pid;
   render(); };
-/* ---------- the Discovery, drawn as the ground's scoreboard ----------
-   One find at a time, with the figure on number plates, and a strip that places the player
-   among every regular in the competition on the trait behind the find. "Next find" steps
-   through the shuffled pool without redrawing the page. */
-function heroDress(app, c) {
-  const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return; hero.dataset.dressed = '1';
-  const d = hero._disc; if (!d) return;  // the same discovery the hero's text shows
-  const bowl = d.kind === 'bowl', person = d.kind === 'bat' || bowl;
+/* ---------- the Discovery card: the find, the player and their numbers, and a small arrow to the next find ---------- */
+function fillHero(hero, c, d) {
+  const lab = compLabel(c.meta), bowl = d.kind === 'bowl', person = d.kind === 'bat' || bowl;
   const p = person ? (((bowl ? c.bowlers : c.players) || {})[d.pid] || {}) : {}, name = p.name || d.name || '';
-  const tc = teamColor(_teamOf(c, d)) || 'var(--fmt)';
-  hero.classList.add('dhero-x'); hero.style.setProperty('--tc', tc);
-  hero.onclick = () => _openFind(d);
+  hero._disc = d;
+  hero.classList.add('dhero-x'); hero.style.setProperty('--tc', teamColor(_teamOf(c, d)) || 'var(--fmt)');
+  hero.tabIndex = 0; hero.setAttribute('role', 'link'); hero.setAttribute('aria-label', 'Open ' + d.head);
+  hero.onclick = () => _openFind(hero._disc);
+  hero.onkeydown = e => { if (e.target === hero && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); _openFind(hero._disc); } };
+  const n = _picks._n || 0, at = (_picks._at || 0) + 1;
+  const nav = n > 1 ? `<span class="dh-nav"><span class="dh-count">${at} of ${n}</span><button type="button" class="dh-next" aria-label="Next discovery, ${at === n ? 1 : at + 1} of ${n}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>` : '';
   const pic = person ? faceHTML(d.pid, name, 'xl', p.team)
     : `<span class="face xl dh-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d.kind === 'venue'
       ? '<ellipse cx="12" cy="12" rx="9" ry="6"/><rect x="10.5" y="9" width="3" height="6" rx=".5"/>' : '<path d="M12 3l7 3v5c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>'}</svg></span>`;
-  hero.insertAdjacentHTML('beforeend', `<div class="dh-side">${pic}
-    <div class="dh-stat"><span class="dh-num kpi-like">${esc(d.num)}</span><span class="dh-unit">${esc(d.unit)}</span></div></div>`);
+  let detail = '';
   if (person) {
-    // the player's career line in this competition
     const fig = (v, l) => v == null ? '' : `<span class="dh-f"><b>${typeof v === 'number' ? v.toLocaleString() : esc(v)}</b>${l}</span>`;
     const line = bowl ? [fig(p.wickets, 'wkts'), fig(p.economy, 'econ'), fig(p.bowl_avg, 'avg'), fig(p.bowl_sr, 'SR'), fig(p.dot_pct != null ? p.dot_pct + '%' : null, 'dots')]
       : [fig(p.innings, 'inns'), fig(p.runs, 'runs'), fig(p.avg, 'avg'), fig(p.sr, 'SR'), fig(p.fifties != null ? `${p.fifties}/${p.hundreds}` : null, '50s/100s')];
     const who = [p.team, p.archetype].filter(Boolean).map(esc).join(' · ');
-    // one compact line: team and style, then the career numbers
-    if (line.join('')) hero.insertAdjacentHTML('beforeend', `<div class="dh-detail">${who ? `<span class="dh-who">${who}</span>` : ''}${line.join('')}</div>`);
+    if (line.join('')) detail = `<div class="dh-detail">${who ? `<span class="dh-who">${who}</span>` : ''}${line.join('')}</div>`;
   }
+  hero.innerHTML = `<div class="dh-lbl">Discovery</div><div class="dh-head">${esc(d.head)}</div><div class="dh-body">${d.body}</div>
+    <div class="dh-meta"><span class="conf conf-${d.conf.toLowerCase()}">Confidence · ${d.conf}</span><span class="dim">${lab}</span>${nav}</div>
+    <div class="dh-side">${pic}<div class="dh-stat"><span class="dh-num kpi-like">${esc(d.num)}</span><span class="dh-unit">${esc(d.unit)}</span></div></div>${detail}`;
+  const next = hero.querySelector('.dh-next');
+  if (next) next.onclick = e => { e.stopPropagation(); const d2 = stepPick(c, 1); if (!d2) return; fillHero(hero, c, d2); const b = hero.querySelector('.dh-next'); if (b) b.focus(); };
+}
+function heroDress(app, c) {
+  const hero = app.querySelector('.dhero'); if (!hero || hero.dataset.dressed) return; hero.dataset.dressed = '1';
+  const d = hero._disc; if (!d) return;  // the same discovery the hero's text shows
+  fillHero(hero, c, d);
 }
 homeView = function (app) {
   _homeView(app);

@@ -1429,6 +1429,13 @@ html[data-mode="light"]{--dh-gold:#b07a14;--dh-gold-ink:#6e4600}
 #app .dhero .face.xl{box-shadow:0 0 0 3px var(--dh-gold),0 0 0 8px color-mix(in srgb,var(--dh-gold) 22%,transparent)!important}
 #app .dhero .dh-lbl,#app .dhero .dh-num{color:var(--dh-gold-ink)!important}
 @media (max-width:640px){#app .dhero,#app .dhero.dhero-x{padding:16px 18px!important}}
+/* the small arrow to the next discovery, beside the confidence tag */
+#app .dhero .dh-nav{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+#app .dhero .dh-next{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--dh-gold) 55%,transparent);background:transparent;color:var(--dh-gold-ink);cursor:pointer;transition:background-color var(--dur-short,.15s) ease,border-color var(--dur-short,.15s) ease}
+#app .dhero .dh-next:hover{background:color-mix(in srgb,var(--dh-gold) 18%,transparent);border-color:var(--dh-gold)}
+#app .dhero .dh-next:focus-visible{outline:2px solid var(--dh-gold);outline-offset:2px}
+#app .dhero .dh-count,#app .dhero .conf{white-space:nowrap}
+@media (max-width:640px){#app .dhero .dh-next{width:40px;height:40px}#app .dhero .dh-meta>.dim{display:none}}
 </style>
 </head>
 <body><script>try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}document.body.dataset.bg='book'</script><div class="bgglow" aria-hidden="true"></div>
