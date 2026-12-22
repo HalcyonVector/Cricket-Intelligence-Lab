@@ -130,7 +130,7 @@ def counted_numbers(browser, path):
     out = []
     for motion in ("reduce", "no-preference"):
         pg = browser.new_page(viewport={"width": 1280, "height": 2400}, reduced_motion=motion)
-        pg.goto(BASE + path)
+        pg.goto(BASE + path, wait_until="domcontentloaded")
         pg.wait_for_selector("#app .kpi .n, #app .gl-v", timeout=30000)
         pg.wait_for_timeout(3000)
         out.append(pg.evaluate("[...document.querySelectorAll('#app .kpi .n, #app .gl-v')].map(e => e.textContent.trim())"))
@@ -143,7 +143,7 @@ def check(browser, path, sel):
     pg, errs = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"), []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     try:
-        pg.goto(BASE + path)
+        pg.goto(BASE + path, wait_until="domcontentloaded")
         pg.wait_for_selector(sel, timeout=30000)
         pg.wait_for_timeout(500)  # let lazy files and late panels settle
         errs += pg.evaluate(BLANK_JS)
