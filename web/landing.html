@@ -303,6 +303,9 @@ svg{display:block}
 
 /* the opening scene: a floodlit pitch at dusk, drawn in WebGL */
 .scene{position:relative;background:var(--sky-0);color:var(--color-night-ink)}
+/* the ground is at dusk in both modes, so the copy over it keeps the night colours in the afternoon mode too */
+.scene{--color-ink:var(--color-night-ink);--color-ink-2:var(--color-night-dim);--color-muted:var(--color-night-muted);--color-rule-strong:var(--color-night-muted);
+  --color-button:var(--color-night-ink);--color-button-ink:var(--color-night);--color-accent:var(--gl-gold);--color-accent-ink:var(--color-night);--color-focus:var(--gl-gold)}
 .scene-pin{position:relative}
 .stage{position:relative;height:calc(100svh - var(--nav-h));overflow:hidden}
 .sc-board{background:var(--ev-0);padding-top:var(--space-xl)}
