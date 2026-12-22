@@ -1418,6 +1418,17 @@ svg text{font-family:var(--mono)}
 .dcard .dtop span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dcard .dtop b{flex:none;color:var(--ink)}
 .dcard.on{border-color:var(--accent)!important}
+/* ---- the Discovery sits on a gold panel, brightest behind the player and the figure ---- */
+:root{--dh-gold:#f0c25a;--dh-gold-ink:#f0c25a}
+html[data-mode="light"]{--dh-gold:#b07a14;--dh-gold-ink:#6e4600}
+#app .dhero,#app .dhero.dhero-x{background:
+  radial-gradient(ellipse 55% 130% at 90% 50%,color-mix(in srgb,var(--dh-gold) 24%,transparent),transparent 72%),
+  linear-gradient(100deg,color-mix(in srgb,var(--dh-gold) 6%,transparent),color-mix(in srgb,var(--dh-gold) 12%,transparent))!important;
+  border:1px solid color-mix(in srgb,var(--dh-gold) 40%,transparent)!important;border-top:3px solid var(--dh-gold)!important;
+  border-radius:6px!important;padding:24px 28px!important;margin-top:16px}
+#app .dhero .face.xl{box-shadow:0 0 0 3px var(--dh-gold),0 0 0 8px color-mix(in srgb,var(--dh-gold) 22%,transparent)!important}
+#app .dhero .dh-lbl,#app .dhero .dh-num{color:var(--dh-gold-ink)!important}
+@media (max-width:640px){#app .dhero,#app .dhero.dhero-x{padding:16px 18px!important}}
 </style>
 </head>
 <body><script>try{var m=localStorage.getItem('cil-mode');if(m==='light')document.documentElement.dataset.mode=m;}catch(e){}document.body.dataset.bg='book'</script><div class="bgglow" aria-hidden="true"></div>
