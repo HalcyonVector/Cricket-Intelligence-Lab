@@ -57,16 +57,23 @@ def main():
                             "AND substr(match_date,1,4)=? ORDER BY match_date, match_id", (yr,)).fetchall()
         order = {m[0]: i for i, m in enumerate(matches)}
         rows = c.execute(f"""SELECT d.match_id, d.innings_no, d.over_no, d.ball_in_over, d.batter_id, d.batting_team,
-                                    d.runs_batter, COALESCE(d.extra_type,''), d.player_out_id
+                                    d.runs_batter, COALESCE(d.extra_type,''), d.player_out_id, d.runs_extras
                              FROM fact_delivery d JOIN dim_match m USING (match_id)
                              WHERE m.format='t20' AND {where} AND substr(m.match_date,1,4)=?
                              ORDER BY m.match_date, d.match_id, d.innings_no, d.over_no, d.ball_in_over""", (yr,)).fetchall()
         bat = defaultdict(lambda: [set(), 0, 0, 0, 0, 0])   # innings, runs, balls, fours, sixes, outs
         team_of = defaultdict(Counter)
         sixes = []
-        for mid, inn, over, ball, batter, team, runs, extra, out in rows:
+        side = defaultdict(lambda: [0, 0, 0, 0, 0])   # runs, legal balls, fours, sixes, wickets lost
+        for mid, inn, over, ball, batter, team, runs, extra, out, xr in rows:
             if inn > 2:
                 continue   # super overs
+            t = side[team]
+            t[0] += runs + (xr or 0)
+            t[1] += extra not in ("wides", "noballs")
+            t[2] += runs == 4
+            t[3] += runs == 6
+            t[4] += bool(out)
             s = bat[batter]
             s[0].add((mid, inn))
             s[1] += runs
@@ -87,7 +94,9 @@ def main():
         obj = {"key": key, "label": label, "cohort": cohort, "season": yr, "matches": len(matches), "through": matches[-1][1],
                "teams": teams, "overs": 20,
                "cols": ["id", "name", "team", "innings", "runs", "balls", "fours", "sixes", "outs"], "players": players,
-               "sixes": [[m, o, pidx[b], teams.index(t)] for m, o, b, t in sixes]}
+               "sixes": [[m, o, pidx[b], teams.index(t)] for m, o, b, t in sixes],
+               "tcols": ["team", "played", "won", "runs", "balls", "fours", "sixes", "wkts"],
+               "table": [[i, sum(t in (m[2], m[3]) for m in matches), sum(m[4] == t for m in matches)] + side[t] for i, t in enumerate(teams)]}
         write_js(os.path.join(a.out, key + ".js"), "CIL_LAND", key, obj)
         listing.append({"key": key, "label": label, "season": yr, "matches": len(matches), "sixes": len(sixes)})
         print(f"  {key}: {yr}, {len(matches)} matches, {len(sixes)} sixes")

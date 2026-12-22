@@ -8,7 +8,7 @@ Built with Python, SQLite, NumPy and a plain HTML/JavaScript dashboard, rebuilt 
 
 **Live demo:** [cricket-intelligence-lab.vercel.app](https://cricket-intelligence-lab.vercel.app/)
 
-![Landing page: "Stats for 13,907 cricketers" over a dusk cricket ground, where every six of the 2026 IPL season has flown off the pitch onto a stack for the over it was hit in, 91 of them in the 5th over](docs/screenshots/landing.png)
+![Landing page: a wooden ground scoreboard with a clock, reading "Stats for 13,907 cricketers" in hung number plates, with 23,943 matches, 12.0M balls and 49 competitions, and the IPL 2026 top run scorer on the batting line](docs/screenshots/landing.png)
 
 ![Dashboard overview for the Indian Premier League in the pink-dusk theme: a discovery naming CH Gayle the biggest six-hitter, then 1,243 matches, 401,738 runs, 15,779 sixes and 14,705 wickets, the last 30 days and the milestone watch](docs/screenshots/dashboard.png)
 
@@ -70,7 +70,7 @@ From the data, using complete seasons up to 2025:
 
 ### Exploring the data
 
-- A landing page that replays a season: every six of the latest IPL, T20 World Cup, PSL, CPL, T20 Blast, MLC, SA20, WPL or women's T20 World Cup flies off the pitch onto a stack for the over it was hit in, then the same balls regroup to show the top hitter, a two-player comparison, the teams and the leaderboard. Hover or use the arrow keys to see who hit each one.
+- A landing page set out like a ground: a scoreboard that hangs a plate for each figure and cycles through the season's top run scorers, then a scorebook page where the top six-hitter's sixes are inked into the over they were hit in as you scroll, a head to head of the two leading run scorers, a team table that sorts itself by wins, run rate, sixes or wickets lost, and an honours board of the most sixes. A picker on the board switches between the latest IPL, men's and women's T20 World Cups, PSL, CPL, T20 Blast, MLC, SA20 and WPL seasons.
 - Search across all competitions (Ctrl/Cmd-K), with each player's team, runs and wickets so namesakes are easy to tell apart, a shareable URL for every view, and a "?" explanation next to each advanced metric.
 - Notes on every page that explain what Cricsheet's data doesn't cover.
 - Works offline, installs as an app and has a bottom tab bar on phones.
@@ -180,17 +180,17 @@ Cricket-Intelligence-Lab/
 │   ├── fetch_icc_rankings.py      # ICC rankings (Playwright)
 │   ├── enrich_players_cricinfo.py # ESPNcricinfo links -> playerids/
 │   ├── build_photo_wikidata.py    # Wikimedia Commons photos -> playermeta.js
-│   ├── landing_data.py            # Every six of the latest season per competition -> web/dashboard/landing/
+│   ├── landing_data.py            # Latest season per competition: batters, every six, team table -> web/dashboard/landing/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
-│   ├── landing.html, landing.js, landing-gl.js   # Landing page and its WebGL ground scene
+│   ├── landing.html, landing.js   # Landing page: the scoreboard, scorebook, head to head, table and honours board
 │   ├── og.png, favicon.svg, shots/
 │   └── dashboard/
 │       ├── index.html             # The dashboard
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary
 │       ├── sw.js, manifest.webmanifest, config.js
 │       ├── playermeta.js, playerimg.js, playerids/
-│       ├── landing/               # The landing scene's data: index.js and one file per competition
+│       ├── landing/               # The landing page's data: index.js and one file per competition
 │       └── (generated, not in git) index.js, rankings.js, players.js, winprob.js,
 │           cohorts/<key>.js, cohorts/<key>__fm.js (full members), d/, matchups/, x/, f/ (innings), careers/, rivals/
 ├── api/, vercel.json, vercel/     # Vercel: live-scores API (wraps serve.py) and the pass-through to GitHub Pages
