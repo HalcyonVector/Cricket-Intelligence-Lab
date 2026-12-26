@@ -426,7 +426,7 @@ html.js.gl .sc-board>.container{width:100%}
     <div class="container scene-copy">
       <div class="sc-open" id="sc-open">
         <h1 id="scene-h">Every ball, counted</h1>
-        <p>Stats for every batter and bowler from 23,943 matches.</p>
+        <p>Stats for every batter and bowler from <span id="hero-matches">24,050</span> matches.</p>
         <div class="actions">
           <a class="btn btn-primary" href="dashboard/index.html">Open the dashboard</a>
           <a class="btn-text" href="#board">See the season</a>
@@ -446,7 +446,7 @@ html.js.gl .sc-board>.container{width:100%}
       <svg class="clock" id="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="var(--color-plate)" stroke="currentColor" stroke-width="3"/><g stroke="var(--color-plate-ink)" stroke-width="3" stroke-linecap="round"><path d="M50 10v8M50 82v8M10 50h8M82 50h8"/></g><g stroke="var(--color-plate-ink)" stroke-width="1.6" stroke-linecap="round"><path d="M70 15.4l-2 3.5M84.6 30l-3.5 2M84.6 70l-3.5-2M70 84.6l-2-3.5M30 84.6l2-3.5M15.4 70l3.5-2M15.4 30l3.5 2M30 15.4l2 3.5"/></g><path class="hand" id="clock-h" d="M50 50V28" stroke="var(--color-plate-ink)" stroke-width="5" stroke-linecap="round"/><path class="hand" id="clock-m" d="M50 50V16" stroke="var(--color-plate-ink)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="var(--gl-ball)"/></svg>
       <h2 class="board-title" id="board-h"><span>Stats for</span> <span class="plates" id="b-players" aria-hidden="true"></span><span class="visually-hidden" id="b-players-sr">13,907</span> <span>cricketers</span></h2>
       <dl class="board-rows">
-        <div><dt>Matches</dt><dd><span class="plates" id="b-matches" aria-hidden="true"></span><span class="visually-hidden" id="b-matches-sr">23,943</span></dd></div>
+        <div><dt>Matches</dt><dd><span class="plates" id="b-matches" aria-hidden="true"></span><span class="visually-hidden" id="b-matches-sr">24,050</span></dd></div>
         <div><dt>Balls bowled</dt><dd><span class="plates" id="b-balls" aria-hidden="true"></span><span class="visually-hidden" id="b-balls-sr">12.0 million</span></dd></div>
         <div><dt>Competitions</dt><dd><span class="plates" id="b-comps" aria-hidden="true"></span><span class="visually-hidden" id="b-comps-sr">49</span></dd></div>
       </dl>
@@ -485,7 +485,7 @@ html.js.gl .sc-board>.container{width:100%}
 <section class="hero" data-tone aria-label="About the numbers">
   <div class="container">
     <div class="hero-foot">
-      <p>Worked out from every ball of <span id="n-matches">23,943</span> matches, updated weekly.</p>
+      <p>Worked out from every ball of <span id="n-matches">24,050</span> matches, updated weekly.</p>
       <div class="actions">
         <a class="btn btn-primary" href="dashboard/index.html">Look up a player</a>
         <a class="btn-text" href="dashboard/index.html#c=indian_premier_league&amp;v=compare" id="hero-compare">Compare players</a>

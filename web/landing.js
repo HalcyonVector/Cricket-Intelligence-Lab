@@ -46,7 +46,7 @@
       hang($("b-players"), nf(IDX.players), 200); $("b-players-sr").textContent = nf(IDX.players);
       hang($("b-matches"), nf(IDX.matches), 700); $("b-matches-sr").textContent = nf(IDX.matches);
       hang($("b-balls"), short(IDX.balls), 1000); $("b-balls-sr").textContent = (IDX.balls / 1e6).toFixed(1) + " million";
-      $("n-matches").textContent = nf(IDX.matches);
+      $("n-matches").textContent = $("hero-matches").textContent = nf(IDX.matches);
     }
     const idx = window.CIL_INDEX, n = idx && idx.cohorts ? idx.cohorts.length : 49;
     hang($("b-comps"), String(n), 1250); $("b-comps-sr").textContent = n;
