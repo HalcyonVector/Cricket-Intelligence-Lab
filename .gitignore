@@ -59,3 +59,4 @@ web/.nojekyll
 # one-off Afghanistan supplement (scripts/build_afghanistan_supplement.py)
 .afg_cache/
 afghanistan_supplement.zip
+node_modules/
