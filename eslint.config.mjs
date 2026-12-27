@@ -4,6 +4,7 @@ import globals from "globals";
 export default [
   {
     ignores: [
+      ".venv/**",
       "web/dashboard/playerimg.js",
       "web/dashboard/playermeta.js",
       "web/dashboard/rebuilt.js",
