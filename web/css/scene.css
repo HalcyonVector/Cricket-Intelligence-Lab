@@ -1,0 +1,365 @@
+/* Hallmark · shape: a 3D floodlit pitch as the opening scene, the ground scoreboard, then four broadcast graphics of the season (runs per over, the chase, the leaders, the table replayed), then a ruled contents list and Run it yourself · signature: the pink ball bowling middle stump, scrubbed by scroll */
+/* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V4 · weakest: V, the board is type and plates rather than a photograph; every figure on it is real and changes with the season picker */
+/* Hallmark · answered F8 · the opening scene and each broadcast graphic pin while they play through one passive scroll listener, eased toward the scroll position; on phones the graphics play as they pass, and under reduced motion the scene is one still frame and every graphic shows its finished state */
+/* Hallmark · dismissed 25 · .bug p is a one-sentence caption under the big figure, so 32ch is the caption measure, not prose */
+/* Hallmark · waive 64 · mono only on the shell commands in Run it yourself · those lines are code a reader copies */
+/* Hallmark · answered F4 · the nav's small filled button and the hero's are one recipe at two sizes · same token pair, the nav copy is the persistent route in */
+/* Hallmark · dismissed 42 · two links and one action on the dusk bar; the wordmark carries the scorebook grid */
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-section: clamp(2rem, 2.4vw + 1rem, 3.25rem);
+  --text-figure: clamp(2.25rem, 3.2vw + 0.75rem, 4.25rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap: 144px;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --nav-h: 64px;
+
+  /* a pink-ball Test at dusk: plum night falling, a rose horizon, a sand pitch, pink leather, gold for the one that matters */
+  --color-paper: #1a1222;
+  --color-paper-2: #21172b;
+  --color-paper-3: #2a1f36;
+  --color-ink: #f5ece0;
+  --color-ink-2: #ddd0cf;
+  --color-muted: #b5a3b6;
+  --color-rule: #352842;
+  --color-rule-strong: #55445f;
+  --color-accent: #f0c25a;
+  --color-accent-ink: #1a1222;
+  --color-focus: #f0c25a;
+  --color-ball: #e86ca0;
+  --color-button: #f5ece0;
+  --color-button-ink: #1a1222;
+  --color-night: #1a1222;
+  --color-night-2: #2a1f36;
+  --color-night-ink: #f5ece0;
+  --color-night-dim: #ddd0cf;
+  --color-night-muted: #b5a3b6;
+  --color-night-line: #3d2e4b;
+  --color-night-code: #150e1b;
+  --color-night-tip: #120c18;
+  --color-faint: rgba(245, 236, 224, 0.26);
+  --gl-ball: #e86ca0;
+  --gl-gold: #f0c25a;
+  --bc-plate: #1d1226;
+  --bc-plate-2: #2c1a36;
+  --bc-edge: #4a2f55;
+  --bc-ghost: rgba(245, 236, 224, 0.14);
+  --bc-ghost-edge: rgba(245, 236, 224, 0.42);
+  --bc-cream: #f5ece0;
+  --bc-ink: #170e1d;
+  --bc-wicket: #fff8ee;
+  --sky-0: #1a1030;
+  --bc-shadow: rgba(8, 4, 12, 0.5);
+  /* the ground scoreboard and the scorer's sheet */
+  --color-board: #140d1a;
+  --color-board-edge: #3d2e4b;
+  --color-plate: #f5ece0;
+  --color-plate-ink: #1a1222;
+  --color-sheet: #f3ead9;
+  --color-sheet-ink: #2a1f36;
+  --color-sheet-muted: #6a5a6e;
+  --color-sheet-rule: #dccdb4;
+  --color-sheet-mark: #b0306a;
+  --color-gold-text: #f0c25a;
+  --color-pink-text: #f08cb6;
+  --color-dusk-mid: #24142b;
+  --color-dusk-low: #5a2c42;
+  --color-frame: #4a3428;
+  --color-frame-edge: #6e5240;
+  /* section surfaces: scorebook paper, wine, sand pitch, night; the honours board's mahogany and gold leaf */
+  --tone-efe4d0: #efe4d0;
+  --tone-211726: #211726;
+  --tone-40334a: #40334a;
+  --tone-5e5066: #5e5066;
+  --tone-d6c6ab: #d6c6ab;
+  --tone-9c8a70: #9c8a70;
+  --tone-8a5a00: #8a5a00;
+  --tone-3a1c31: #3a1c31;
+  --tone-f8ece4: #f8ece4;
+  --tone-ead6d6: #ead6d6;
+  --tone-cdb0bd: #cdb0bd;
+  --tone-57304a: #57304a;
+  --tone-80526d: #80526d;
+  --tone-f0c25a: #f0c25a;
+  --tone-f6a3c6: #f6a3c6;
+  --tone-d9c39a: #d9c39a;
+  --tone-24170f: #24170f;
+  --tone-3e2c1f: #3e2c1f;
+  --tone-5c4632: #5c4632;
+  --tone-c2a97c: #c2a97c;
+  --tone-8a6f4a: #8a6f4a;
+  --tone-7a2550: #7a2550;
+  --tone-160e1c: #160e1c;
+  --tone-f5ece0: #f5ece0;
+  --tone-ddd0cf: #ddd0cf;
+  --tone-b5a3b6: #b5a3b6;
+  --tone-352842: #352842;
+  --tone-55445f: #55445f;
+  --tone-c9b796: #c9b796;
+  --tone-ba60402045: rgba(60, 40, 20, 0.45);
+  --tone-3a2116: #3a2116;
+  --tone-2a170f: #2a170f;
+  --tone-5a3a24: #5a3a24;
+  --tone-7a5434: #7a5434;
+  --tone-d9c3a6: #d9c3a6;
+  --tone-ba24019490: rgba(240, 194, 90, 0.18);
+  --tone-c9a978: #c9a978;
+  /* the evening, section by section: dusk plum, plum wine, rose umber, the dark wood the honours board hangs on */
+  --ev-0: #24142b;
+  --ev-1: #29152e;
+  --ev-2: #30172f;
+  --ev-3: #37192c;
+  --ev-4: #2b1712;
+  --ev-muted: #c4aebb;
+  --ev-rule: #4a2f44;
+  --ev-rule-strong: #6e4c62;
+  --ev-pink-text: #f6a3c6;
+  --pitch-lead: #e6d3ad;
+  --cover-bg: #4a1d33;
+  --cover-edge: #7a3a58;
+  --cover-ink: #e9c9d6;
+  --pitch-bg: #d9c39a;
+  --pitch-ink: #24170f;
+  --pitch-ink-2: #3e2c1f;
+  --pitch-muted: #5c4632;
+  --pitch-rule: #c2a97c;
+  --pitch-rule-strong: #8a6f4a;
+  --pitch-accent: #7a2550;
+  /* the scoreboard: a wooden frame, recessed slots, painted lettering */
+  --color-slot: #0b0610;
+  --color-gold-shade: #c89a3a;
+  --color-slot-edge: #2e2236;
+  --color-plate-shade: #d8cbb6;
+  --color-paint: #efe3cf;
+  color-scheme: dark;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Overpass Mono", ui-monospace, monospace;
+  --radius-card: 6px;
+  --radius-control: 6px;
+}
+/* afternoon: warm sandstone instead of white; the scoreboard and the evening bands keep their own colours */
+[data-mode="light"] {
+  --color-paper: #c9bdab;
+  --color-paper-2: #d3c8b7;
+  --color-paper-3: #bfb29f;
+  --color-ink: #1e1620;
+  --color-ink-2: #3a2e3c;
+  --color-muted: #4f4250;
+  --color-rule: #b3a591;
+  --color-rule-strong: #8f806c;
+  --color-accent: #6e4600;
+  --color-accent-ink: #f0e6d6;
+  --color-focus: #6e4600;
+  --color-button: #1e1620;
+  --color-button-ink: #ece2d2;
+  --color-gold-text: #6e4600;
+  --color-pink-text: #8e2a5c;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scrollbar-color: var(--color-muted) var(--color-paper);
+  scroll-padding-top: calc(var(--nav-h) + var(--space-lg));
+}
+body {
+  margin: 0;
+  caret-color: var(--color-accent);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+::selection {
+  background: color-mix(in oklab, var(--color-ball) 45%, transparent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: "opsz" 144;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+svg {
+  display: block;
+}
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* controls: one filled primary, one typographic secondary */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 52px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-control);
+  font: 600 var(--text-md)/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.btn-primary {
+  background: var(--color-button);
+  color: var(--color-button-ink);
+}
+.btn-primary:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+.btn-text {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 0.3em;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  cursor: pointer;
+  transition:
+    text-decoration-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+.btn-text:hover {
+  text-decoration-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* nav: dusk over the scene, in both modes */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  height: var(--nav-h);
+  background: var(--color-night);
+  color: var(--color-night-ink);
+  border-bottom: 1px solid var(--color-night-2);
+}
+.nav .container {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.wordmark {
+  font: 600 1.2rem/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--color-night-ink);
+}
+.wordmark svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.wordmark .dot {
+  fill: var(--color-ball);
+}
+.nav a.nl {
+  font-size: var(--text-sm);
+  text-decoration: none;
+  color: var(--color-night-dim);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--dur-short) var(--ease-out);
+}
+.nav a.nl:hover {
+  color: var(--gl-gold);
+}
+.nav .btn {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+  background: var(--color-night-ink);
+  color: var(--color-night);
+}
+.nav .btn:hover {
+  background: var(--gl-gold);
+}

@@ -1,0 +1,289 @@
+/* season leaders: lower-third name cards */
+.leaders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-columns);
+  margin-top: var(--space-lg);
+}
+.leaders h3 {
+  font: 800 var(--text-lg)/1 var(--font-body);
+  font-stretch: 115%;
+  margin-bottom: var(--space-sm);
+  color: var(--gl-gold);
+}
+.leaders ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  align-items: center;
+  background: var(--bc-plate);
+  color: var(--color-night-ink);
+  min-height: 58px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  overflow: hidden;
+}
+.card .pos {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background: var(--bc-plate-2);
+  font: 800 var(--text-md)/1 var(--font-body);
+  color: var(--color-night-ink);
+}
+.card:first-child .pos {
+  background: var(--gl-gold);
+  color: var(--bc-ink);
+}
+.card .who {
+  padding: var(--space-xs) var(--space-sm);
+  min-width: 0;
+}
+.card .who a {
+  display: block;
+  font: 700 var(--text-md)/1.15 var(--font-body);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .who a:hover {
+  text-decoration: underline;
+}
+.card .who span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .num {
+  padding: 0 var(--space-lg) 0 var(--space-sm);
+  font: 900 var(--text-2xl)/1 var(--font-body);
+  font-stretch: 118%;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.card .u {
+  position: absolute;
+  left: 2.6em;
+  bottom: 0;
+  height: 3px;
+  width: calc(100% - 2.6em);
+  background: var(--gl-gold);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--u, 0));
+}
+.leaders .l-wk .u {
+  background: var(--gl-ball);
+}
+.leaders .l-six .u {
+  background: var(--color-plate);
+}
+
+/* the points table, replayed: broadcast rows */
+.tgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap-columns);
+  align-items: start;
+  margin-top: var(--space-lg);
+}
+.at {
+  font: 700 var(--text-md)/1 var(--font-body);
+  font-stretch: 110%;
+  color: var(--gl-gold);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--space-sm);
+  min-height: 1.2em;
+}
+.thead,
+.tlist li {
+  display: grid;
+  grid-template-columns: 2.8em minmax(0, 1fr) 3ch 3ch 3ch 4ch 6.4em;
+  gap: var(--space-sm);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.thead {
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.thead span:nth-child(n + 3) {
+  text-align: right;
+}
+.tlist {
+  --row-h: 44px;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tlist li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--row-h) - 4px);
+  padding-right: var(--space-sm);
+  background: var(--bc-plate);
+  transition:
+    transform 0.45s var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+.tlist .pos {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background: var(--bc-plate-2);
+  font-weight: 800;
+  color: var(--color-night-ink);
+}
+.tlist li.lead .pos {
+  background: var(--gl-gold);
+  color: var(--bc-ink);
+}
+.tlist .tn {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tlist .pl,
+.tlist .w,
+.tlist .l,
+.tlist .pts {
+  text-align: right;
+}
+.tlist .pts {
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.tlist .form {
+  display: flex;
+  gap: var(--space-2xs);
+  justify-content: flex-end;
+}
+.tlist .form i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-muted);
+}
+.tlist .form .f-w {
+  background: var(--gl-ball);
+  border-color: var(--gl-ball);
+}
+.tlist .form .f-n {
+  border-style: dashed;
+}
+.tgrid .btn {
+  margin-top: var(--space-lg);
+}
+.tnote {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+#season:disabled,
+#bat-pause:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* pinned sections: the section holds still while its graphic plays */
+.hero {
+  --band-bg: var(--ev-0);
+}
+.scene {
+  --band-bg: var(--ev-0);
+}
+.contents {
+  --band-bg: var(--color-paper);
+}
+.run {
+  --band-bg: var(--color-night-2);
+}
+.foot {
+  --band-bg: var(--color-paper);
+}
+.js body [data-tone] {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.short) .scrub {
+    height: 220vh;
+    padding: 0;
+  }
+  html.js:not(.short) .scrub .sec-pin {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  html.js:not(.short) .scrub .sec-pin > .container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
+    padding-block: var(--space-md);
+  }
+  html.js:not(.short) .scrub .sec-pin > .container > * {
+    flex: none;
+  }
+  html.js:not(.short) .scrub .sec-pin .mh {
+    flex: 0 1 clamp(240px, 38vh, 400px);
+    height: auto;
+    min-height: 170px;
+  }
+  html.js:not(.short) .scrub.loose {
+    height: auto;
+    padding-block: var(--space-3xl);
+  }
+  html.js:not(.short) .scrub.loose .sec-pin {
+    position: static;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  html.js:not(.short) .scrub.loose .sec-pin > .container {
+    height: auto;
+    display: block;
+    padding-block: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-height: 880px) {
+  html.js:not(.short) .scrub .slab-h {
+    margin-bottom: var(--space-xs);
+  }
+  html.js:not(.short) .scrub .slab-h h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  }
+  html.js:not(.short) .scrub .mh {
+    margin-top: var(--space-md);
+  }
+  html.js:not(.short) .scrub .wk {
+    height: 44px;
+    margin-top: var(--space-lg);
+  }
+  html.js:not(.short) .scrub .phases,
+  html.js:not(.short) .scrub .bc-foot {
+    margin-top: var(--space-sm);
+  }
+  html.js:not(.short) .scrub .phase div {
+    padding-block: var(--space-xs);
+  }
+}

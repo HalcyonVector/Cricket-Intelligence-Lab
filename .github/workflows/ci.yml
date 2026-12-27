@@ -17,14 +17,14 @@ jobs:
       - name: Install deps
         run: pip install orjson numpy pytest
       - name: Python compiles
-        run: python -m compileall -q serve.py scripts packages tests
+        run: python -m compileall -q serve.py live scripts packages tests
       - name: Unit + pipeline smoke tests
         run: python -m pytest -q tests
       - name: JavaScript parses
         run: |
-          node --check web/dashboard/dashboard.js
-          node --check web/dashboard/features.js
-          node --check web/dashboard/sw.js
+          for f in web/dashboard/js/*.js web/dashboard/js/features/*.js web/dashboard/sw.js; do
+            node --check "$f" || exit 1
+          done
           node -e '
             const fs=require("fs");
             for (const f of ["web/dashboard/index.html","web/landing.html"]) {

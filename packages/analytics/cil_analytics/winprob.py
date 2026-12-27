@@ -5,7 +5,7 @@ Two small logistic regressions per format and gender:
   inn2  P(chasing side wins       | runs needed, balls left, wickets lost)
 plus a lookup table of expected runs still to come in a first innings (projected total).
 States are taken at the end of every over. The coefficients go to web/dashboard/winprob.js,
-where the dashboard evaluates the same features (keep features() in sync with features.js).
+where the dashboard evaluates the same features (keep features() in sync with web/dashboard/js/features/).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 
 
 def features(inn, runs, balls, wkts, T, target=None):
-    """Feature vector for one state. Mirrors winFeatures() in web/dashboard/features.js."""
+    """Feature vector for one state. Mirrors winFeatures() in web/dashboard/js/features/."""
     frac = min(balls, T) / T
     wl = min(wkts, 10) / 10
     if inn == 1:
@@ -140,7 +140,7 @@ def _proj_table(rows, T, min_n=25):
 
 
 def project(tab, T, runs, balls, wkts, fac=1.0):
-    """Projected first-innings total. Mirrors projectTotal() in web/dashboard/features.js."""
+    """Projected first-innings total. Mirrors projectTotal() in web/dashboard/js/features/."""
     overs = T // 6
     if balls >= T or wkts >= 10:
         return runs

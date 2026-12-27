@@ -1,0 +1,300 @@
+/* Lab theme: the landing page's amber light, fixed over the top-centre of the page */
+.bgglow {
+  display: none;
+}
+body[data-bg="lab"] .bgglow {
+  display: block;
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  top: -24vw;
+  left: 50%;
+  width: 100vw;
+  height: 100vw;
+  max-width: 1200px;
+  max-height: 1200px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--accent) 34%, transparent) 0%,
+    color-mix(in oklab, var(--accent) 14%, transparent) 34%,
+    transparent 64%
+  );
+}
+body[data-bg="lab"] header {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--panel) 78%, transparent),
+    color-mix(in oklab, var(--base) 70%, transparent)
+  ) !important;
+}
+@media (max-width: 720px) {
+  body[data-bg="lab"] .bgglow {
+    top: -260px;
+    width: 860px;
+    height: 860px;
+    max-width: none;
+    max-height: none;
+  }
+  body[data-bg="lab"] header {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--panel) 86%, transparent),
+      color-mix(in oklab, var(--panel) 80%, transparent)
+    ) !important;
+  }
+}
+
+/* ---------- header tidy-up: stats live on the page now, search gets the room, Theme is a dropdown ---------- */
+.themedrop {
+  display: inline-flex;
+  flex: none;
+}
+.themedrop .drop-btn {
+  gap: 8px;
+}
+.themedrop .drop-btn::before,
+.themedrop .drop-o::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ink) 20%, transparent);
+}
+.themedrop .drop-o {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.themedrop[data-cur="lab"] .drop-btn::before,
+.themedrop .drop-o[data-v="lab"]::before {
+  background: radial-gradient(circle at 50% 20%, var(--accent), var(--dim) 75%);
+}
+.themedrop[data-cur="night"] .drop-btn::before,
+.themedrop .drop-o[data-v="night"]::before {
+  background: linear-gradient(180deg, var(--accent), var(--panel));
+}
+.themedrop[data-cur="dusk"] .drop-btn::before,
+.themedrop .drop-o[data-v="dusk"]::before {
+  background: linear-gradient(135deg, var(--six), var(--neg) 45%, var(--accent));
+}
+.themedrop .drop-menu {
+  min-width: 190px;
+  right: 0;
+  left: auto;
+}
+@media (min-width: 721px) {
+  header #dsline {
+    display: none !important;
+  }
+  header .hfilters {
+    display: contents !important;
+  }
+  header .cbar {
+    gap: 10px !important;
+  }
+  header .cmd {
+    order: 5;
+    flex: 1 1 380px !important;
+    min-width: 300px;
+    max-width: none !important;
+  }
+  header .themedrop {
+    order: 9;
+  }
+  header .themedrop .drop-btn {
+    height: 42px !important;
+    border-radius: 12px !important;
+    padding: 0 12px !important;
+    background: var(--panel2) !important;
+    border: 1px solid var(--hair2) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+}
+@media (max-width: 720px) {
+  header .themedrop .drop-btn {
+    height: 30px !important;
+    border-radius: 999px !important;
+    padding: 0 10px 0 9px !important;
+    border: 1px solid var(--hair2) !important;
+    background: color-mix(in oklab, var(--ink) 2.5%, transparent) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+  header .themedrop .drop-menu {
+    right: auto;
+    left: 0;
+  }
+}
+/* ---------- readability: dim text a step lighter, format colours brighter where they are text ---------- */
+:root {
+}
+body {
+  --fmt-text: color-mix(in srgb, var(--fmt) 72%, var(--ink));
+}
+.dhero .dh-lbl,
+.dh-num {
+  color: var(--fmt-text) !important;
+}
+.arch {
+  filter: brightness(1.18) saturate(1.05);
+}
+
+.dh-unit {
+  color: var(--ink) !important;
+  opacity: 0.85;
+}
+
+/* ---------- header alignment: competition, a wide search, filters, theme swatch ---------- */
+.themedrop .drop-cur,
+.themedrop .drop-btn .chev {
+  display: none !important;
+}
+.themedrop .drop-btn {
+  justify-content: center !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.themedrop .drop-btn::before {
+  width: 20px;
+  height: 20px;
+}
+@media (min-width: 721px) {
+  header .cbar {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+  header .wm {
+    order: 0;
+  }
+  header #scopeHost {
+    order: 1;
+    flex: none;
+  }
+  header .cmd {
+    order: 2;
+    flex: 1 1 auto !important;
+    min-width: 260px !important;
+    max-width: none !important;
+    width: auto !important;
+    height: 42px;
+  }
+  header .hf-time {
+    order: 3;
+    flex: none !important;
+    white-space: nowrap;
+  }
+  header .hf-time .drop-btn {
+    white-space: nowrap;
+  }
+  header .hfilters .fmsw {
+    order: 4;
+    flex: none !important;
+    white-space: nowrap;
+  }
+  header .themedrop {
+    order: 5;
+    flex: none;
+  }
+  header .themedrop .drop-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+  }
+  header #scopeHost .drop-cur {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 721px) and (max-width: 1180px) {
+  header .cmd .kbd {
+    display: none;
+  }
+  header #scopeHost .drop-cur {
+    max-width: 200px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 720px) {
+  header .themedrop .drop-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+  }
+  header .themedrop .drop-btn::before {
+    width: 18px;
+    height: 18px;
+  }
+  header.filtering .hfilters {
+    flex-wrap: nowrap !important;
+  }
+  header .themedrop .drop-menu {
+    right: 0;
+    left: auto;
+  }
+}
+
+/* section tabs never wrap on desktop: they scroll sideways with a fade, like on phones */
+@media (min-width: 721px) {
+  header .raterow {
+    gap: 16px !important;
+  }
+  header .raterow > nav.subnav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    justify-content: flex-start !important;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+  header .raterow > nav.subnav::-webkit-scrollbar {
+    display: none;
+  }
+  header .raterow > nav.subnav button {
+    flex: none;
+    white-space: nowrap;
+  }
+  header .modebar {
+    flex: none !important;
+  }
+  header .subnav.fade-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  header .subnav.fade-l {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%);
+    mask-image: linear-gradient(90deg, transparent, #000 12%);
+  }
+  header .subnav.fade-l.fade-r {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+@media (min-width: 1300px) {
+  header .raterow > nav.subnav {
+    justify-content: flex-end !important;
+  }
+}
+
+/* initials when there is no photo: tinted and ringed in the player's team colour */
+.face {
+  --fc: var(--dim);
+  background: radial-gradient(
+    circle at 32% 26%,
+    color-mix(in srgb, var(--fc) 42%, var(--panel2)),
+    var(--panel) 78%
+  ) !important;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fc) 65%, transparent) !important;
+}
+.face i {
+  color: color-mix(in srgb, var(--fc) 30%, var(--ink)) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+.face img {
+  z-index: 1;
+}

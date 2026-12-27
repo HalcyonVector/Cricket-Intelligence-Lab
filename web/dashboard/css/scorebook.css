@@ -1,0 +1,302 @@
+/* ==========================================================================================
+   Scorebook redesign layer. Hallmark · theme: custom · redesign: restyle (the dashboard keeps its views, wiring and layout)
+   idea: "a pink-ball Test at dusk: plum night, cream figures, gold for what you are looking at, pink leather for the series that leads"
+   paper: #1a1222 · accent: #f0c25a · display: Fraunces · body: Archivo · figures: Overpass Mono
+   modes: dark (dusk, the default) + light (afternoon: warm sandstone, no white glare)
+   ========================================================================================== */
+:root {
+  --base: #1a1222;
+  --panel: #21172b;
+  --panel2: #2a1f36;
+  --panel3: #33263f;
+  --hair: #352842;
+  --hair2: #55445f;
+  --ink: #f5ece0;
+  --muted: #ddd0cf;
+  --dim: #b5a3b6;
+  --accent: #f0c25a;
+  --accent2: #f0c25a;
+  --accent-ink: #1a1222;
+  --ball: #f5ece0;
+  --ball-ink: #1a1222;
+  --violet: #e86ca0;
+  --teal: #4fa3c7;
+  --six: #f0c25a;
+  --amber: #f0c25a;
+  --gold: #f0c25a;
+  --pos: #5fa8e0;
+  --neg: #e0605a;
+  --wk: #e86ca0;
+  color-scheme: dark;
+  --body: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --display: "Fraunces", ui-serif, Georgia, serif;
+  --mono: "Overpass Mono", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+html[data-mode="light"] {
+  --base: #c9bdab;
+  --panel: #d3c8b7;
+  --panel2: #bfb29f;
+  --panel3: #b5a793;
+  --hair: #b3a591;
+  --hair2: #8f806c;
+  --ink: #1e1620;
+  --muted: #3a2e3c;
+  --dim: #4f4250;
+  --accent: #6e4600;
+  --accent2: #6e4600;
+  --accent-ink: #f0e6d6;
+  --ball: #1e1620;
+  --ball-ink: #ece2d2;
+  --violet: #8e2a5c;
+  --teal: #24586f;
+  --six: #6e4600;
+  --amber: #6e4600;
+  --gold: #6e4600;
+  --pos: #1f4f8a;
+  --neg: #9a2620;
+  --wk: #8e2a5c;
+  color-scheme: light;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body,
+body[data-bg] {
+  background: var(--base) !important;
+  color: var(--ink);
+  font-family: var(--body) !important;
+  font-synthesis: none;
+}
+.bgglow,
+.pitchbg {
+  display: none !important;
+}
+body[data-bg] header,
+header {
+  background: var(--base) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  box-shadow: none !important;
+}
+
+/* ---- type: slab heads, Archivo body, figures in the scorer's mono or the slab ---- */
+#app h1,
+#app h2,
+.sechead,
+.dh-head,
+.trh,
+.dt,
+.ccard h3,
+.sr-hero h2 {
+  font-family: var(--display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em;
+}
+#app .panel > h2 {
+  font-size: 17px !important;
+  line-height: 1.25;
+}
+.sechead {
+  font-size: 22px !important;
+  margin-top: 36px !important;
+}
+.dh-kic {
+  display: none !important;
+}
+.dh-lbl {
+  font: 700 13px/1.3 var(--body) !important;
+  color: var(--accent) !important;
+}
+.dh-head {
+  font-size: clamp(26px, 2.4vw, 36px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.015em !important;
+  max-width: 28ch;
+}
+.gl-v,
+.hx-big,
+.kpi-like,
+.kpi .v,
+.dh-n,
+.dh-num {
+  font-family: var(--display) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+.num,
+td.n,
+.n {
+  font-variant-numeric: tabular-nums;
+}
+/* ---- surfaces: ruled sheets, hairlines, no glow and no shadow ---- */
+.panel {
+  background: var(--panel) !important;
+  border: 1px solid var(--hair) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.panel .panel,
+.hx-tile,
+.sr-mini {
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+.dcard,
+.ccard,
+.xchip,
+.mrow {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+.dcard:hover,
+.ccard:hover {
+  transform: none !important;
+  border-color: var(--hair2) !important;
+}
+.dic,
+.gl-ic,
+.mb-ic {
+  background: none !important;
+}
+/* the discovery: a ruled headline, not a tinted card */
+.dhero,
+.dhero-x {
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 2px solid var(--accent) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 22px 0 24px !important;
+}
+.dhero::before,
+.dhero::after {
+  display: none !important;
+}
+/* headline figures: one scorecard strip with vertical rules, not four tiles */
+.glance {
+  gap: 0 !important;
+  border-bottom: 1px solid var(--hair) !important;
+  margin-top: 4px !important;
+}
+.gl-t,
+.gl-t:hover {
+  background: none !important;
+  border: 0 !important;
+  border-left: 1px solid var(--hair) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 22px 16px !important;
+}
+.gl-t:first-child {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
+.gl-t .gl-ic {
+  display: none !important;
+}
+.gl-t:hover .gl-l {
+  color: var(--accent) !important;
+}
+.gl-l {
+  font-size: 13px !important;
+  color: var(--dim) !important;
+}
+.gl-v {
+  font-size: clamp(28px, 2.6vw, 40px) !important;
+  color: var(--ink) !important;
+}
+/* ---- chrome ---- */
+header .wm {
+  background: var(--ball) !important;
+  color: var(--ball-ink) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  font-family: var(--display) !important;
+  letter-spacing: 0 !important;
+}
+.pill,
+.drop-btn,
+.mtab,
+.seg,
+.seg button,
+.fmsw,
+.hf-time,
+.cmd,
+.ac input,
+#search,
+.toolbar button,
+.fmbtn,
+.conf {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+.pill.on,
+.mtab.on,
+.seg .on,
+.subnav a.on,
+.subnav button.on {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent) !important;
+}
+.rank {
+  border-radius: 3px !important;
+}
+.rank.r1,
+.rank.r2,
+.rank.r3 {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+.conf {
+  background: none !important;
+  border: 1px solid var(--hair2) !important;
+  color: var(--muted) !important;
+}
+.conf-high {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+.conf-low {
+  border-color: var(--neg) !important;
+  color: var(--neg) !important;
+}
+.badge,
+.arch,
+.fmtpill,
+.fmtag {
+  border-radius: 3px !important;
+}
+a,
+button,
+.pill,
+.dcard,
+.ccard,
+.mrow,
+.gl-t {
+  transition-property: color, background-color, border-color, opacity, transform !important;
+  transition-duration: var(--dur-short) !important;
+  transition-timing-function: var(--ease-out) !important;
+}
+:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

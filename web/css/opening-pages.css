@@ -1,0 +1,372 @@
+/* the opening scene: a floodlit pitch at dusk, drawn in WebGL */
+.scene {
+  position: relative;
+  background: var(--sky-0);
+  color: var(--color-night-ink);
+}
+/* the ground is at dusk in both modes, so the copy over it keeps the night colours in the afternoon mode too */
+.scene {
+  --color-ink: var(--color-night-ink);
+  --color-ink-2: var(--color-night-dim);
+  --color-muted: var(--color-night-muted);
+  --color-rule-strong: var(--color-night-muted);
+  --color-button: var(--color-night-ink);
+  --color-button-ink: var(--color-night);
+  --color-accent: var(--gl-gold);
+  --color-accent-ink: var(--color-night);
+  --color-focus: var(--gl-gold);
+}
+.scene-pin {
+  position: relative;
+}
+.stage {
+  position: relative;
+  height: calc(100svh - var(--nav-h));
+  overflow: hidden;
+}
+.sc-board {
+  background: var(--ev-0);
+  padding-top: var(--space-xl);
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--ev-0);
+  opacity: var(--ov, 0);
+  pointer-events: none;
+}
+html.js.gl .scene {
+  height: 600svh;
+}
+html.js.gl .scene-pin {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100svh - var(--nav-h));
+  overflow: hidden;
+}
+html.js.gl .sc-board {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  opacity: var(--ob, 0);
+}
+html.js.gl .sc-board > .container {
+  width: 100%;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scene-copy {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 12vh;
+  pointer-events: none;
+}
+.scene-copy a {
+  pointer-events: auto;
+}
+.sc-open,
+.sc-end {
+  max-width: min(640px, 100%);
+}
+.sc-open {
+  opacity: var(--o1, 1);
+}
+.sc-open h1 {
+  font: 600 clamp(3rem, 7vw, 7rem)/0.92 var(--font-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.sc-open p {
+  margin-top: var(--space-md);
+  font-size: var(--text-lead);
+  color: var(--color-night-dim);
+  max-width: 40ch;
+}
+.sc-open .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  margin-top: var(--space-lg);
+}
+.sc-end {
+  position: absolute;
+  bottom: 12vh;
+  opacity: var(--o2, 0);
+}
+.sc-end .big {
+  font: 900 clamp(6rem, 15vw, 14rem)/0.8 var(--font-body);
+  font-stretch: 120%;
+  color: var(--gl-gold);
+  font-variant-numeric: tabular-nums;
+}
+.sc-end .l1 {
+  margin-top: var(--space-sm);
+  font: 600 clamp(1.6rem, 3vw, 2.8rem)/1.05 var(--font-display);
+}
+.sc-end .l2 {
+  margin-top: var(--space-xs);
+  font-size: var(--text-md);
+  color: var(--color-night-dim);
+}
+.sc-tag {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-md);
+  font-size: var(--text-xs);
+  color: var(--color-night-dim);
+  opacity: 0.85;
+}
+.scene .shade {
+  position: absolute;
+  inset: 0;
+  opacity: var(--os, 1);
+  background: linear-gradient(to top, var(--bc-shadow), transparent 55%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate.lift,
+  .plate.drop {
+    animation: none;
+  }
+  .tlist li {
+    transition: none;
+  }
+}
+/* the dashboard's other pages: a ruled contents list */
+.contents {
+  padding-block: var(--space-3xl);
+}
+.contents-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap-columns);
+}
+.contents h2 {
+  font-size: var(--text-section);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  position: sticky;
+  top: calc(var(--nav-h) + var(--space-xl));
+  align-self: start;
+}
+.contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: pg;
+  border-top: 2px solid var(--color-ink);
+}
+.contents li {
+  counter-increment: pg;
+  border-bottom: 1px solid var(--color-rule);
+}
+.contents li a {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 14rem) minmax(0, 1fr) 20px;
+  gap: var(--space-lg);
+  align-items: baseline;
+  padding: var(--space-lg) 0;
+  text-decoration: none;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.contents li a::before {
+  content: counter(pg, decimal-leading-zero);
+  font: 400 var(--text-sm)/1 var(--font-outlier);
+  color: var(--color-muted);
+}
+.contents li a:hover {
+  background: var(--color-paper-2);
+}
+.contents li a:hover svg {
+  transform: translateX(3px);
+}
+.contents h3 {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+.contents li p {
+  color: var(--color-ink-2);
+}
+.contents li svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+  align-self: center;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+/* run it yourself: a dusk band */
+.run {
+  background: var(--color-night-2);
+  color: var(--color-night-ink);
+  padding-block: var(--space-3xl);
+}
+.run-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+.run h2 {
+  color: var(--color-night-ink);
+  font-size: var(--text-section);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.run p {
+  margin-top: var(--space-lg);
+  color: var(--color-night-dim);
+  max-width: 40ch;
+}
+.run .actions {
+  margin-top: var(--space-xl);
+}
+.run .btn-text {
+  color: var(--color-night-ink);
+  text-decoration-color: var(--color-faint);
+}
+.run .btn-text:hover {
+  color: var(--gl-gold);
+  text-decoration-color: var(--gl-gold);
+}
+.run pre {
+  margin: 0;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-night-line);
+  background: var(--color-night-code);
+  border-radius: var(--radius-card);
+  overflow-x: auto;
+  font: 400 var(--text-sm)/1.75 var(--font-outlier);
+  color: var(--color-night-ink);
+}
+.run pre .c {
+  color: var(--color-night-muted);
+}
+
+/* footer: two compact lines */
+.foot {
+  padding-block: var(--space-xl);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  border-top: 1px solid var(--color-rule);
+}
+.foot .container {
+  display: grid;
+  gap: var(--space-xs);
+}
+.foot b {
+  color: var(--color-ink);
+}
+.foot a {
+  color: var(--color-ink);
+}
+.foot a:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 20px;
+    --section-gap: 96px;
+  }
+  .nav a.nl {
+    display: none;
+  }
+  .contents-grid,
+  .run-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contents h2 {
+    position: static;
+  }
+  .contents li a {
+    grid-template-columns: 3ch minmax(0, 1fr) 20px;
+  }
+  .contents li p {
+    grid-column: 2;
+  }
+}
+@media (max-width: 820px) {
+  .tlist {
+    --row-h: 38px;
+  }
+  .mh,
+  .wk {
+    gap: var(--space-3xs);
+  }
+  .mh .val {
+    display: none;
+  }
+  .phases,
+  .chase,
+  .leaders,
+  .tgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band {
+    grid-template-columns: 6.4em minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+  .band .n {
+    grid-column: 2;
+    text-align: left;
+    margin-top: calc(var(--space-xs) * -1);
+  }
+  .slab-h h2 {
+    padding-inline: var(--space-sm) var(--space-lg);
+  }
+  html.js.gl .scene {
+    height: 480svh;
+  }
+  .scene-copy {
+    padding-bottom: 9vh;
+  }
+  .thead,
+  .tlist li {
+    grid-template-columns: 2.4em minmax(0, 1fr) 2.6ch 2.6ch 3.4ch 4.2em;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+  }
+  .thead span:nth-child(5),
+  .tlist .l {
+    display: none;
+  }
+  .clock {
+    width: 52px;
+    top: 12px;
+    right: 12px;
+  }
+  .board-title {
+    padding-right: 56px;
+  }
+  .board {
+    border-width: 10px;
+    outline-offset: -11px;
+  }
+  .board-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .batting {
+    grid-template-columns: repeat(3, auto) minmax(0, 1fr) 44px;
+  }
+  .batting .cell:first-child {
+    grid-column: 1/-1;
+  }
+  .hero-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 30rem) {
+}

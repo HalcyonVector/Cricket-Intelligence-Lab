@@ -1,0 +1,337 @@
+/* no drawings behind the page, no glows, no gradient fills: flat sheets and solid ink */
+body::before,
+body::after {
+  display: none !important;
+  background: none !important;
+}
+.gl-t::after,
+.gl-t::before {
+  display: none !important;
+}
+.panel,
+.dcard,
+.ccard,
+.hx-tile,
+.mrow {
+  background-image: none !important;
+}
+.hx-bar span {
+  background: var(--accent) !important;
+  background-image: none !important;
+}
+.hx-bar.wk span {
+  background: var(--violet) !important;
+}
+.hx-bar {
+  background: var(--panel3) !important;
+  height: 4px !important;
+  border-radius: 2px !important;
+}
+body[data-bg] .dhero,
+body[data-bg] .dhero-x,
+#app .dhero {
+  background: none !important;
+  background-color: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+#app * {
+  text-shadow: none !important;
+}
+.dh-big,
+.dh-n,
+.dh-num,
+.dhero [class*="big"] {
+  filter: none !important;
+}
+@media (max-width: 640px) {
+  .glance {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  #app .glance .gl-t,
+  #app .glance .gl-t:first-child {
+    padding: 12px 12px 14px !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--hair) !important;
+    min-width: 0;
+  }
+  .gl-t:nth-child(even) {
+    border-left: 1px solid var(--hair) !important;
+  }
+  #app .glance .gl-v {
+    font-size: clamp(20px, 6.4vw, 28px) !important;
+    white-space: nowrap;
+  }
+  .dh-head {
+    font-size: clamp(24px, 7vw, 30px) !important;
+  }
+}
+#app h1,
+#app h2,
+.dh-head,
+.sechead {
+  text-wrap: balance;
+}
+#app p,
+.dh-body {
+  text-wrap: pretty;
+}
+.dhero[role="link"] {
+  cursor: pointer;
+}
+header::after {
+  display: none !important;
+}
+.mark {
+  filter: none !important;
+  animation: none !important;
+}
+.hx-bar span,
+.riv-bar {
+  box-shadow: none !important;
+}
+/* chart neutrals written as attributes in the view code follow the mode */
+svg [fill="#ECEDEE" i],
+svg [fill="#fff" i],
+svg [fill="#FFF" i],
+svg [fill="#D7E0EC" i] {
+  fill: var(--ink);
+}
+svg [stroke="#ECEDEE" i],
+svg [stroke="#fff" i],
+svg [stroke="#FFF" i],
+svg [stroke="#D7E0EC" i] {
+  stroke: var(--ink);
+}
+svg [fill="#BCAFC0" i] {
+  fill: var(--muted);
+}
+svg [stroke="#BCAFC0" i] {
+  stroke: var(--muted);
+}
+svg [fill="#978BA0" i],
+svg [fill="#A898AC" i],
+svg [fill="#9AA0A8" i],
+svg [fill="#888" i],
+svg [fill="#aaa" i],
+svg [fill="#7a7f8c" i] {
+  fill: var(--dim);
+}
+svg [stroke="#978BA0" i],
+svg [stroke="#A898AC" i],
+svg [stroke="#9AA0A8" i],
+svg [stroke="#888" i],
+svg [stroke="#aaa" i],
+svg [stroke="#7a7f8c" i] {
+  stroke: var(--dim);
+}
+svg [fill="#3D3048" i],
+svg [fill="#5E5068" i],
+svg [fill="#3A2E45" i],
+svg [fill="#4A4D56" i] {
+  fill: var(--hair2);
+}
+svg [stroke="#3D3048" i],
+svg [stroke="#5E5068" i],
+svg [stroke="#3A2E45" i],
+svg [stroke="#4A4D56" i] {
+  stroke: var(--hair2);
+}
+svg [fill="#26282E" i],
+svg [fill="#241A2E" i],
+svg [fill="#2A1F36" i] {
+  fill: var(--hair);
+}
+svg [stroke="#26282E" i],
+svg [stroke="#241A2E" i],
+svg [stroke="#2A1F36" i] {
+  stroke: var(--hair);
+}
+svg [fill="#1D1426" i],
+svg [fill="#150E1B" i] {
+  fill: var(--panel);
+}
+svg [stroke="#1D1426" i],
+svg [stroke="#150E1B" i] {
+  stroke: var(--panel);
+}
+svg text {
+  font-family: var(--mono);
+}
+
+/* ---- Trending research: the title sits at the top, figures line up, the order matches the score shown ---- */
+.panel > .sechead {
+  margin-top: 0 !important;
+}
+.trrow .num {
+  min-width: 3.4em;
+  text-align: right;
+  color: var(--ink);
+}
+.trrow .raw {
+  width: 3.6em;
+  flex: none;
+  text-align: right;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+.trrow.trhead {
+  border-bottom: 0;
+  padding-block: 0 2px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.trrow.trhead .rank {
+  visibility: hidden;
+  background: none !important;
+}
+.trrow.trhead .num,
+.trrow.trhead .raw {
+  font: 400 11px var(--body);
+  color: var(--dim);
+}
+/* player header: a flat sheet with the team's colour as one rule, no wash and no ring */
+#app .phead.pcard {
+  background: var(--panel) !important;
+  background-image: none !important;
+  border-radius: 4px !important;
+}
+#app .phead.pcard::after {
+  content: none !important;
+}
+#app .phead.pcard .avatar {
+  box-shadow: 0 0 0 2px var(--tc) !important;
+}
+/* the full trait list: score and raw value in two aligned columns */
+#ddpanel .minibar.ddrow,
+#ddpanel .minibar.ddhead {
+  grid-template-columns: 28px minmax(0, 11em) minmax(0, 1fr) 4em 4em !important;
+}
+#ddpanel .ddhead {
+  font: 400 11px var(--body);
+  color: var(--dim);
+  margin-bottom: 2px;
+}
+#ddpanel .ddhead .rank {
+  visibility: hidden;
+  background: none !important;
+}
+#ddpanel .raw {
+  text-align: right;
+  color: var(--dim);
+  font-size: 12px;
+}
+#ddpanel .ddrow .num:not(.raw) {
+  text-align: right;
+  color: var(--ink);
+}
+/* trait cards: the leader's name on the left, the figure on the right */
+.dcard .dtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.dcard .dtop span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dcard .dtop b {
+  flex: none;
+  color: var(--ink);
+}
+.dcard.on {
+  border-color: var(--accent) !important;
+}
+/* ---- the Discovery sits on a gold panel, brightest behind the player and the figure ---- */
+:root {
+  --dh-gold: #f0c25a;
+  --dh-gold-ink: #f0c25a;
+}
+html[data-mode="light"] {
+  --dh-gold: #b07a14;
+  --dh-gold-ink: #6e4600;
+}
+#app .dhero,
+#app .dhero.dhero-x {
+  background:
+    radial-gradient(
+      ellipse 55% 130% at 90% 50%,
+      color-mix(in srgb, var(--dh-gold) 24%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--dh-gold) 6%, transparent),
+      color-mix(in srgb, var(--dh-gold) 12%, transparent)
+    ) !important;
+  border: 1px solid color-mix(in srgb, var(--dh-gold) 40%, transparent) !important;
+  border-top: 3px solid var(--dh-gold) !important;
+  border-radius: 6px !important;
+  padding: 24px 28px !important;
+  margin-top: 16px;
+}
+#app .dhero .face.xl {
+  box-shadow:
+    0 0 0 3px var(--dh-gold),
+    0 0 0 8px color-mix(in srgb, var(--dh-gold) 22%, transparent) !important;
+}
+#app .dhero .dh-lbl,
+#app .dhero .dh-num {
+  color: var(--dh-gold-ink) !important;
+}
+@media (max-width: 640px) {
+  #app .dhero,
+  #app .dhero.dhero-x {
+    padding: 16px 18px !important;
+  }
+}
+/* the small arrow to the next discovery, beside the confidence tag */
+#app .dhero .dh-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+#app .dhero .dh-next {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--dh-gold) 55%, transparent);
+  background: transparent;
+  color: var(--dh-gold-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short, 0.15s) ease,
+    border-color var(--dur-short, 0.15s) ease;
+}
+#app .dhero .dh-next:hover {
+  background: color-mix(in srgb, var(--dh-gold) 18%, transparent);
+  border-color: var(--dh-gold);
+}
+#app .dhero .dh-next:focus-visible {
+  outline: 2px solid var(--dh-gold);
+  outline-offset: 2px;
+}
+#app .dhero .dh-count,
+#app .dhero .conf {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  #app .dhero .dh-next {
+    width: 40px;
+    height: 40px;
+  }
+  #app .dhero .dh-meta > .dim {
+    display: none;
+  }
+}

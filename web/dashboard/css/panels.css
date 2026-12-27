@@ -1,0 +1,245 @@
+.panel h2 {
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel h2 .r {
+  text-transform: none;
+}
+.kpi .n {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.kpi .s {
+  color: var(--dim);
+  font-size: 11px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th,
+td {
+  text-align: left;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--hair);
+  white-space: nowrap;
+}
+td.n,
+th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+}
+th {
+  color: var(--dim);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  user-select: none;
+  position: static;
+  top: auto;
+  background: transparent;
+  border-bottom: 1px solid var(--hair2);
+}
+th:hover {
+  color: var(--muted);
+}
+tbody tr {
+  transition: background 0.1s;
+}
+tbody tr:hover {
+  background: color-mix(in oklab, var(--accent) 6%, transparent);
+}
+tr.cl {
+  cursor: pointer;
+}
+tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--ink) 2%, transparent);
+}
+tbody td:first-child {
+  font-weight: 600;
+}
+.rankpick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.rankpick select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--panel2);
+  border: 1px solid var(--hair2);
+  border-radius: 9px;
+  padding: 9px 34px 9px 14px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  min-width: 250px;
+}
+.rankpick .chev {
+  position: absolute;
+  right: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  pointer-events: none;
+}
+.bar {
+  height: 7px;
+  background: var(--panel3);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform-origin: left;
+  animation: barIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes barIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.panel.pcol {
+  display: flex;
+  flex-direction: column;
+}
+.pcol .pmid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.pctrow {
+  display: grid;
+  grid-template-columns: 128px 1fr 38px;
+  gap: 9px;
+  align-items: center;
+  margin: 7px 0;
+}
+.pctrow .k {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pctrow .v {
+  text-align: right;
+}
+.muted {
+  color: var(--muted);
+}
+.dim {
+  color: var(--dim);
+}
+.pos {
+  color: var(--pos);
+}
+.neg {
+  color: var(--neg);
+}
+.gold {
+  color: var(--gold);
+}
+.arch {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--panel3);
+  color: var(--dim);
+}
+.cov {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--six) 10%, transparent), transparent);
+  border: 1px solid var(--hair2);
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.cov b {
+  color: var(--ink);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  padding: 28px;
+  margin-top: 18px;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 34px;
+}
+.hero .tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.tag {
+  font-size: 11px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  border: 1px solid var(--hair2);
+  color: var(--muted);
+}
+.tag b {
+  color: var(--ink);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--ink) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ink) 3%, transparent) 1px, transparent 1px);
+  background-size: 30px 30px;
+  -webkit-mask: radial-gradient(circle at 78% -10%, #000, transparent 70%);
+  mask: radial-gradient(circle at 78% -10%, #000, transparent 70%);
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+.cohort-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.ccard {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+  padding: 15px;
+  cursor: pointer;
+  transition: 0.16s;
+}

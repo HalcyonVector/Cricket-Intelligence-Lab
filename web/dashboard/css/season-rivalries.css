@@ -1,0 +1,368 @@
+/* ---------- Season review ---------- */
+.seasonpick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 12px;
+}
+.seasonpick::-webkit-scrollbar {
+  display: none;
+}
+.seasonpick button {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hair2);
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+  color: var(--muted);
+  font: 600 13px/1 inherit;
+  cursor: pointer;
+}
+.seasonpick button.on {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+.sr-hero {
+  position: relative;
+  display: block;
+  padding: 24px 26px 22px 110px;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none !important;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--hair));
+  background:
+    radial-gradient(
+      600px 260px at 0% 0%,
+      color-mix(in srgb, var(--tc) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tc) 14%, color-mix(in oklab, var(--panel) 90%, transparent)),
+      color-mix(in oklab, var(--panel) 85%, transparent) 60%
+    );
+}
+.sr-trophy {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--tc);
+  background: color-mix(in srgb, var(--tc) 16%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tc) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--tc) 25%, transparent);
+}
+.sr-trophy svg {
+  width: 36px;
+  height: 36px;
+}
+.sr-k {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--tc) 70%, var(--ink));
+}
+.sr-champ {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 4px 0 6px;
+}
+.sr-how {
+  color: var(--muted);
+  font-size: 14px;
+}
+.sr-scores {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.sr-sc {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sr-sc i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.sr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+}
+.sr-row:first-of-type {
+  border-top: none;
+}
+.sr-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sr-who .dim {
+  font-size: 12px;
+}
+.sr-row b.num {
+  font-size: 18px;
+}
+.sr-tile {
+  position: relative;
+  padding-right: 76px !important;
+  min-height: 120px;
+}
+.sr-tile .hx-big small {
+  font-size: 14px;
+  color: var(--dim);
+}
+.sr-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@media (max-width: 640px) {
+  .sr-hero {
+    padding: 86px 16px 18px;
+  }
+  .sr-trophy {
+    left: 16px;
+    top: 16px;
+    transform: none;
+    width: 54px;
+    height: 54px;
+  }
+  .sr-champ {
+    font-size: 24px;
+  }
+  .sr-tile {
+    padding-right: 12px !important;
+    padding-top: 50px !important;
+  }
+  .sr-tile .face.lg {
+    left: 12px;
+    right: auto;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+  }
+  .sr-tile .hx-k {
+    position: absolute;
+    top: 18px;
+    left: 54px;
+  }
+}
+
+/* ---------- Rivalries ---------- */
+.riv-pick {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.riv-pick .field {
+  flex: 1;
+  min-width: 200px;
+}
+.riv-pick input {
+  width: 100%;
+}
+.riv-vs {
+  font-weight: 700;
+  color: var(--dim);
+  padding-bottom: 10px;
+}
+.riv-hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(200px, 1.2fr) 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--hair2);
+  background:
+    radial-gradient(
+      500px 220px at 50% 0%,
+      color-mix(in oklab, var(--accent) 14%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--ink) 5%, transparent),
+      color-mix(in oklab, var(--ink) 2%, transparent)
+    ),
+    color-mix(in oklab, var(--base) 50%, transparent);
+}
+.riv-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.riv-side .face.xl {
+  width: 104px;
+  height: 104px;
+}
+.riv-nm {
+  font-size: 18px;
+  font-weight: 700;
+}
+.riv-mid {
+  text-align: center;
+}
+.riv-vs2 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  text-shadow: 0 0 24px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+.riv-bar {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--neg);
+  overflow: hidden;
+  margin: 12px 0 8px;
+  box-shadow: 0 0 14px color-mix(in oklab, var(--neg) 25%, transparent);
+}
+.riv-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--six));
+}
+.riv-edge {
+  font-size: 13px;
+  color: var(--muted);
+}
+.riv-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.riv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--hair2);
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 13px/1 inherit;
+}
+.riv-chip .face.sm {
+  margin: 0;
+}
+.riv-chip.on {
+  border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.riv-chip .dim {
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .riv-hero {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+  }
+  .riv-mid {
+    grid-column: 1/-1;
+    order: 3;
+  }
+  .riv-side .face.xl {
+    width: 72px;
+    height: 72px;
+  }
+  .riv-nm {
+    font-size: 16px;
+  }
+  .riv-vs {
+    display: none;
+  }
+}
+
+/* neutral tiles: the discovery card keeps the colour */
+.gl-t {
+  background: color-mix(in oklab, var(--ink) 3%, transparent) !important;
+  border-color: color-mix(in oklab, var(--ink) 9%, transparent) !important;
+  box-shadow: none !important;
+}
+.gl-t:hover {
+  transform: none;
+  background: color-mix(in oklab, var(--ink) 5.5%, transparent) !important;
+}
+.gl-t::after {
+  content: none;
+}
+.gl-ic {
+  color: var(--muted);
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.gl-s {
+  color: var(--dim);
+}
+/* panel titles start at the left; the side note takes the right edge */
+.panel h2 {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.panel h2 .r {
+  margin-left: auto;
+}
+.prof-bowl .panel h2::before,
+.prof-bat .panel h2::before {
+  margin-right: 0;
+}
+/* small round help buttons keep their look but take a 28px tap */
+.gl {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+}
+.gl::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.clrsince {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  font: inherit;
+  color: var(--accent2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+#app svg {
+  overflow: visible;
+}
+#app th {
+  font-family: inherit !important;
+}
+#app svg:has(.netn) text {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}

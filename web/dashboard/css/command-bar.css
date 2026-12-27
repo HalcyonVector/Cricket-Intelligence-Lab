@@ -1,0 +1,406 @@
+/* ===== centered premium header ===== */
+.hwrap {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 18px 22px 4px;
+  text-align: center;
+}
+.brandc {
+  display: inline-block;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.38em;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--body);
+}
+.brandc b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.herosearch {
+  margin: 15px auto 0;
+  max-width: 690px;
+}
+.herosearch input {
+  font-size: 16px;
+}
+.modebar {
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 18px auto 0 !important;
+  padding: 0 0 0 0 !important;
+  max-width: none !important;
+  border-bottom: 1px solid var(--hair);
+}
+.subbar {
+  border-top: none !important;
+  padding: 9px 0 0 !important;
+  margin: 0 auto !important;
+}
+.subbar nav {
+  justify-content: center;
+}
+.dsrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 2px;
+  flex-wrap: wrap;
+}
+.dstats {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dstats .dot {
+  color: var(--dim);
+}
+.dspill select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--panel2);
+  border: 1px solid var(--hair2);
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  text-align: center;
+}
+.dspill select:hover {
+  border-color: var(--hair2);
+}
+/* ===== command-center header (flat, terminal) ===== */
+header {
+  box-shadow: none;
+}
+header::before,
+header::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+header .wm {
+  font-weight: 700;
+  cursor: pointer;
+}
+header .scope select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  font-family: var(--mono);
+  cursor: pointer;
+  outline: none;
+  padding-right: 2px;
+}
+header .scope select:hover {
+  color: var(--ink);
+}
+header .cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--hair2);
+  position: relative;
+  transition: border-color 0.15s;
+}
+header .cmd:focus-within {
+  border-color: var(--accent2) !important;
+  box-shadow: 0 0 0 1px var(--accent2);
+}
+header .cmd > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+  flex: none;
+}
+header .cmd input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink);
+}
+header .cmd .kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  border: 1px solid var(--hair2);
+  border-radius: 5px;
+  padding: 2px 6px;
+  flex: none;
+}
+header .cmd .aclist {
+  left: 0;
+  right: 0;
+  min-width: 0;
+}
+header .raterow {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+header .modebar {
+  display: flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+  max-width: none !important;
+  justify-content: flex-start !important;
+}
+header .modebtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+header .subnav {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+header .subnav button {
+  border: none;
+  cursor: pointer;
+  transition: 0.12s;
+}
+@media (max-width: 860px) {
+  header .cbar-r {
+    display: none;
+  }
+  header .cmd input {
+    font-size: 13px;
+  }
+}
+/* ===== header refinement: wide search, status bar, gold accent ===== */
+header .modebtn.on {
+  border-bottom-color: var(--accent) !important;
+}
+@media (max-width: 860px) {
+  header .statusbar {
+    display: flex;
+  }
+}
+/* ===== header v3: search right, dataset as active context, bigger nav ===== */
+header .wm {
+  flex: none;
+}
+header .dsctx {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 22px 10px;
+}
+header .dsctx-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+header .dsctx-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+header .statusbar {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 5px 0 0 !important;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--hair2);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header .statusbar .dot {
+  color: var(--hair2);
+}
+header .modebar {
+  gap: 6px !important;
+}
+header .modebtn {
+  position: relative;
+  border-bottom: none !important;
+  transition: color 0.15s;
+}
+header .modebtn:hover {
+  color: var(--ink) !important;
+}
+header .modebtn.on {
+  color: var(--ink) !important;
+}
+header .modebtn::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.18s ease;
+}
+header .modebtn:hover::after {
+  transform: scaleX(0.6);
+  background: var(--hair2);
+}
+header .modebtn.on::after {
+  transform: scaleX(1);
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  header .cmd {
+    flex: 1 1 auto !important;
+    margin-left: 12px;
+  }
+}
+/* ===== header v4: single-row command bar (revert to image-1 positioning) ===== */
+header .cbar {
+  display: flex !important;
+}
+header .cbar-div {
+  width: 1px;
+  height: 18px;
+  background: var(--hair2);
+  flex: none;
+}
+header .scope select {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  padding: 2px 22px 2px 0 !important;
+  max-width: 240px;
+}
+header .scope .chev {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  pointer-events: none;
+}
+header .cmd {
+  flex: 1 1 auto !important;
+  margin-left: 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 13px;
+}
+header .cbar-r {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+header .cbar-r .dot {
+  color: var(--hair2);
+}
+header .raterow {
+  border-top: 1px solid var(--hair) !important;
+}
+@media (max-width: 980px) {
+  header .cbar-r {
+    display: none;
+  }
+}
+/* ===== custom dropdown ===== */
+.drop {
+  display: inline-block;
+}
+.drop {
+  position: relative;
+  z-index: 5;
+}
+.drop.open {
+  z-index: 2000;
+}
+.drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  letter-spacing: 0.01em;
+}
+.drop-btn .chev {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  transition: transform 0.16s;
+}
+.drop.open .drop-btn .chev {
+  transform: rotate(180deg);
+}
+.drop-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  z-index: 1000;
+  min-width: 262px;
+  max-height: 64vh;
+  overflow: auto;
+  border-radius: 12px;
+  z-index: 2001;
+}
+.drop-g {
+  color: var(--dim);
+  padding: 10px 11px 5px;
+}
+.drop-o {
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition:
+    background 0.1s,
+    color 0.1s;
+}
+.drop-o::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: transparent;
+  flex: none;
+  transition: 0.1s;
+}
+.drop-o:hover {
+  color: var(--ink);
+}
+.drop-o.on::before {
+  background: var(--accent);
+}
+.drop-menu::-webkit-scrollbar {
+  width: 9px;
+}
+.drop-menu::-webkit-scrollbar-thumb {
+  background: var(--panel);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}

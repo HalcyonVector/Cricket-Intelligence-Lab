@@ -1,0 +1,286 @@
+/* player card: the profile header in the player's team colour */
+.phead.pcard {
+  position: relative;
+  top: auto !important;
+  z-index: 1;
+  margin-bottom: 4px;
+  padding: 14px 16px !important;
+  border-radius: 16px;
+  border: 1px solid var(--hair2);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--tc) 26%, transparent) 0%,
+      color-mix(in srgb, var(--tc) 8%, transparent) 45%,
+      transparent 75%
+    ),
+    var(--panel);
+}
+.phead.pcard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--tc);
+}
+.phead.pcard::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 18px solid color-mix(in srgb, var(--tc) 10%, transparent);
+  pointer-events: none;
+}
+.phead.pcard .avatar {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--tc) 70%, transparent),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.tchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tc) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
+}
+.tchip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tc);
+}
+
+/* ---------- cricket identity ---------- */
+/* each format has its own colour: T20 red-pink, ODI green, Test cream */
+body {
+  --fmt: var(--accent);
+}
+body[data-fmt="t20"] {
+  --fmt: var(--violet);
+}
+body[data-fmt="odi"] {
+  --fmt: var(--pos);
+}
+body[data-fmt="test"] {
+  --fmt: var(--six);
+}
+.fmtb {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font: 800 9.5px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--fmt);
+  background: color-mix(in srgb, var(--fmt) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fmt) 40%, transparent);
+  margin-right: 2px;
+}
+header #dsline .fmtb + .dot {
+  display: none;
+}
+/* home hero: mown-pitch stripes, the format colour on its edge */
+.dhero {
+  background-image:
+    linear-gradient(115deg, color-mix(in srgb, var(--fmt) 9%, transparent), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--ink) 2.2%, transparent) 0 34px,
+      transparent 34px 68px
+    ) !important;
+  box-shadow: inset 3px 0 0 var(--fmt) !important;
+}
+.dhero .dh-lbl {
+  color: var(--fmt) !important;
+}
+/* batting pages lean amber, bowling pages lean cricket-ball red */
+.prof-bat .kpi {
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.prof-bowl .kpi {
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--neg) 60%, transparent);
+}
+.prof-bowl .seg button.on,
+.prof-bowl .seg button.active {
+  background: linear-gradient(180deg, var(--neg), var(--neg)) !important;
+  color: var(--ink) !important;
+  border-color: transparent !important;
+}
+.prof-bowl .panel h2::before,
+.prof-bat .panel h2::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  flex: none;
+  align-self: center;
+}
+.prof-bat .panel h2::before {
+  background: var(--accent);
+}
+.prof-bowl .panel h2::before {
+  background: var(--neg);
+}
+
+/* ---------- Overview, livelier ---------- */
+.face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--hair2), var(--panel));
+  box-shadow: 0 0 0 1.5px var(--hair2);
+  vertical-align: middle;
+}
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.face i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.face.sm {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+.face.sm i {
+  font-size: 11px;
+}
+.face.md {
+  width: 38px;
+  height: 38px;
+}
+.face.md i {
+  font-size: 12px;
+}
+.face.lg {
+  width: 54px;
+  height: 54px;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 55%, transparent);
+}
+.face.xl {
+  width: 132px;
+  height: 132px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--tc) 75%, transparent),
+    0 0 0 9px color-mix(in srgb, var(--tc) 14%, transparent),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.face.xl i {
+  font-size: 34px;
+}
+/* hero: text left, photo and the big number right */
+.dhero.dhero-x {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 28px;
+  align-items: center;
+  cursor: pointer;
+}
+.dhero.dhero-x > *:not(.dh-side) {
+  grid-column: 1;
+}
+.dh-side {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.dh-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.dh-num {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--fmt);
+  text-shadow: 0 0 34px color-mix(in srgb, var(--fmt) 35%, transparent);
+}
+.dh-unit {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  max-width: 120px;
+}
+.dhero.dhero-x:hover {
+  border-color: color-mix(in srgb, var(--fmt) 40%, var(--hair)) !important;
+}
+/* season review, more */
+.sr-mini {
+  padding: 5px 0;
+}
+.sr-krow {
+  display: grid;
+  grid-template-columns: 92px 120px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+}
+.sr-kst {
+  color: var(--muted);
+  font-weight: 600;
+}
+.sr-kfin .sr-kst {
+  color: var(--accent2);
+}
+.sr-kres {
+  white-space: nowrap;
+}
+.sr-recs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 22px;
+}
+.sr-rk {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 5px;
+}
+.sr-rec > div:not(.sr-rk) {
+  font-size: 13px;
+  padding: 3px 0;
+}
+@media (max-width: 640px) {
+  .sr-krow {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

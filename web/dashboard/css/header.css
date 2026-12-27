@@ -1,0 +1,292 @@
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    radial-gradient(
+      420px 120px at 18% 0,
+      color-mix(in oklab, var(--accent) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 120px at 72% 0,
+      color-mix(in oklab, var(--accent) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      340px 110px at 95% 0,
+      color-mix(in oklab, var(--accent) 10%, transparent),
+      transparent 70%
+    );
+}
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 90%, transparent),
+    color-mix(in oklab, var(--accent) 70%, transparent),
+    color-mix(in oklab, var(--accent) 60%, transparent),
+    transparent
+  );
+  background-size: 220% 100%;
+  animation: sheen 6s linear infinite;
+}
+@keyframes sheen {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 220% 0;
+  }
+}
+.hbar {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.livepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--teal);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.livepill .dotled {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 60%, transparent);
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 0%, transparent);
+  }
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mark {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--accent) 70%, transparent));
+  transition: transform 0.6s;
+  animation: floaty 5s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.brand:hover .mark {
+  transform: rotate(180deg);
+}
+.logo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 16px;
+}
+.logo b {
+  background: linear-gradient(90deg, var(--six), var(--accent));
+  color: transparent;
+}
+.logo .dot {
+  color: var(--teal);
+}
+select,
+input,
+button {
+  font-family: inherit;
+}
+.swrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel2);
+  border: 1px solid var(--hair2);
+  border-radius: 10px;
+  padding: 0 9px;
+  transition: 0.15s;
+}
+.swrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+.swrap svg {
+  width: 14px;
+  height: 14px;
+  color: var(--dim);
+  flex: none;
+}
+.swrap input {
+  background: transparent;
+  border: none;
+  padding: 9px 4px;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+}
+select option,
+optgroup {
+  background: var(--panel);
+  color: var(--ink);
+}
+.ctrl select,
+.ctrl input,
+.row select,
+.pg select {
+  background: var(--panel2);
+  color: var(--ink);
+  border: 1px solid var(--hair2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  outline: none;
+}
+nav {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin-left: auto;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 3px;
+}
+nav button {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.15s;
+}
+nav button:hover {
+  color: var(--ink);
+  background: var(--panel2);
+}
+nav button.active {
+  color: var(--accent-ink);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  box-shadow:
+    0 8px 22px -8px var(--accent),
+    inset 0 1px 0 color-mix(in oklab, var(--ink) 25%, transparent);
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#app > * {
+  animation: fadeUp 0.3s ease both;
+}
+h1 {
+  font-size: 24px;
+  margin: 22px 0 3px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+.grid {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.bento {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.s3 {
+  grid-column: span 3;
+}
+.s4 {
+  grid-column: span 4;
+}
+.s5 {
+  grid-column: span 5;
+}
+.s6 {
+  grid-column: span 6;
+}
+.s7 {
+  grid-column: span 7;
+}
+.s8 {
+  grid-column: span 8;
+}
+.s12 {
+  grid-column: span 12;
+}
+@media (max-width: 980px) {
+  .s3,
+  .s4,
+  .s5,
+  .s6,
+  .s7,
+  .s8 {
+    grid-column: span 12;
+  }
+}
+.panel {
+  padding: 15px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.panel:hover {
+  border-color: var(--hair2);
+}

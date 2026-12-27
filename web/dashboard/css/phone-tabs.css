@@ -1,0 +1,402 @@
+/* ---------- phone header v5 and bottom tab bar ---------- */
+.mb-ic {
+  display: none;
+}
+@media (max-width: 720px) {
+  header .cbar {
+    padding: 8px 12px 6px !important;
+    gap: 7px 8px !important;
+  }
+  header #scopeHost .drop-btn,
+  .hsearch-btn {
+    height: 38px !important;
+  }
+  header .hfilters {
+    gap: 7px !important;
+  }
+  header .hfilters .drop-btn,
+  header .fmsw {
+    height: 34px !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+  }
+  header .fmsw {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* section tabs: compact chips, fade where more are off-screen */
+  header .raterow {
+    padding: 0 8px !important;
+  }
+  header .subnav {
+    gap: 4px !important;
+    padding: 6px 4px 7px !important;
+    scroll-behavior: smooth;
+  }
+  header .subnav button {
+    font-size: 13px !important;
+    padding: 6px 11px !important;
+    border-radius: 999px !important;
+  }
+  header .subnav button.active {
+    background: color-mix(in oklab, var(--accent) 13%, transparent) !important;
+    color: var(--accent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent) !important;
+  }
+  header .subnav.fade-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+  }
+  header .subnav.fade-l {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%);
+    mask-image: linear-gradient(90deg, transparent, #000 18%);
+  }
+  header .subnav.fade-l.fade-r {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  }
+  /* bottom tab bar: icon + label, a soft pill behind the active icon */
+  header .modebar {
+    background: color-mix(in oklab, var(--panel) 94%, transparent) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-top: 1px solid color-mix(in oklab, var(--ink) 6%, transparent) !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+    justify-content: space-around !important;
+    gap: 0 !important;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  }
+  header .modebar .modebtn {
+    flex: 1 1 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0 2px !important;
+    font-family: inherit !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+    color: var(--dim) !important;
+    border: none !important;
+    background: none !important;
+  }
+  header .modebar .modebtn::after,
+  header .modebar .modebtn::before {
+    display: none !important;
+  }
+  header .modebar .mb-ic {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 28px;
+    border-radius: 14px;
+    transition: background 0.18s ease;
+  }
+  header .modebar .mb-ic svg {
+    width: 20px;
+    height: 20px;
+  }
+  header .modebar .modebtn.on {
+    color: var(--ink) !important;
+  }
+  header .modebar .modebtn.on .mb-ic {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  header .modebar .modebtn:active .mb-ic {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  /* list filters: search across the top, the rest side by side, smaller labels */
+  #app .toolbar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 10px !important;
+    align-items: end;
+  }
+  #app .toolbar > .field:first-child {
+    grid-column: 1/-1;
+  }
+  #app .toolbar > .field:first-child input {
+    width: 100%;
+  }
+  #app .toolbar .field {
+    min-width: 0;
+  }
+  #app .toolbar .field .drop,
+  #app .toolbar .field .drop-btn,
+  #app .toolbar .field select {
+    width: 100%;
+    max-width: 100%;
+  }
+  #app .toolbar .flab {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  #app .toolbar .count {
+    text-align: right;
+    margin: 0;
+    align-self: center;
+    order: 1;
+  }
+  #app .toolbar > .field:has(.seg) {
+    grid-column: 1/-1;
+    order: 2;
+  }
+  #app .toolbar .seg {
+    flex-wrap: nowrap;
+    display: flex;
+    width: 100%;
+  }
+  #app .toolbar .seg button {
+    flex: 1 1 auto;
+  }
+  #app .toolbar .seg button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- phone header v6: an app bar instead of three rows of boxes ---------- */
+@media (max-width: 720px) {
+  header {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--base) 100%) !important;
+    border-bottom: 1px solid color-mix(in oklab, var(--ink) 6%, transparent) !important;
+  }
+  header .cbar {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas: "logo comp find" "logo meta find" "filt filt filt" "srch srch srch" !important;
+    gap: 0 11px !important;
+    padding: 10px 14px 8px !important;
+  }
+  /* brand mark */
+  header .wm {
+    grid-area: logo;
+    align-self: center;
+    width: 34px;
+    height: 34px;
+    display: grid !important;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--six), var(--accent));
+    box-shadow:
+      0 4px 14px color-mix(in oklab, var(--accent) 25%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+  header .wm::before {
+    display: none !important;
+  }
+  header .wm {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--accent-ink) !important;
+    font-family: inherit !important;
+    line-height: 1;
+  }
+  /* competition as the title */
+  header #scopeHost {
+    grid-area: comp;
+    align-self: end;
+  }
+  header #scopeHost .drop-btn {
+    height: auto !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    gap: 5px;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
+    letter-spacing: -0.01em;
+  }
+  header #scopeHost .drop-cur {
+    max-width: calc(100vw - 130px) !important;
+  }
+  header #scopeHost .chev {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--accent2) !important;
+  }
+  header #dsline.cbar-r {
+    grid-area: meta;
+    display: flex !important;
+    gap: 5px;
+    align-self: start;
+    margin-top: 1px;
+    font-size: 11px !important;
+    color: var(--dim) !important;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  header #dsline .dot {
+    color: var(--hair2);
+  }
+  header #dsline .cvw {
+    display: none;
+  }
+  /* search: a round ghost button */
+  .hsearch-btn {
+    grid-area: find;
+    align-self: center;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: color-mix(in oklab, var(--ink) 6%, transparent) !important;
+    color: var(--ink) !important;
+  }
+  header.searching .hsearch-btn {
+    background: color-mix(in oklab, var(--accent) 16%, transparent) !important;
+    color: var(--accent) !important;
+  }
+  header .cmd {
+    margin-top: 10px;
+  }
+  /* filters: small pills, not two big boxes */
+  header .hfilters {
+    grid-area: filt;
+    display: flex !important;
+    gap: 7px !important;
+    margin-top: 10px;
+    justify-content: flex-start;
+  }
+  header .hfilters > * {
+    flex: none !important;
+  }
+  header .hfilters.idle {
+    opacity: 1 !important;
+  }
+  header .hf-time {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 4px 0 11px;
+    border: 1px solid var(--hair2);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ink) 2.5%, transparent);
+  }
+  header .hf-time .hf-ic {
+    width: 14px;
+    height: 14px;
+    color: var(--dim);
+  }
+  header .hf-time .drop,
+  header .hf-time .drop-btn {
+    width: auto !important;
+  }
+  header .hfilters .hf-time .drop-btn {
+    height: 28px !important;
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    padding: 0 6px 0 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--ink) !important;
+    gap: 3px;
+  }
+  header .hfilters .fmsw {
+    height: 30px !important;
+    padding: 0 12px 0 8px !important;
+    border: 1px solid var(--hair2) !important;
+    border-radius: 999px !important;
+    background: color-mix(in oklab, var(--ink) 2.5%, transparent) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    gap: 7px !important;
+    color: var(--muted) !important;
+    justify-content: flex-start !important;
+  }
+  header .fmsw .trk {
+    width: 26px !important;
+    height: 15px !important;
+  }
+  header .fmsw .knob {
+    width: 11px !important;
+    height: 11px !important;
+  }
+  header .fmsw[aria-checked="true"] {
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent) !important;
+    color: var(--accent) !important;
+    background: color-mix(in oklab, var(--accent) 8%, transparent) !important;
+  }
+  #sinceHost.tucked {
+    margin-top: 0 !important;
+  }
+  /* section tabs sit straight under it, no extra divider */
+  header .raterow {
+    border-top: none !important;
+  }
+}
+
+/* ---------- phone header v7: everything on one grid, filters lined up under the title ---------- */
+@media (max-width: 720px) {
+  header .cbar {
+    grid-template-columns: 36px minmax(0, 1fr) 38px !important;
+    grid-template-areas: "logo comp find" "logo meta find" ".    filt filt" "srch srch srch" !important;
+    column-gap: 12px !important;
+    row-gap: 0 !important;
+    padding: 12px 14px 10px !important;
+    align-items: center;
+  }
+  header .wm {
+    width: 36px !important;
+    height: 36px !important;
+    align-self: center !important;
+  }
+  header #scopeHost {
+    align-self: end !important;
+  }
+  header #dsline.cbar-r {
+    align-self: start !important;
+    margin-top: 2px !important;
+  }
+  header .hsearch-btn {
+    align-self: center !important;
+    justify-self: end;
+  }
+  /* pills start where the title text starts, sit close under the stats line */
+  header .hfilters {
+    margin-top: 9px !important;
+    gap: 8px !important;
+    align-items: center;
+  }
+  header .hf-time,
+  header .hfilters .fmsw {
+    height: 30px !important;
+    box-sizing: border-box;
+  }
+  header .hf-time {
+    padding: 0 6px 0 10px !important;
+  }
+  header .hfilters .hf-time .drop-btn {
+    height: auto !important;
+    line-height: 1;
+  }
+  header .hfilters .fmsw {
+    padding: 0 12px 0 9px !important;
+    line-height: 1;
+    display: inline-flex !important;
+    align-items: center !important;
+    color: var(--ink) !important;
+  }
+  header .hfilters .fmsw[aria-checked="true"] {
+    color: var(--accent) !important;
+  }
+  header .cmd {
+    margin-top: 10px !important;
+  }
+}

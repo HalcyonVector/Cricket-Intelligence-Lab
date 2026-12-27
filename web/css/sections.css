@@ -1,0 +1,401 @@
+/* the sections below: one cricket object each, set on the page */
+.sec {
+  padding-block: var(--space-3xl);
+  background: var(--band-bg);
+  color: var(--color-ink);
+}
+.band-dusk {
+  --band-bg: var(--ev-1);
+}
+.band-wine {
+  --band-bg: var(--ev-2);
+}
+.band-rose {
+  --band-bg: var(--ev-3);
+}
+.band-umber {
+  --band-bg: var(--ev-4);
+}
+.band-dusk,
+.band-wine,
+.band-rose,
+.band-umber {
+  --color-ink: var(--color-night-ink);
+  --color-ink-2: var(--color-night-dim);
+  --color-muted: var(--ev-muted);
+  --color-rule: var(--ev-rule);
+  --color-rule-strong: var(--ev-rule-strong);
+  --color-accent: var(--gl-gold);
+  --color-focus: var(--gl-gold);
+  --color-gold-text: var(--gl-gold);
+  --color-pink-text: var(--ev-pink-text);
+  --color-paper: var(--band-bg);
+}
+/* broadcast graphics: slabs that wipe in, skewed plates, figures that tick */
+.slab-h {
+  position: relative;
+  display: inline-block;
+  margin-bottom: var(--space-md);
+}
+.slab-h i {
+  display: block;
+  height: 6px;
+  width: 100%;
+  background: var(--gl-gold);
+  transform: skewX(-20deg);
+}
+.slab-h h2 {
+  margin-top: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+  background: var(--bc-cream);
+  color: var(--bc-ink);
+  font: 800 clamp(1.7rem, 3.4vw, 3rem)/1 var(--font-body);
+  font-stretch: 118%;
+  letter-spacing: -0.01em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.bc-sub {
+  font-size: var(--text-md);
+  color: var(--color-muted);
+  max-width: 60ch;
+}
+.bc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  margin-top: var(--space-lg);
+}
+.bc-foot .read {
+  max-width: 58ch;
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.read a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration-color: var(--color-accent);
+}
+.btn-quiet {
+  background: none;
+  color: var(--color-ink);
+  border-color: var(--color-rule-strong);
+}
+.btn-quiet:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.sec {
+  padding-block: var(--space-3xl);
+  background: var(--band-bg);
+  color: var(--color-ink);
+  --color-ink: var(--color-night-ink);
+  --color-ink-2: var(--color-night-dim);
+  --color-muted: var(--ev-muted);
+  --color-rule: var(--ev-rule);
+  --color-rule-strong: var(--ev-rule-strong);
+  --color-accent: var(--gl-gold);
+  --color-focus: var(--gl-gold);
+}
+.band-dusk {
+  --band-bg: var(--ev-1);
+}
+.band-wine {
+  --band-bg: var(--ev-2);
+}
+.band-rose {
+  --band-bg: var(--ev-3);
+}
+.band-umber {
+  --band-bg: var(--ev-4);
+}
+
+/* how an innings is scored: a season Manhattan with the wickets hanging below */
+.mh {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: var(--space-xs);
+  height: clamp(240px, 38vh, 400px);
+  margin-top: var(--space-lg);
+  padding-bottom: 28px;
+  border-bottom: 2px solid var(--bc-cream);
+}
+.mh .col {
+  position: relative;
+  height: 100%;
+}
+.mh .ghost,
+.mh .bar {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+.mh .ghost {
+  height: var(--h0);
+  border: 1.5px dashed var(--bc-ghost-edge);
+  border-bottom: 0;
+  background: var(--bc-ghost);
+  opacity: var(--g, 1);
+}
+.mh .bar {
+  height: var(--h1);
+  background: var(--gl-gold);
+  transform: scaleY(var(--s, 1));
+}
+.mh .col.death .bar {
+  background: var(--gl-ball);
+}
+.mh .col.mid .bar {
+  background: var(--color-plate);
+}
+.mh .val {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--h1) + 6px);
+  text-align: center;
+  font: 700 var(--text-xs)/1 var(--font-body);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--v, 1);
+}
+.mh .ov {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -24px;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.wk {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: var(--space-xs);
+  height: 64px;
+  margin-top: var(--space-xl);
+}
+.wk span {
+  position: relative;
+}
+.wk i {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 0;
+  height: var(--h);
+  background: var(--bc-wicket);
+  border-radius: 0 0 3px 3px;
+  transform-origin: 50% 0;
+  transform: scaleY(var(--s, 1));
+}
+.mh-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.mh-key b {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: var(--space-xs);
+  background: var(--gl-gold);
+}
+.mh-key .k-then {
+  background: var(--bc-ghost);
+  border: 1.5px dashed var(--bc-ghost-edge);
+}
+.mh-key .k-wk {
+  background: var(--bc-wicket);
+  width: 6px;
+}
+.phases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+.phase {
+  display: flex;
+  align-items: stretch;
+}
+.phase b {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-md);
+  background: var(--gl-gold);
+  color: var(--bc-ink);
+  font: 800 var(--text-md)/1 var(--font-body);
+  font-stretch: 115%;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+}
+.phase.mid b {
+  background: var(--color-plate);
+}
+.phase.death b {
+  background: var(--gl-ball);
+}
+.phase div {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bc-plate);
+  font-variant-numeric: tabular-nums;
+}
+.phase strong {
+  display: block;
+  font: 800 var(--text-xl)/1 var(--font-body);
+  font-stretch: 112%;
+}
+.phase span {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* the chase: who wins, by the size of the target */
+.chase {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap-columns);
+  align-items: center;
+  margin-top: var(--space-lg);
+}
+.bug {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.bug .tm {
+  padding: var(--space-xs) var(--space-md);
+  background: var(--gl-ball);
+  color: var(--bc-ink);
+  font: 800 var(--text-sm)/1.2 var(--font-body);
+  font-stretch: 115%;
+}
+.bug .big {
+  font: 900 clamp(4rem, 9vw, 8rem)/0.85 var(--font-body);
+  font-stretch: 120%;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.bug .big small {
+  font-size: 0.38em;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+.bug p {
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+  max-width: 32ch;
+}
+.bands {
+  display: grid;
+  gap: var(--space-sm);
+}
+.band {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 5.5em;
+  align-items: center;
+  gap: var(--space-md);
+}
+.band .lbl {
+  font: 700 var(--text-md)/1.1 var(--font-body);
+  font-stretch: 110%;
+}
+.band .lbl span {
+  display: block;
+  font: 400 var(--text-xs) var(--font-body);
+  color: var(--color-muted);
+}
+.split {
+  position: relative;
+  display: flex;
+  height: 40px;
+  background: var(--bc-plate);
+  overflow: hidden;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.split .def,
+.split .chs {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font: 800 var(--text-sm)/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.split .def,
+.split .chs {
+  position: relative;
+  isolation: isolate;
+  color: var(--bc-ink);
+}
+/* only the colour stretches in; the count on it is never scaled, so it stays sharp */
+.split .def::before,
+.split .chs::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(var(--s, 1));
+}
+.split .def {
+  width: var(--d);
+  justify-content: flex-start;
+  padding-left: var(--space-md);
+}
+.split .def::before {
+  background: var(--gl-gold);
+  transform-origin: 0 50%;
+}
+.split .chs {
+  width: var(--c);
+  margin-left: auto;
+  justify-content: flex-end;
+  padding-right: var(--space-md);
+}
+.split .chs::before {
+  background: var(--gl-ball);
+  transform-origin: 100% 50%;
+}
+.split {
+  --o: clamp(0, (var(--s, 1) - 0.75) * 4, 1);
+}
+.split .def,
+.split .chs {
+  color: color-mix(in srgb, var(--bc-ink) calc(var(--o) * 100%), transparent);
+}
+.band .n {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.chase-key {
+  display: flex;
+  gap: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin-top: var(--space-xs);
+}
+.chase-key b {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: var(--space-xs);
+  background: var(--gl-gold);
+}
+.chase-key .k-c {
+  background: var(--gl-ball);
+}

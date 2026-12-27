@@ -1,0 +1,424 @@
+/* ---------- phone header v8: one bar, competition as a card, filters behind a button ---------- */
+.hfilter-btn {
+  display: none;
+}
+#dsline .flon {
+  display: none;
+}
+@media (max-width: 720px) {
+  header .cbar {
+    grid-template-columns: 30px minmax(0, 1fr) 36px 36px !important;
+    grid-template-rows: auto !important;
+    grid-template-areas: "logo comp fbtn find" "filt filt filt filt" "srch srch srch srch" !important;
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+    padding: 10px 12px !important;
+    align-items: center;
+  }
+  header .wm {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+    font-size: 11px !important;
+  }
+  /* the card: the competition button itself, tall enough to hold the stats line */
+  header #scopeHost {
+    grid-area: comp !important;
+    align-self: stretch !important;
+    min-width: 0;
+  }
+  header #scopeHost .drop,
+  header #scopeHost .drop-btn {
+    width: 100% !important;
+  }
+  header #scopeHost .drop-btn {
+    position: relative;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 52px;
+    padding: 8px 32px 24px 12px !important;
+    border-radius: 14px !important;
+    background: var(--panel2) !important;
+    border: 1px solid var(--hair2) !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 3%, transparent) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+  header #scopeHost .drop-btn:active {
+    background: var(--panel) !important;
+  }
+  header #scopeHost .drop-cur {
+    max-width: 100% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  header #scopeHost .drop-btn .chev {
+    position: absolute !important;
+    right: 11px !important;
+    top: 50% !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+    width: 16px !important;
+    height: 16px !important;
+  }
+  header #scopeHost .drop-btn[aria-expanded="true"] .chev {
+    transform: translateY(-50%) rotate(180deg) !important;
+  }
+  /* stats line sits inside the card, under the title; taps go through to the card */
+  header #dsline.cbar-r {
+    grid-area: comp !important;
+    align-self: end !important;
+    justify-self: start;
+    margin: 0 32px 8px 13px !important;
+    pointer-events: none;
+    position: relative;
+    z-index: 6;
+    font-size: 11px !important;
+    max-width: calc(100% - 45px);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  header #dsline .flon {
+    display: inline;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  header #dsline .flon::before {
+    content: "\00b7";
+    color: var(--hair2);
+    margin: 0 5px 0 0;
+  }
+  header #dsline > span:first-child,
+  header #dsline > span:first-child + .dot {
+    display: none;
+  }
+  /* round buttons: filters and search */
+  .hfilter-btn {
+    grid-area: fbtn;
+    display: inline-grid;
+    place-items: center;
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .hfilter-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .hfilter-btn .fdot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--panel);
+    display: none;
+  }
+  .hfilter-btn.has-f .fdot {
+    display: block;
+  }
+  header.filtering .hfilter-btn {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  header .hsearch-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  /* filters row: hidden until the button opens it */
+  header .hfilters {
+    display: none !important;
+    margin-top: 10px !important;
+  }
+  header.filtering .hfilters {
+    display: flex !important;
+  }
+  header.filtering #sinceHost.tucked {
+    max-height: 80px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ---------- phone header v9: competition card, a matching filter card, CIL on the right; search in the tab bar ---------- */
+.srchtab {
+  display: none !important;
+}
+.hfilter-btn .fl {
+  display: none;
+}
+@media (max-width: 720px) {
+  header .cbar {
+    grid-template-columns: 54px minmax(0, 1fr) 54px !important;
+    grid-template-areas: "logo comp fbtn" "filt filt filt" "srch srch srch" !important;
+    column-gap: 8px !important;
+  }
+  header .hsearch-btn {
+    display: none !important;
+  }
+  /* filter: same height and style as the competition card */
+  .hfilter-btn {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 14px !important;
+    align-self: stretch;
+    height: auto !important;
+    min-height: 54px;
+    background: var(--panel2) !important;
+    border: 1px solid var(--hair2) !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 3%, transparent);
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--ink) !important;
+  }
+  .hfilter-btn svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  .hfilter-btn .fl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+    letter-spacing: 0.02em;
+  }
+  .hfilter-btn .fdot {
+    top: 8px !important;
+    right: 9px !important;
+    box-shadow: 0 0 0 2px var(--panel2) !important;
+  }
+  header.filtering .hfilter-btn {
+    background: color-mix(in oklab, var(--accent) 12%, transparent) !important;
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent) !important;
+    color: var(--accent) !important;
+  }
+  header.filtering .hfilter-btn .fl {
+    color: var(--accent);
+  }
+  /* CIL mark: same size as the cards, on the left, takes you home */
+  header .wm {
+    grid-area: logo !important;
+    display: grid !important;
+    width: 54px !important;
+    height: auto !important;
+    min-height: 54px;
+    align-self: stretch !important;
+    border-radius: 14px !important;
+    font-size: 13px !important;
+    cursor: pointer;
+  }
+  /* search tab in the bottom bar */
+  header .modebar .srchtab {
+    display: flex !important;
+  }
+  header.searching .modebar .srchtab {
+    color: var(--ink) !important;
+  }
+  header.searching .modebar .srchtab .mb-ic {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  header.searching .modebar .modebtn.on:not(.srchtab) {
+    color: var(--dim) !important;
+  }
+  header.searching .modebar .modebtn.on:not(.srchtab) .mb-ic {
+    background: none;
+    color: inherit;
+  }
+  header .cmd {
+    margin-top: 10px !important;
+  }
+  header .wm {
+    box-shadow:
+      0 2px 8px color-mix(in oklab, var(--accent) 18%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--ink) 35%, transparent) !important;
+  }
+}
+@media (max-width: 399px) {
+  header .cbar {
+    grid-template-columns: 48px minmax(0, 1fr) 48px !important;
+    column-gap: 7px !important;
+    padding: 10px 10px !important;
+  }
+  .hfilter-btn,
+  header .wm {
+    width: 48px !important;
+  }
+  header #scopeHost .drop-btn {
+    font-size: 14px !important;
+    padding-right: 28px !important;
+    padding-left: 11px !important;
+  }
+  header #scopeHost .drop-btn .chev {
+    right: 9px !important;
+  }
+  header #dsline.cbar-r {
+    margin-left: 12px !important;
+  }
+}
+.cfoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 1100px;
+  margin: 28px auto 0;
+  padding: 16px 22px 22px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cfoot .cf-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+}
+.cfoot .cf-k {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+  margin-right: 4px;
+}
+.cfoot .cf-sub {
+  gap: 4px 22px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.cfoot i {
+  font-style: normal;
+  color: var(--dim);
+  opacity: 0.45;
+  margin: 0 2px;
+}
+.cfoot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.cfoot a:hover {
+  color: var(--accent2);
+}
+.cfoot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .cfoot {
+    padding: 16px 16px 20px;
+    text-align: center;
+  }
+  .cfoot .cf-sub {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+.bchip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  font: 700 11.5px/1 var(--mono);
+  background: var(--panel3);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hair2);
+}
+.bchip.b0 {
+  color: var(--dim);
+}
+.bchip.b4 {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.bchip.b6 {
+  background: color-mix(in oklab, var(--pos) 16%, transparent);
+  color: var(--pos);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pos) 45%, transparent);
+}
+.bchip.bw {
+  background: var(--neg);
+  color: var(--ink);
+  box-shadow: none;
+}
+.bchip.bx {
+  color: var(--violet);
+  font-size: 11px;
+}
+.recentov {
+  margin-top: 13px;
+}
+.rov {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--hair);
+}
+.rov:first-of-type {
+  border-top: none;
+}
+.rov-n {
+  flex: none;
+  width: 58px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.rov-b {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rov-r {
+  flex: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+.comm-bn .bchip {
+  margin-top: 5px;
+  min-width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.comm-bn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.bar-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: barGrow 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow {
+    animation: none;
+  }
+}

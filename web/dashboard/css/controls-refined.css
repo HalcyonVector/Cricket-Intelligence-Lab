@@ -1,0 +1,282 @@
+/* fix: custom dropdown chevron sits right after the label, tracks its length */
+header .scope {
+  position: static !important;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+header .scope .chev {
+  position: static !important;
+  right: auto !important;
+}
+header .scope .drop-cur {
+  white-space: nowrap;
+}
+.mtabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--hair);
+  flex-wrap: wrap;
+}
+.mtab {
+  background: transparent;
+  border: none;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 15px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: 0.12s;
+}
+.mtab:hover {
+  color: var(--ink);
+}
+.mtab.on {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.innpill {
+  font-size: 12px;
+}
+.comm {
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.mdetail {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.comm-over {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent2);
+  background: var(--panel2);
+  border: 1px solid var(--hair2);
+  border-radius: 8px;
+  padding: 9px 13px;
+  margin: 14px 0 6px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.comm-row {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 16px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 11px 4px 11px 10px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+}
+.comm-bn {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent2);
+  text-align: left;
+  padding-top: 1px;
+}
+.comm-tx b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.comm-row.ev4 {
+  border-left-color: var(--accent);
+}
+.comm-row.ev6 {
+  border-left-color: var(--accent);
+}
+.comm-row.evw {
+  border-left-color: var(--neg);
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+}
+.fact-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 14px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+}
+.fact-k {
+  color: var(--dim);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  padding-top: 1px;
+}
+.fact-v {
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .fact-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* ===== mobile: tab bars scroll internally instead of blowing out the page width ===== */
+header .modebar,
+header .raterow > nav.subnav,
+.subbar nav {
+  scrollbar-width: none;
+}
+header .modebar::-webkit-scrollbar,
+header .raterow > nav.subnav::-webkit-scrollbar,
+.subbar nav::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 680px) {
+  header .raterow {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  header .modebar,
+  header .subnav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+    flex: 1 1 100%;
+    flex-wrap: nowrap !important;
+  }
+  header .modebtn {
+    flex: none;
+    white-space: nowrap;
+    padding: 13px 11px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.1em !important;
+  }
+  header .subnav {
+    padding: 8px 0 !important;
+  }
+}
+/* ===== mobile: search wraps to its own full-width row under the logo/dataset picker ===== */
+@media (max-width: 680px) {
+  header .cbar {
+    flex-wrap: wrap;
+    padding: 10px 16px !important;
+    gap: 10px;
+  }
+  header .cbar > .wm,
+  header .cbar > .cbar-div,
+  header .cbar > .scope {
+    flex: none;
+  }
+  header .scope select {
+    max-width: 150px !important;
+    font-size: 13px !important;
+  }
+  header .cmd {
+    flex: 1 1 100% !important;
+    order: 3;
+    margin-left: 0 !important;
+    min-width: 0;
+  }
+  header .cmd .kbd {
+    display: none;
+  }
+  header .raterow {
+    padding: 0 16px;
+  }
+}
+input,
+textarea {
+  background: var(--panel2);
+  color: var(--ink);
+  border: 1px solid var(--hair2);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--dim);
+}
+input:focus,
+textarea:focus {
+  border-color: var(--hair2);
+}
+.cmdk-ov {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklab, var(--panel) 66%, transparent);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+}
+.cmdk-ov.on {
+  display: flex;
+}
+.cmdk {
+  margin-top: 11vh;
+  width: min(620px, 92vw);
+  background: linear-gradient(180deg, var(--panel), var(--base));
+  border: 1px solid var(--hair2);
+  border-radius: 14px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.cmdk input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--hair);
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  padding: 15px 17px;
+  outline: none;
+  font-family: inherit;
+}
+.cmdk-list {
+  max-height: 52vh;
+  overflow: auto;
+  padding: 6px;
+}
+.cmdk-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.cmdk-item.sel {
+  background: var(--panel2);
+}
+.cmdk-item .ci-l {
+  color: var(--ink);
+  font-size: 14px;
+}
+.cmdk-item .ci-t {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+  font-family: var(--mono);
+}
+.cmdk-hint {
+  padding: 8px 13px;
+  border-top: 1px solid var(--hair);
+  color: var(--dim);
+  font-size: 11px;
+  display: flex;
+  gap: 16px;
+}
+.cmdk-hint b {
+  color: var(--muted);
+  font-weight: 600;
+}

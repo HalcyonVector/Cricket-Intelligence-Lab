@@ -1,4 +1,4 @@
-# Vercel only hosts the live-scores API (api/ + serve.py). The site itself is on GitHub Pages.
+# Vercel only hosts the live-scores API (api/, live/ and serve.py). The site itself is on GitHub Pages.
 web/
 packages/
 scripts/

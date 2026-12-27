@@ -166,12 +166,15 @@ If the dashboard says "No data found", run `python scripts/fetch_data.py` first.
 ```
 Cricket-Intelligence-Lab/
 ├── serve.py                       # Local server: static site + live-scores API
+├── live/                          # Fetches and reads live scores, schedules and scorecards
 ├── requirements.txt               # Runtime deps for serve.py and the Vercel API
 ├── packages/
 │   ├── etl/cil_etl/               # Cricsheet zip -> SQLite (ingest_zip.py, parse.py, store.py)
 │   └── analytics/cil_analytics/
-│       ├── pipeline.py            # Per-competition analysis -> data files, matchups, careers, players index
-│       ├── extras.py              # Per-season stats, venue/team/match detail, latest 30 days
+│       ├── pipeline.py            # Runs the analysis and writes the data files
+│       ├── scopes.py, tables.py, cohort_bundle.py, career_profiles.py   # Per-competition tables, matchups, careers
+│       ├── bundle_files.py, site_files.py   # The files the site loads
+│       ├── extras.py, seasons.py, trends.py, team_history.py, scope_tables.py   # Per-season stats, venue/team/match detail, latest 30 days
 │       └── winprob.py             # Win-probability models (T20/ODI, men/women)
 ├── scripts/
 │   ├── build_all.py               # One command: zip -> SQLite -> data files -> verify
@@ -183,14 +186,14 @@ Cricket-Intelligence-Lab/
 │   ├── landing_data.py            # Latest season per competition: runs per over, chases, leaders, results, team table -> web/dashboard/landing/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
-│   ├── landing.html, .css, .js    # Landing page: the scoreboard and the four season graphics
+│   ├── landing.html, landing.js, css/   # Landing page: the scoreboard and the four season graphics
 │   ├── landing-3d.js              # Landing page: the 3D pitch and the delivery, scrubbed by scroll
 │   ├── og.png, favicon.svg, shots/
 │   └── dashboard/
 │       ├── index.html             # The dashboard page
-│       ├── dashboard.css          # Its styles
-│       ├── dashboard.js           # Its main script: views, tables and charts
-│       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary
+│       ├── css/                   # Its styles
+│       ├── js/                    # Its main scripts: views, tables and charts
+│       ├── js/features/           # Time window, Bowl to, venue/team/match pages, search, glossary
 │       ├── sw.js, manifest.webmanifest, config.js
 │       ├── playermeta.js, playerimg.js, playerids/
 │       ├── landing/               # The landing page's data: index.js and one file per competition
