@@ -14,7 +14,16 @@ No API key needed. Re-run whenever you rebuild cohorts.
 """
 
 from __future__ import annotations
-import csv, io, json, os, re, sys, glob, urllib.request
+
+import csv
+import glob
+import io
+import json
+import os
+import re
+import sys
+import urllib.request
+
 import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

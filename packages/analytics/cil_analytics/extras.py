@@ -17,6 +17,7 @@ Contents (all compact arrays, keyed by player index into `p`):
 """
 
 from __future__ import annotations
+
 import json
 from collections import defaultdict
 
@@ -426,7 +427,7 @@ def recent_matches(conn, P, n=RECENT_MATCHES):
     """The latest matches in scope: header, innings totals, over-by-over runs/wickets, top performers."""
     ms = _rows(
         conn,
-        f"""SELECT m.match_id id, m.match_date d, m.venue v, m.city c, m.team_a a, m.team_b b,
+        """SELECT m.match_id id, m.match_date d, m.venue v, m.city c, m.team_a a, m.team_b b,
             m.winner w, m.result_type rt, m.toss_winner tw, m.toss_decision td, m.stage st
             FROM dim_match m JOIN sm ON sm.match_id=m.match_id ORDER BY m.match_date DESC, m.match_id DESC LIMIT ?""",
         (n,),

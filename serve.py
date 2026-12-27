@@ -26,7 +26,13 @@ RUN:
 """
 
 from __future__ import annotations
-import json, os, re, threading, time, urllib.parse
+
+import json
+import os
+import re
+import threading
+import time
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))

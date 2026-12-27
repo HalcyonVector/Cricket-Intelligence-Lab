@@ -8,7 +8,10 @@ Scripts work on the merged form: {player id: {"cricinfo_id", "photo", "photo_pag
 """
 
 from __future__ import annotations
-import glob, json, os
+
+import glob
+import json
+import os
 
 DASH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "dashboard")
 PHOTO_FIELDS = ("photo", "photo_page", "photo_src")

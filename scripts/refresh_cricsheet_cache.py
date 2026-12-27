@@ -14,7 +14,11 @@ RUN  : python scripts/refresh_cricsheet_cache.py
 """
 
 from __future__ import annotations
-import os, subprocess, sys, tempfile
+
+import os
+import subprocess
+import sys
+import tempfile
 
 URL = "https://cricsheet.org/downloads/all_json.zip"
 TAG = "cricsheet-cache"

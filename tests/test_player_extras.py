@@ -1,7 +1,9 @@
 """The player photos and ESPNcricinfo IDs, and the date kept on a ranking table carried over
 from an earlier week."""
 
-import json, os, sys
+import json
+import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))

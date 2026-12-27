@@ -4,7 +4,12 @@ Small enough to run in CI in a few seconds, but it exercises the same code paths
 weekly rebuild (cohort bundles, matchups, extras, career shards, players index).
 """
 
-import json, os, random, sys, tempfile, zipfile
+import json
+import os
+import random
+import sys
+import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "packages", "etl"))
@@ -69,8 +74,9 @@ def test_bowlers_are_not_charged_byes():
     """Team 23 runs off the over; the bowler concedes 11 (2 wide, 5, 1, 1, 2) in 6 legal balls,
     four of them dots. Byes, leg-byes and penalty runs belong to the team total only."""
     import sqlite3
+
+    from cil_analytics import extras, pipeline
     from cil_etl.ingest_zip import ingest_zip
-    from cil_analytics import pipeline, extras
 
     with tempfile.TemporaryDirectory() as d:
         zp, db = os.path.join(d, "a.zip"), os.path.join(d, "a.db")
@@ -164,8 +170,8 @@ def make_zip(path, n=24):
 
 
 def test_full_build():
-    from cil_etl.ingest_zip import ingest_zip
     from cil_analytics.pipeline import build
+    from cil_etl.ingest_zip import ingest_zip
 
     with tempfile.TemporaryDirectory() as d:
         zp, db = os.path.join(d, "all.zip"), os.path.join(d, "cil.db")
@@ -292,6 +298,7 @@ def test_overview_boards_are_in_the_core():
     """Every board the Overview ranks must work from the core file alone. The list is read from the
     JavaScript, so a board added there without its field in the core fails here, not on the site."""
     import re
+
     from cil_analytics.pipeline import BOARD_POOL, OVERVIEW_BOARDS, OVERVIEW_FIELDS, split_rest
 
     dash = os.path.join(ROOT, "web", "dashboard")
@@ -324,8 +331,9 @@ def test_overview_boards_are_in_the_core():
 
 def test_supplement_never_overrides_cricsheet():
     """A supplement match with an id Cricsheet already has is skipped; new ids are added."""
-    from cil_etl.ingest_zip import ingest_zip
     import sqlite3
+
+    from cil_etl.ingest_zip import ingest_zip
 
     with tempfile.TemporaryDirectory() as d:
         main, sup, db = (os.path.join(d, n) for n in ("all.zip", "sup.zip", "cil.db"))

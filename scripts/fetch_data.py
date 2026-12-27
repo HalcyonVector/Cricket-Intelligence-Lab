@@ -9,7 +9,12 @@ it to git. Run this once after cloning, or as Render's build step:
 """
 
 from __future__ import annotations
-import io, os, sys, tarfile, urllib.request
+
+import io
+import os
+import sys
+import tarfile
+import urllib.request
 
 REPO = os.environ.get("CIL_REPO", "HalcyonVector/Cricket-Intelligence-Lab")
 URL = f"https://github.com/{REPO}/releases/download/data-latest/site-data.tar.gz"

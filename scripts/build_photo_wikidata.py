@@ -19,7 +19,13 @@ Photos keep their Commons licence; the dashboard links each one back to its Comm
 """
 
 from __future__ import annotations
-import json, os, re, time, urllib.parse
+
+import json
+import os
+import re
+import time
+import urllib.parse
+
 import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +64,7 @@ def bridge_cricbuzz(sparql, meta, imgmap, byid):
             elif short and short in imgmap:
                 claims.setdefault(("short", short), set()).add(pid)
     added = 0
-    for (kind, key), pids in sorted(claims.items(), key=lambda kv: kv[0][0] != "full"):
+    for (_kind, key), pids in sorted(claims.items(), key=lambda kv: kv[0][0] != "full"):
         u = imgmap[key]
         if len(pids) != 1 or u in taken:
             continue

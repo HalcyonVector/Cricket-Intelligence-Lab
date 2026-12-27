@@ -13,7 +13,12 @@ must say why (any text will do). Not collected by pytest (needs a browser):
 Set SMOKE_CHANNEL=chrome to use an installed Chrome instead of Playwright's Chromium.
 """
 
-import os, socket, subprocess, sys, time
+import os
+import socket
+import subprocess
+import sys
+import time
+
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

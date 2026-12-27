@@ -11,7 +11,11 @@ build_all.py runs it after the cohort bundles, so the files move with the weekly
 kept in git as well, so the landing page never ships without them.
 """
 
-import argparse, json, os, sqlite3, time
+import argparse
+import json
+import os
+import sqlite3
+import time
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,8 +48,9 @@ def write_js(path, name, key, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf8", newline="\n") as f:
         f.write(
-            "window.%s=window.%s||{};window.%s[%s]=%s;\n"
-            % (name, name, name, json.dumps(key), json.dumps(obj, separators=(",", ":")))
+            "window.{}=window.{}||{{}};window.{}[{}]={};\n".format(
+                name, name, name, json.dumps(key), json.dumps(obj, separators=(",", ":"))
+            )
         )
     os.replace(tmp, path)
 
@@ -108,7 +113,7 @@ def main():
         first = defaultdict(int)  # match -> first-innings total
         ov = defaultdict(lambda: [0, 0, set()])  # over -> runs, wickets, innings that reached it
         chaser = {}  # match -> team batting second
-        for mid, inn, over, ball, batter, team, runs, extra, out, xr, bowler, kind in rows:
+        for mid, inn, over, _ball, batter, team, runs, extra, out, xr, bowler, kind in rows:
             if inn > 2:
                 continue  # super overs
             if over < 20:

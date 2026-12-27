@@ -9,7 +9,10 @@ scripts/build_all.py):
 """
 
 from __future__ import annotations
-import json, os, re, sys
+
+import json
+import os
+import sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -186,7 +189,7 @@ def main():
             if fmt == "test":
                 check(
                     "tests carry no powerplay/death phases",
-                    not set((d.get("phases") or {})) - {"middle"},
+                    not set(d.get("phases") or {}) - {"middle"},
                     tag(pid, str(d.get("phases"))),
                 )
             # all-competitions venue list must be at least the per-competition one at each ground

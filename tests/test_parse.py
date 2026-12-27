@@ -1,6 +1,9 @@
 """Golden-match style unit test for the Cricsheet parser."""
 
-import json, tempfile, os
+import json
+import os
+import tempfile
+
 from cil_etl.parse import parse_match
 
 GOLDEN = {

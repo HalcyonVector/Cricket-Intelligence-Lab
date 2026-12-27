@@ -4,7 +4,12 @@ Run AFTER:  python scripts/build_all.py --zip all_json.zip
 Usage:      python scripts/verify_build.py
 Exits 0 if all green, 1 if anything is still broken."""
 
-import os, re, json, glob, sqlite3, sys
+import glob
+import json
+import os
+import re
+import sqlite3
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root (this file lives in scripts/)
 DASH = os.path.join(ROOT, "web", "dashboard")
@@ -43,7 +48,7 @@ print("== playerimg.js ==")
 try:
     raw = open(os.path.join(DASH, "playerimg.js"), encoding="utf-8").read()
     m = json.loads(re.search(r"window\.CIL_PLAYERIMG=(\{.*?\});", raw, re.S).group(1))
-    check(f"playerimg.js valid", True, f"{len(m)} keys")
+    check("playerimg.js valid", True, f"{len(m)} keys")
 except Exception as e:
     check("playerimg.js valid", False, str(e)[:50])
 

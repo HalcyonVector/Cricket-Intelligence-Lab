@@ -3,6 +3,7 @@ flat (no-namespace) table names. Used by the in-process demo pipeline and the AP
 """
 
 from __future__ import annotations
+
 import sqlite3
 
 DDL = """

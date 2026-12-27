@@ -34,7 +34,13 @@ and keeps going - send me one of those files and I'll adjust the parser.
 """
 
 from __future__ import annotations
-import argparse, json, os, re, sys, time
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "web", "dashboard", "rankings.js")

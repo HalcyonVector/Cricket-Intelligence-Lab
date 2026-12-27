@@ -11,9 +11,15 @@ T20Is are Cricsheet match_type 'T20' + team_type 'international', NOT 'IT20'.
 """
 
 from __future__ import annotations
-import argparse, zipfile, orjson, time, re
 
-from .parse import phase_for, extra_type, bowler_runs, Delivery, Match
+import argparse
+import re
+import time
+import zipfile
+
+import orjson
+
+from .parse import Delivery, Match, bowler_runs, extra_type, phase_for
 from .store import connect, reset
 
 FORMAT_MAP = {"t20": "t20", "it20": "t20", "odi": "odi", "odm": "odi", "test": "test", "mdm": "test"}

@@ -8,8 +8,9 @@ so those are left NULL and can be enriched later from a player-attributes source
 
 from __future__ import annotations
 
-import orjson
 from dataclasses import dataclass
+
+import orjson
 
 # Format-aware powerplay / middle / death boundaries by over index (0-based start).
 PHASE_BANDS = {

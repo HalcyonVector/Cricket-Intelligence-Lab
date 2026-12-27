@@ -21,9 +21,17 @@ player's ESPNcricinfo id), so they line up with the rest of the data.
 """
 
 from __future__ import annotations
+
 import argparse
-import csv, datetime as dt, io, json, os, re, sys, time, zipfile
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
 import urllib.request
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUTOFF = "2026-12-06"  # last day Cricsheet itself covered when this was built
@@ -63,7 +71,7 @@ def get(url, binary=False, tries=6):
             with urllib.request.urlopen(req, timeout=300) as r:
                 b = r.read()
                 return b if binary else b.decode("utf-8")
-        except Exception as e:
+        except Exception:
             if k == tries - 1:
                 raise
             time.sleep(3 * (k + 1))
@@ -108,7 +116,7 @@ class Cricinfo:
                     break
                 except Exception as e:
                     if k == 4:
-                        raise RuntimeError(f"Statsguru kept failing: {e}")
+                        raise RuntimeError(f"Statsguru kept failing: {e}") from e
                     time.sleep(30 * (k + 1))
             for row in re.findall(r'<tr class="data1">(.*?)</tr>', html, re.S):
                 m = re.search(r"/ci/engine/match/(\d+)\.html", row)
@@ -400,8 +408,8 @@ def main():
         flush=True,
     )
     # fetch four matches at a time (ESPN's feed is slow and often fails), caching each success
-    from concurrent.futures import ThreadPoolExecutor, as_completed
     import threading
+    from concurrent.futures import ThreadPoolExecutor, as_completed
 
     local = threading.local()
 
@@ -433,7 +441,7 @@ def main():
             if k % 10 == 0:
                 print(f"    {k}/{len(todo)} fetched", flush=True)
     done, skipped = 0, []
-    for mid, cls, d, res in order:
+    for mid, cls, d, _res in order:
         cp = os.path.join(a.cache, f"espn_{mid}.json")
         if mid in errs or not os.path.exists(cp):
             skipped.append((mid, d, errs.get(mid, "not fetched")))

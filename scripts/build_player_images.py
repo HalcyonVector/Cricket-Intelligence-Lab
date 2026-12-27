@@ -15,7 +15,13 @@ RUN  : python scripts/build_player_images.py          # international teams (fas
 """
 
 from __future__ import annotations
-import argparse, json, os, re, sys, time
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "web", "dashboard", "playerimg.js")

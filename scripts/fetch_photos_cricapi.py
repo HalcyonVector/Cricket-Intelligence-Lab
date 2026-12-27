@@ -18,7 +18,16 @@ when exactly one CricketData player passes that check. Images every unmatched pl
 """
 
 from __future__ import annotations
-import argparse, collections, json, os, re, sys, time, unicodedata, urllib.parse
+
+import argparse
+import collections
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+
 import playermeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

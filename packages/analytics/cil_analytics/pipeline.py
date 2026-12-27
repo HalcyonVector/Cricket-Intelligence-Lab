@@ -18,18 +18,25 @@ Output per cohort:
 """
 
 from __future__ import annotations
-import argparse, json, os, re, sqlite3, time, math
+
+import json
+import math
+import os
+import re
+import sqlite3
+import time
 from collections import defaultdict
+
 import numpy as np
 
 try:
-    from .extras import build_extras, write_extras, innings_log, player_teams
-    from .winprob import train as train_winprob, write as write_winprob
-    from .extras import FULL_MEMBERS
+    from .extras import FULL_MEMBERS, build_extras, innings_log, player_teams, write_extras
+    from .winprob import train as train_winprob
+    from .winprob import write as write_winprob
 except ImportError:  # run as a plain script
-    from extras import build_extras, write_extras, innings_log, player_teams
-    from winprob import train as train_winprob, write as write_winprob
-    from extras import FULL_MEMBERS
+    from extras import FULL_MEMBERS, build_extras, innings_log, player_teams, write_extras
+    from winprob import train as train_winprob
+    from winprob import write as write_winprob
 
 LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 # Batting counts every delivery except wides: a no-ball is a ball faced and its runs off the bat
@@ -1409,7 +1416,6 @@ def build(db="cil.db", outdir="web/data", jsdir="web/dashboard/cohorts"):
     os.makedirs(jsdir, exist_ok=True)
     specs = FIXED + discover_league_cohorts(conn)
     index = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cohorts": []}
-    spec_by_key = {s["key"]: s for s in specs}
     players_ix = {}  # pid -> {cohort key: [runs, wickets]} for global search + "also played in"
 
     def emit(spec, index_players=True):
@@ -1522,9 +1528,3 @@ def build(db="cil.db", outdir="web/data", jsdir="web/dashboard/cohorts"):
     )
     conn.close()
     return index
-
-
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="cil.db")
-    ap

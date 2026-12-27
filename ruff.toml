@@ -7,4 +7,12 @@ extend-exclude = ["*.ipynb", "*.md"]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 ignore = [
   "B905", # zip() without strict=: lengths match by construction here
+  "B007", # unused loop names document what each row holds
+  "E731", # short one-line helpers read better inline
+  "E741", # l and I are clear in these short expressions
 ]
+
+[lint.per-file-ignores]
+"packages/analytics/cil_analytics/*.py" = ["B023", "E402"] # helpers are only called inside the same pass of the loop
+"tests/data_consistency.py" = ["B023"] # the helper is only called inside the same pass of the loop
+"tests/test_player_extras.py" = ["E402"] # imports need the scripts folder on sys.path first

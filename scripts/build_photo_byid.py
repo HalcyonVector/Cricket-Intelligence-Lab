@@ -18,7 +18,12 @@ players share the key it goes to the most-capped one. This stops e.g. a journeym
 "S Gill" borrowing Shubman Gill's photo.
 """
 
-import argparse, collections, json, os, re, zipfile
+import argparse
+import collections
+import json
+import os
+import re
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIMG = os.path.join(ROOT, "web", "dashboard", "playerimg.js")
