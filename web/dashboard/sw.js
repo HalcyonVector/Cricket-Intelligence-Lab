@@ -8,18 +8,32 @@
  * Bump VERSION to drop old caches after a breaking change. */
 const VERSION = "cil-v4";
 const TIMEOUT_MS = 4000;
-const SHELL = ["./", "./index.html", "./index.js", "./playerimg.js", "./playermeta.js",
-               "./rankings.js", "./icon.svg", "./manifest.webmanifest"];
+const SHELL = [
+  "./",
+  "./index.html",
+  "./index.js",
+  "./playerimg.js",
+  "./playermeta.js",
+  "./rankings.js",
+  "./icon.svg",
+  "./manifest.webmanifest",
+];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => c.addAll(SHELL))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -41,5 +55,11 @@ async function networkFirst(e) {
   if (!hit) return net; // nothing cached: the network is the only option
   const timeout = new Promise((resolve) => setTimeout(() => resolve(hit), TIMEOUT_MS));
   // a server error (or the host's error page) shouldn't replace a good cached copy
-  return Promise.race([net.then((r) => (r.ok ? r : hit), () => hit), timeout]);
+  return Promise.race([
+    net.then(
+      (r) => (r.ok ? r : hit),
+      () => hit,
+    ),
+    timeout,
+  ]);
 }

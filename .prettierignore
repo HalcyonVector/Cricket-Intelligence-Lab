@@ -1,0 +1,17 @@
+# Generated files, saved data, pages and prose are left exactly as written.
+web/dashboard/playerimg.js
+web/dashboard/playermeta.js
+web/dashboard/rebuilt.js
+web/dashboard/landing/
+web/dashboard/playerids/
+web/dashboard/cohorts/
+web/dashboard/index.js
+web/dashboard/rankings.js
+web/dashboard/schedule.js
+*.json
+*.html
+*.md
+*.yml
+*.yaml
+ruff.toml
+*.webmanifest
