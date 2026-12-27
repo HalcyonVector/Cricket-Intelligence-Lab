@@ -17,6 +17,7 @@ Photos keep their Commons licence; the dashboard links each one back to its Comm
     pip install requests
     python scripts/build_photo_wikidata.py
 """
+
 from __future__ import annotations
 import json, os, re, time, urllib.parse
 import playermeta
@@ -64,7 +65,9 @@ def bridge_cricbuzz(sparql, meta, imgmap, byid):
         pid = next(iter(pids))
         if pid in byid:
             continue
-        byid[pid] = key; taken.add(u); added += 1
+        byid[pid] = key
+        taken.add(u)
+        added += 1
     return added
 
 
@@ -74,10 +77,12 @@ def save_byid(byid):
     body = json.dumps(byid, separators=(",", ":"))
     if m:
         _, end = json.JSONDecoder().raw_decode(t, m.end())
-        t = t[:m.end()] + body + t[end:]
+        t = t[: m.end()] + body + t[end:]
     else:
         t = t.rstrip() + "\nwindow.CIL_PLAYERIMG_BYID=" + body + ";\n"
     open(IMG, "w", encoding="utf-8").write(t)
+
+
 # second source: the English Wikipedia article's lead image, for players whose Wikidata item has
 # no photo (P18). Wikipedia's API is asked for freely licensed images only (pilicense=free).
 QUERY_ARTICLES = """SELECT ?ci ?article WHERE { ?p wdt:P2697 ?ci . FILTER NOT EXISTS { ?p wdt:P18 ?i }
@@ -88,18 +93,35 @@ def wiki_lead_images(requests, titles):
     """{title: (thumbnail url, file page)} for free lead images, 50 titles per API call."""
     out, titles = {}, list(titles)
     for i in range(0, len(titles), 50):
-        batch = titles[i:i + 50]
-        r = requests.get("https://en.wikipedia.org/w/api.php", headers={"User-Agent": UA}, timeout=60, params={
-            "action": "query", "format": "json", "formatversion": 2, "redirects": 1, "prop": "pageimages",
-            "piprop": "thumbnail|name", "pithumbsize": 240, "pilicense": "free", "titles": "|".join(batch)})
-        r.raise_for_status(); q = r.json().get("query", {})
+        batch = titles[i : i + 50]
+        r = requests.get(
+            "https://en.wikipedia.org/w/api.php",
+            headers={"User-Agent": UA},
+            timeout=60,
+            params={
+                "action": "query",
+                "format": "json",
+                "formatversion": 2,
+                "redirects": 1,
+                "prop": "pageimages",
+                "piprop": "thumbnail|name",
+                "pithumbsize": 240,
+                "pilicense": "free",
+                "titles": "|".join(batch),
+            },
+        )
+        r.raise_for_status()
+        q = r.json().get("query", {})
         back = {}
         for m in q.get("normalized", []) + q.get("redirects", []):
             back[m["to"]] = back.get(m["from"], m["from"])
         for pg in q.get("pages", []):
             th, name = pg.get("thumbnail", {}).get("source"), pg.get("pageimage")
             if th and name:
-                out[back.get(pg["title"], pg["title"])] = (th, "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(name))
+                out[back.get(pg["title"], pg["title"])] = (
+                    th,
+                    "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(name),
+                )
         time.sleep(0.2)  # be gentle with the API
     return out
 
@@ -113,8 +135,13 @@ def load_js_object(path, var):
 
 def main():
     import requests
-    r = requests.get("https://query.wikidata.org/sparql", params={"query": QUERY},
-                     headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=120)
+
+    r = requests.get(
+        "https://query.wikidata.org/sparql",
+        params={"query": QUERY},
+        headers={"User-Agent": UA, "Accept": "application/sparql-results+json"},
+        timeout=120,
+    )
     r.raise_for_status()
     photos = {}
     for b in r.json()["results"]["bindings"]:
@@ -128,17 +155,27 @@ def main():
         byid = load_js_object(IMG, "CIL_PLAYERIMG_BYID")
     except Exception:
         byid = {}
+
     def sparql(q):
-        rr = requests.get("https://query.wikidata.org/sparql", params={"query": q},
-                          headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=180)
-        rr.raise_for_status(); return rr.json()["results"]["bindings"]
+        rr = requests.get(
+            "https://query.wikidata.org/sparql",
+            params={"query": q},
+            headers={"User-Agent": UA, "Accept": "application/sparql-results+json"},
+            timeout=180,
+        )
+        rr.raise_for_status()
+        return rr.json()["results"]["bindings"]
+
     bridged = bridge_cricbuzz(sparql, meta, load_js_object(IMG, "CIL_PLAYERIMG"), byid)
     save_byid(byid)
-    print(f"Cricbuzz: {bridged:,} more players matched to a headshot through their full name -> {os.path.relpath(IMG, ROOT)}")
+    print(
+        f"Cricbuzz: {bridged:,} more players matched to a headshot through their full name -> {os.path.relpath(IMG, ROOT)}"
+    )
     added = 0
     for pid, m in meta.items():
         if m.get("photo_src") != "cricapi":  # keep photos from fetch_photos_cricapi.py
-            m.pop("photo", None); m.pop("photo_page", None)
+            m.pop("photo", None)
+            m.pop("photo_page", None)
         f = photos.get(str(m.get("cricinfo_id") or ""))
         if not f or pid in byid or m.get("photo"):  # Cricbuzz and CricketData photos stay first choice
             continue
@@ -149,9 +186,15 @@ def main():
     # second pass: Wikipedia lead images for players still without any photo
     art = {}
     for bnd in sparql(QUERY_ARTICLES):
-        art.setdefault(bnd["ci"]["value"].strip(), urllib.parse.unquote(bnd["article"]["value"].rsplit("/wiki/", 1)[-1]).replace("_", " "))
-    need = {pid: art[str(m.get("cricinfo_id"))] for pid, m in meta.items()
-            if not m.get("photo") and pid not in byid and str(m.get("cricinfo_id") or "") in art}
+        art.setdefault(
+            bnd["ci"]["value"].strip(),
+            urllib.parse.unquote(bnd["article"]["value"].rsplit("/wiki/", 1)[-1]).replace("_", " "),
+        )
+    need = {
+        pid: art[str(m.get("cricinfo_id"))]
+        for pid, m in meta.items()
+        if not m.get("photo") and pid not in byid and str(m.get("cricinfo_id") or "") in art
+    }
     print(f"Wikipedia: looking up lead images for {len(need):,} players")
     lead = wiki_lead_images(requests, set(need.values()))
     added_wp = 0

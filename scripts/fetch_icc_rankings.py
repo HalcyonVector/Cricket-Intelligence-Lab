@@ -32,6 +32,7 @@ RUN (from the project root):
 If a table comes back empty the script saves the rendered HTML to scripts/_debug_*.html
 and keeps going - send me one of those files and I'll adjust the parser.
 """
+
 from __future__ import annotations
 import argparse, json, os, re, sys, time
 
@@ -169,8 +170,11 @@ def rows_from_si(si_rows, kind):
         if key in seen:
             continue
         seen.add(key)
-        rows.append({"rank": rank, "team": name, "rating": rating} if kind == "team"
-                    else {"rank": rank, "player": player, "team": team, "rating": rating})
+        rows.append(
+            {"rank": rank, "team": name, "rating": rating}
+            if kind == "team"
+            else {"rank": rank, "player": player, "team": team, "rating": rating}
+        )
     return rows
 
 
@@ -208,13 +212,17 @@ def rows_from_tokens(token_rows, kind):
         if key in seen:
             continue
         seen.add(key)
-        rows.append({"rank": rank, "team": name, "rating": rating} if kind == "team"
-                    else {"rank": rank, "player": name, "team": team, "rating": rating})
+        rows.append(
+            {"rank": rank, "team": name, "rating": rating}
+            if kind == "team"
+            else {"rank": rank, "player": name, "team": team, "rating": rating}
+        )
     rows.sort(key=lambda r: r["rank"])
     clean, expect = [], 1
     for r in rows:
         if r["rank"] == expect:
-            clean.append(r); expect += 1
+            clean.append(r)
+            expect += 1
         elif r["rank"] > expect:
             break
     return clean or rows
@@ -224,9 +232,9 @@ def live(debug=False):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        sys.exit("Playwright not installed. Run:\n"
-                 "    pip install playwright\n"
-                 "    python -m playwright install chromium")
+        sys.exit(
+            "Playwright not installed. Run:\n    pip install playwright\n    python -m playwright install chromium"
+        )
     tables, failed = [], []
     base = "https://www.icc-cricket.com/rankings"
     with sync_playwright() as pw:
@@ -275,9 +283,11 @@ def live(debug=False):
                     print(f"  -- {title}: {reason}")
 
         for gender, fmt, disc in PLAYER_SPECS:
-            grab(f"{base}/{disc}/{gender}/{fmt}", "player", _title(gender, fmt, disc)); time.sleep(0.3)
+            grab(f"{base}/{disc}/{gender}/{fmt}", "player", _title(gender, fmt, disc))
+            time.sleep(0.3)
         for gender, fmt in TEAM_SPECS:
-            grab(f"{base}/team-rankings/{gender}/{fmt}", "team", _title(gender, fmt)); time.sleep(0.3)
+            grab(f"{base}/team-rankings/{gender}/{fmt}", "team", _title(gender, fmt))
+            time.sleep(0.3)
         browser.close()
     if failed:
         print(f"\n{len(failed)} of {EXPECTED} page(s) came back bad: {', '.join(failed)}")
@@ -286,10 +296,16 @@ def live(debug=False):
 
 def demo():
     return [
-        {"title": "Men's ODI - Batting", "kind": "player",
-         "rows": [{"rank": 1, "player": "(sample) Top Batter", "team": "IND", "rating": "800"}]},
-        {"title": "Men's Test - Teams", "kind": "team",
-         "rows": [{"rank": 1, "team": "(sample) Top Team", "rating": "120"}]},
+        {
+            "title": "Men's ODI - Batting",
+            "kind": "player",
+            "rows": [{"rank": 1, "player": "(sample) Top Batter", "team": "IND", "rating": "800"}],
+        },
+        {
+            "title": "Men's Test - Teams",
+            "kind": "team",
+            "rows": [{"rank": 1, "team": "(sample) Top Team", "rating": "120"}],
+        },
     ]
 
 
@@ -327,7 +343,8 @@ def main():
                 f"({len(failed)} bad: {', '.join(failed) or 'n/a'}).\n"
                 f"ICC most likely changed their page markup. Left the previous "
                 f"rankings.js untouched. Download the _debug_*.html artifact from this "
-                f"run to see the rendered page, then fix the parser in fetch_icc_rankings.py.")
+                f"run to see the rendered page, then fix the parser in fetch_icc_rankings.py."
+            )
         # within tolerance: backfill the handful of missing tables from last-good
         # so the dashboard never loses a section over a transient blip
         if failed:
@@ -336,12 +353,16 @@ def main():
             for title in failed:
                 if title in prev and title not in have:
                     # keep the date it was really fetched, not today's
-                    tables.append({**prev[title], "as_of": prev[title].get("as_of") or prev_date}); print(f"  ~ kept last-good: {title}")
+                    tables.append({**prev[title], "as_of": prev[title].get("as_of") or prev_date})
+                    print(f"  ~ kept last-good: {title}")
 
     if not tables:
         sys.exit("No tables parsed. Try --demo to preview the tab, or re-run with --debug.")
-    payload = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-               "source": "icc-cricket.com", "tables": tables}
+    payload = {
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "source": "icc-cricket.com",
+        "tables": tables,
+    }
     open(OUT, "w", encoding="utf-8").write("window.CIL_RANKINGS=" + json.dumps(payload, separators=(",", ":")) + ";")
     print(f"\nWrote {OUT} ({len(tables)} tables). Reload the dashboard - an 'ICC Rankings' tab appears.")
 

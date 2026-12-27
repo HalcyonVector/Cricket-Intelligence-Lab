@@ -7,13 +7,14 @@ plus a lookup table of expected runs still to come in a first innings (projected
 States are taken at the end of every over. The coefficients go to web/dashboard/winprob.js,
 where the dashboard evaluates the same features (keep features() in sync with features.js).
 """
+
 from __future__ import annotations
 import json, math, re, zlib
 from collections import defaultdict
 import numpy as np
 
 BALLS = {"t20": 120, "odi": 300}
-WK = ("wicket_kind IS NOT NULL AND wicket_kind NOT IN ('retired hurt','retired not out')")
+WK = "wicket_kind IS NOT NULL AND wicket_kind NOT IN ('retired hurt','retired not out')"
 LEGAL = "(extra_type IS NULL OR extra_type NOT IN ('wides','noballs'))"
 
 
@@ -22,7 +23,7 @@ def features(inn, runs, balls, wkts, T, target=None):
     frac = min(balls, T) / T
     wl = min(wkts, 10) / 10
     if inn == 1:
-        s = runs / (T * 1.25)                       # runs relative to a format-sized par
+        s = runs / (T * 1.25)  # runs relative to a format-sized par
         return [1.0, s, frac, wl, s * (1 - frac), wl * (1 - frac), frac * frac]
     need = max(target - runs, 0)
     left = max(T - balls, 1)
@@ -32,7 +33,8 @@ def features(inn, runs, balls, wkts, T, target=None):
 
 def _fit(X, y, l2=1e-3, iters=30):
     """Logistic regression by Newton/IRLS with a light ridge penalty."""
-    X = np.asarray(X, float); y = np.asarray(y, float)
+    X = np.asarray(X, float)
+    y = np.asarray(y, float)
     w = np.zeros(X.shape[1])
     for _ in range(iters):
         p = 1 / (1 + np.exp(-np.clip(X @ w, -30, 30)))
@@ -48,14 +50,16 @@ def _fit(X, y, l2=1e-3, iters=30):
 def _states(conn, fmt, gender):
     """End-of-over states for decided matches: (match_id, inn, runs, balls, wkts, target, won)."""
     T = BALLS[fmt]
-    rows = conn.execute(f"""SELECT d.match_id, d.innings_no, d.over_no,
+    rows = conn.execute(
+        f"""SELECT d.match_id, d.innings_no, d.over_no,
             SUM(d.runs_batter + d.runs_extras), SUM(CASE WHEN {WK} THEN 1 ELSE 0 END),
             SUM(CASE WHEN {LEGAL} THEN 1 ELSE 0 END), MAX(d.batting_team), MAX(m.winner),
             MAX(substr(m.match_date,1,4)), MAX(CASE WHEN m.team_type='club' THEN m.league ELSE '' END)
         FROM fact_delivery d JOIN dim_match m ON m.match_id = d.match_id
         WHERE m.format = ? AND m.gender = ? AND d.innings_no IN (1, 2) AND m.winner IS NOT NULL
         GROUP BY d.match_id, d.innings_no, d.over_no ORDER BY d.match_id, d.innings_no, d.over_no""",
-        (fmt, gender)).fetchall()
+        (fmt, gender),
+    ).fetchall()
     by = defaultdict(lambda: {1: [], 2: []})
     meta = {}
     for mid, inn, _o, r, w, b, bt, win, yr, lg in rows:
@@ -65,16 +69,21 @@ def _states(conn, fmt, gender):
     for mid, inns in by.items():
         if not inns[1] or not inns[2]:
             continue
-        tot1 = sum(x[0] for x in inns[1]); target = tot1 + 1
+        tot1 = sum(x[0] for x in inns[1])
+        target = tot1 + 1
         if sum(x[2] for x in inns[1]) < T * 0.9 and sum(x[1] for x in inns[1]) < 10:
             continue  # shortened first innings (rain): the target isn't the plain total
         for inn in (1, 2):
             runs = wk = balls = 0
             for r, w, b, bt, win in inns[inn]:
-                runs += r; wk += w; balls += b
+                runs += r
+                wk += w
+                balls += b
                 if balls >= T or wk >= 10:
                     break
-                out.append((mid, inn, runs, balls, wk, target if inn == 2 else None, 1 if win == bt else 0, tot1) + meta[mid])
+                out.append(
+                    (mid, inn, runs, balls, wk, target if inn == 2 else None, 1 if win == bt else 0, tot1) + meta[mid]
+                )
     return out
 
 
@@ -85,7 +94,7 @@ def comp_key(league, gender):
     return re.sub(r"[^a-z0-9]+", "_", (("w_" if gender == "female" else "") + league).lower()).strip("_")[:46]
 
 
-PROJ_RECENT, PROJ_PRIOR = 3, 1000   # seasons used for a competition's factor; prior weight in runs
+PROJ_RECENT, PROJ_PRIOR = 3, 1000  # seasons used for a competition's factor; prior weight in runs
 
 
 def _proj_factors(rows, tab, T):
@@ -109,7 +118,8 @@ def _proj_table(rows, T, min_n=25):
     for s in rows:
         k, w = s[3] // 6, min(s[4], 9)
         if k < overs:
-            acc[k][w][0] += s[7] - s[2]; acc[k][w][1] += 1
+            acc[k][w][0] += s[7] - s[2]
+            acc[k][w][1] += 1
     starts = {s[0]: s[7] for s in rows}
     if starts:
         acc[0][0] = [float(sum(starts.values())), len(starts)]  # before a ball: the whole total is to come
@@ -164,16 +174,22 @@ def train(conn):
             mid = [s for s in r1 if held(s) and s[3] // 6 == T // 12]
             latest = max((s[8] for s in r1), default=0)
             recent = [s for s in mid if s[8] >= latest - 1]
-            err = lambda rs, f: round(float(np.mean([abs(project(tab, T, s[2], s[3], s[4], f(s)) - s[7]) for s in rs])), 1) if rs else None
+            err = lambda rs, f: (
+                round(float(np.mean([abs(project(tab, T, s[2], s[3], s[4], f(s)) - s[7]) for s in rs])), 1)
+                if rs
+                else None
+            )
             m["proj"] = _proj_table(r1, T)
             m["proj_fac"] = _proj_factors(r1, m["proj"], T)
             m["proj_mae_mid"] = err(mid, lambda s: fac.get(s[9], 1.0))
             # the same check on the last two seasons, without and with the per-competition factor
             m["proj_mae_recent"] = [err(recent, lambda s: 1.0), err(recent, lambda s: fac.get(s[9], 1.0))]
             models[f"{fmt}_{gender}"] = m
-            print(f"  winprob {fmt}_{gender}: {n_matches} matches, held-out Brier inn1 {m['brier1']} inn2 {m['brier2']}, "
-                  f"projection error at the halfway mark {m['proj_mae_mid']} runs "
-                  f"(last two seasons: {m['proj_mae_recent'][0]} -> {m['proj_mae_recent'][1]} with competition factors)")
+            print(
+                f"  winprob {fmt}_{gender}: {n_matches} matches, held-out Brier inn1 {m['brier1']} inn2 {m['brier2']}, "
+                f"projection error at the halfway mark {m['proj_mae_mid']} runs "
+                f"(last two seasons: {m['proj_mae_recent'][0]} -> {m['proj_mae_recent'][1]} with competition factors)"
+            )
     return models
 
 

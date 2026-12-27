@@ -12,15 +12,18 @@ credit it.
 SETUP: pip install requests, and the GitHub CLI (gh) signed in to an account that can push here
 RUN  : python scripts/refresh_cricsheet_cache.py
 """
+
 from __future__ import annotations
 import os, subprocess, sys, tempfile
 
 URL = "https://cricsheet.org/downloads/all_json.zip"
 TAG = "cricsheet-cache"
 UA = "Cricket-Intelligence-Lab cache refresh (+https://github.com/HalcyonVector/Cricket-Intelligence-Lab)"
-NOTES = ("Cricsheet's all_json.zip, mirrored for the weekly build when cricsheet.org refuses GitHub's "
-         "runners. Data from Cricsheet (https://cricsheet.org), under the Open Data Commons "
-         "Attribution License. Refreshed with scripts/refresh_cricsheet_cache.py.")
+NOTES = (
+    "Cricsheet's all_json.zip, mirrored for the weekly build when cricsheet.org refuses GitHub's "
+    "runners. Data from Cricsheet (https://cricsheet.org), under the Open Data Commons "
+    "Attribution License. Refreshed with scripts/refresh_cricsheet_cache.py."
+)
 
 
 def gh(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -29,6 +32,7 @@ def gh(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 def main() -> int:
     import requests
+
     out = os.path.join(tempfile.mkdtemp(prefix="cricsheet-"), "all_json.zip")
     print(f"Downloading {URL} ...")
     with requests.get(URL, headers={"User-Agent": UA}, stream=True, timeout=60) as r:

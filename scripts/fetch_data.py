@@ -7,6 +7,7 @@ it to git. Run this once after cloning, or as Render's build step:
 
     python scripts/fetch_data.py
 """
+
 from __future__ import annotations
 import io, os, sys, tarfile, urllib.request
 

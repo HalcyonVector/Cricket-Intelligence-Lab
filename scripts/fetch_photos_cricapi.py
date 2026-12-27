@@ -16,6 +16,7 @@ when exactly one CricketData player passes that check. Images every unmatched pl
     2. python scripts/fetch_photos_cricapi.py            # up to 95 searches
        python scripts/fetch_photos_cricapi.py --max 20   # fewer
 """
+
 from __future__ import annotations
 import argparse, collections, json, os, re, sys, time, unicodedata, urllib.parse
 import playermeta
@@ -60,6 +61,7 @@ def same_person(ours, theirs):
 
 def main():
     import requests
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--max", type=int, default=95, help="searches to spend this run (free plan: 100 a day)")
     ap.add_argument("--top", type=int, default=400, help="only consider this many most-played players")
@@ -73,18 +75,23 @@ def main():
 
     # most-played first: runs plus 20 per wicket, across every competition
     score = {pid: sum(r[1] + 20 * r[2] for r in e[1]) for pid, e in idx["p"].items()}
-    missing = [pid for pid in sorted(score, key=lambda p: -score[p])
-               if pid not in byid and not meta.get(pid, {}).get("photo")][:a.top]
+    missing = [
+        pid for pid in sorted(score, key=lambda p: -score[p]) if pid not in byid and not meta.get(pid, {}).get("photo")
+    ][: a.top]
     todo = [pid for pid in missing if pid not in cache]
     print(f"{len(missing)} of the top players have no photo; {len(todo)} not tried yet")
     if not todo:
         return
 
     # full names from Wikidata (Cricsheet often has initials only)
-    for attempt in range(4):              # Wikidata sometimes cuts a large response short
+    for attempt in range(4):  # Wikidata sometimes cuts a large response short
         try:
-            r = requests.get("https://query.wikidata.org/sparql", params={"query": QUERY_NAMES}, timeout=180,
-                             headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+            r = requests.get(
+                "https://query.wikidata.org/sparql",
+                params={"query": QUERY_NAMES},
+                timeout=180,
+                headers={"User-Agent": UA, "Accept": "application/sparql-results+json"},
+            )
             r.raise_for_status()
             rows = r.json()["results"]["bindings"]
             break
@@ -102,17 +109,22 @@ def main():
             break
         m = meta.get(pid, {})
         ours = full.get(str(m.get("cricinfo_id") or "")) or idx["p"][pid][0]
-        resp = requests.get(API, params={"apikey": key, "offset": 0, "search": ours}, timeout=30, headers={"User-Agent": UA})
+        resp = requests.get(
+            API, params={"apikey": key, "offset": 0, "search": ours}, timeout=30, headers={"User-Agent": UA}
+        )
         used += 1
         d = resp.json()
         if d.get("status") != "success":
-            print(f"API stopped: {d.get('reason') or d.get('status')}"); break
+            print(f"API stopped: {d.get('reason') or d.get('status')}")
+            break
         hits = [p for p in d.get("data", []) if same_person(ours, p.get("name"))]
         cache[pid] = {"q": ours, "id": hits[0]["id"] if len(hits) == 1 else None, "n": len(hits)}
         print(f"  {ours:32s} -> {hits[0]['name'] if len(hits) == 1 else ('ambiguous' if hits else 'not found')}")
         time.sleep(1.2)
     json.dump(cache, open(CACHE, "w", encoding="utf-8"), indent=1, sort_keys=True)
-    print(f"used {used} searches this run (limit {d.get('info', {}).get('hitsLimit', 100)} a day, {d.get('info', {}).get('hitsToday', '?')} used today)")
+    print(
+        f"used {used} searches this run (limit {d.get('info', {}).get('hitsLimit', 100)} a day, {d.get('info', {}).get('hitsToday', '?')} used today)"
+    )
 
     # check every matched headshot exists and is not a shared placeholder
     found = {pid: v["id"] for pid, v in cache.items() if v.get("id")}

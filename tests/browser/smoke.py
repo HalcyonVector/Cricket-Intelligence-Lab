@@ -12,6 +12,7 @@ must say why (any text will do). Not collected by pytest (needs a browser):
 
 Set SMOKE_CHANNEL=chrome to use an installed Chrome instead of Playwright's Chromium.
 """
+
 import os, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -20,42 +21,47 @@ PORT = int(os.environ.get("SMOKE_PORT", "5077"))
 BASE = f"http://127.0.0.1:{PORT}"
 
 # (name, path, CSS/text selector that must appear)
-PAGES = [
-    ("landing", "/", "text=Open the dashboard"),
-    ("overview", "/dashboard/index.html#c=t20i_men", ".homex .hx-tile"),
-    ("batters", "/dashboard/index.html#c=t20i_men&v=players", "#pt tbody tr"),
-    ("batters, time window", "/dashboard/index.html#c=t20i_men&v=players&since=2023", ".sinceban"),
-    ("bowlers, full members", "/dashboard/index.html#c=t20i_men&v=bowlers&fm=1", "#bt tbody tr"),
-    ("batter profile", "/dashboard/index.html#c=t20i_men&p=ba607b88", "#cilink[href]"),
-    ("bowler profile", "/dashboard/index.html#c=t20i_men&v=bowlers&b=249d60c9", "text=Form by year"),
-    ("bowler profile, direct link", "/dashboard/index.html#c=t20i_men&b=249d60c9", "text=Form by year"),
-    ("compare", "/dashboard/index.html#c=t20i_men&v=compare", "text=Side by side"),
-    ("matchups", "/dashboard/index.html#c=t20i_men&v=matchups", "#mb"),
-    ("bowl to", "/dashboard/index.html#c=t20i_men&v=bowlto", "#btq"),
-    ("matches", "/dashboard/index.html#c=t20i_men&v=matches", ".mrow"),
-    ("teams", "/dashboard/index.html#c=t20i_men&v=teams", ".rowlinks tbody tr"),
-    ("team page", "/dashboard/index.html#c=t20i_men&v=teams&tm=India", "text=Head to head"),
-    ("venues", "/dashboard/index.html#c=t20i_men&v=venues", ".rowlinks tbody tr"),
-    ("records", "/dashboard/index.html#c=t20i_men&v=records", ".recchips"),
-    ("research", "/dashboard/index.html#c=t20i_men&v=research", "#rsc svg"),
-    ("trends", "/dashboard/index.html#c=t20i_men&v=trends", "text=Trends"),
-    ("season review", "/dashboard/index.html#c=t20i_men&v=season", ".seasonpick"),
-    ("rivalries", "/dashboard/index.html#c=t20i_men&v=rivalry", ".riv-pick"),
-    ("network", "/dashboard/index.html#c=t20i_men&v=network", ".netn"),
-    ("league", "/dashboard/index.html#c=indian_premier_league", ".homex .hx-tile"),
-    ("overview, full members", "/dashboard/index.html#c=t20i_men&fm=1", ".fmnote"),
-    ("records, full members", "/dashboard/index.html#c=t20i_men&v=records&fm=1", ".recchips"),
-    ("profile, full members", "/dashboard/index.html#c=t20i_men&p=ba607b88&fm=1", "text=Phase profile"),
-    ("test cohort", "/dashboard/index.html#c=test_men&v=players", "#pt tbody tr"),
-    ("rankings", "/dashboard/index.html#c=t20i_men&v=rankings", ".panel"),
-] + [
-    # other formats, women's cricket, and a competition with no knockouts or collapse stats
-    (f"overview, {k}", f"/dashboard/index.html#c={k}", ".dcard")
-    for k in ("odi_men", "test_men", "t20i_women", "test_women", "the_hundred", "county_championship")
-] + [
-    (f"{v}, {k}", f"/dashboard/index.html#c={k}&v={v}", ".panel")
-    for k in ("indian_premier_league", "test_men") for v in ("season", "trends", "records")
-]
+PAGES = (
+    [
+        ("landing", "/", "text=Open the dashboard"),
+        ("overview", "/dashboard/index.html#c=t20i_men", ".homex .hx-tile"),
+        ("batters", "/dashboard/index.html#c=t20i_men&v=players", "#pt tbody tr"),
+        ("batters, time window", "/dashboard/index.html#c=t20i_men&v=players&since=2023", ".sinceban"),
+        ("bowlers, full members", "/dashboard/index.html#c=t20i_men&v=bowlers&fm=1", "#bt tbody tr"),
+        ("batter profile", "/dashboard/index.html#c=t20i_men&p=ba607b88", "#cilink[href]"),
+        ("bowler profile", "/dashboard/index.html#c=t20i_men&v=bowlers&b=249d60c9", "text=Form by year"),
+        ("bowler profile, direct link", "/dashboard/index.html#c=t20i_men&b=249d60c9", "text=Form by year"),
+        ("compare", "/dashboard/index.html#c=t20i_men&v=compare", "text=Side by side"),
+        ("matchups", "/dashboard/index.html#c=t20i_men&v=matchups", "#mb"),
+        ("bowl to", "/dashboard/index.html#c=t20i_men&v=bowlto", "#btq"),
+        ("matches", "/dashboard/index.html#c=t20i_men&v=matches", ".mrow"),
+        ("teams", "/dashboard/index.html#c=t20i_men&v=teams", ".rowlinks tbody tr"),
+        ("team page", "/dashboard/index.html#c=t20i_men&v=teams&tm=India", "text=Head to head"),
+        ("venues", "/dashboard/index.html#c=t20i_men&v=venues", ".rowlinks tbody tr"),
+        ("records", "/dashboard/index.html#c=t20i_men&v=records", ".recchips"),
+        ("research", "/dashboard/index.html#c=t20i_men&v=research", "#rsc svg"),
+        ("trends", "/dashboard/index.html#c=t20i_men&v=trends", "text=Trends"),
+        ("season review", "/dashboard/index.html#c=t20i_men&v=season", ".seasonpick"),
+        ("rivalries", "/dashboard/index.html#c=t20i_men&v=rivalry", ".riv-pick"),
+        ("network", "/dashboard/index.html#c=t20i_men&v=network", ".netn"),
+        ("league", "/dashboard/index.html#c=indian_premier_league", ".homex .hx-tile"),
+        ("overview, full members", "/dashboard/index.html#c=t20i_men&fm=1", ".fmnote"),
+        ("records, full members", "/dashboard/index.html#c=t20i_men&v=records&fm=1", ".recchips"),
+        ("profile, full members", "/dashboard/index.html#c=t20i_men&p=ba607b88&fm=1", "text=Phase profile"),
+        ("test cohort", "/dashboard/index.html#c=test_men&v=players", "#pt tbody tr"),
+        ("rankings", "/dashboard/index.html#c=t20i_men&v=rankings", ".panel"),
+    ]
+    + [
+        # other formats, women's cricket, and a competition with no knockouts or collapse stats
+        (f"overview, {k}", f"/dashboard/index.html#c={k}", ".dcard")
+        for k in ("odi_men", "test_men", "t20i_women", "test_women", "the_hundred", "county_championship")
+    ]
+    + [
+        (f"{v}, {k}", f"/dashboard/index.html#c={k}&v={v}", ".panel")
+        for k in ("indian_premier_league", "test_men")
+        for v in ("season", "trends", "records")
+    ]
+)
 
 # Blocks that must hold something besides their heading: text, a chart, a picture or a control.
 BLANK_JS = """() => {
@@ -111,7 +117,7 @@ def late_data(pg):
     if before == after:
         return []
     i = next((i for i, (x, y) in enumerate(zip(before, after)) if x != y), min(len(before), len(after)))
-    return [f"changes once all data has loaded: {before[i:i + 3]} became {after[i:i + 3]}"]
+    return [f"changes once all data has loaded: {before[i : i + 3]} became {after[i : i + 3]}"]
 
 
 # Pages whose big numbers count up. The other checks run with reduced motion, which skips that, so
@@ -133,7 +139,9 @@ def counted_numbers(browser, path):
         pg.goto(BASE + path, wait_until="domcontentloaded")
         pg.wait_for_selector("#app .kpi .n, #app .gl-v", timeout=30000)
         pg.wait_for_timeout(3000)
-        out.append(pg.evaluate("[...document.querySelectorAll('#app .kpi .n, #app .gl-v')].map(e => e.textContent.trim())"))
+        out.append(
+            pg.evaluate("[...document.querySelectorAll('#app .kpi .n, #app .gl-v')].map(e => e.textContent.trim())")
+        )
         pg.close()
     return out
 
@@ -164,7 +172,7 @@ def main():
             b = p.chromium.launch(channel=os.environ.get("SMOKE_CHANNEL") or None)
             for name, path, sel in PAGES:
                 errs = check(b, path, sel)
-                if errs:    # once more, so a slow machine doesn't block a deploy; a real fault fails twice
+                if errs:  # once more, so a slow machine doesn't block a deploy; a real fault fails twice
                     errs = check(b, path, sel)
                 print(("FAIL " if errs else "ok   ") + name + ("" if not errs else f"  -> {errs}"), flush=True)
                 if errs:
@@ -172,7 +180,12 @@ def main():
             for name, path in COUNTED:
                 still, moved = counted_numbers(b, path)
                 ok = bool(still) and still == moved
-                print(("ok   " if ok else "FAIL ") + f"numbers after counting up, {name}" + ("" if ok else f"  -> {still} became {moved}"), flush=True)
+                print(
+                    ("ok   " if ok else "FAIL ")
+                    + f"numbers after counting up, {name}"
+                    + ("" if ok else f"  -> {still} became {moved}"),
+                    flush=True,
+                )
                 if not ok:
                     failures.append(f"numbers, {name}")
             b.close()

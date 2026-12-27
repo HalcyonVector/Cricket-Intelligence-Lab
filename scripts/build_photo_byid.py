@@ -17,6 +17,7 @@ its photo isn't already claimed by someone's exact full-name match, and when sev
 players share the key it goes to the most-capped one. This stops e.g. a journeyman
 "S Gill" borrowing Shubman Gill's photo.
 """
+
 import argparse, collections, json, os, re, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -74,9 +75,13 @@ def main():
     for pid, nm in id2name.items():
         fk, sk = _keys(nm)
         if nm in ALIAS and ALIAS[nm] in M:
-            byid[pid] = ALIAS[nm]; owned_slugs.add(_slug(M[ALIAS[nm]])); continue
+            byid[pid] = ALIAS[nm]
+            owned_slugs.add(_slug(M[ALIAS[nm]]))
+            continue
         if fk in M:
-            byid[pid] = fk; owned_slugs.add(_slug(M[fk])); continue
+            byid[pid] = fk
+            owned_slugs.add(_slug(M[fk]))
+            continue
         if sk in M and not B.get(fk):
             si_claims[sk].append(pid)
 
@@ -92,7 +97,8 @@ def main():
     tmp = a.playerimg + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(base)
-        f.flush(); os.fsync(f.fileno())
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, a.playerimg)
     print(f"CIL_PLAYERIMG_BYID: {len(byid)} ids resolved (of {len(id2name)} seen). Wrote {a.playerimg}.")
 

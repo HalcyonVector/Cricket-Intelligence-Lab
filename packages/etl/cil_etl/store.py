@@ -1,6 +1,7 @@
 """SQLite store for the zero-setup engine. Mirrors the Postgres star schema with
 flat (no-namespace) table names. Used by the in-process demo pipeline and the API.
 """
+
 from __future__ import annotations
 import sqlite3
 

@@ -24,6 +24,7 @@ SETUP (once):
 RUN:
     python serve.py            # then open http://127.0.0.1:5000
 """
+
 from __future__ import annotations
 import json, os, re, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,18 +33,29 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(ROOT, "web")
 # Serverless hosts (Vercel) only allow writes under /tmp
 CACHE = os.environ.get("CIL_CACHE_DIR") or (
-    "/tmp/cil-cache" if os.environ.get("VERCEL") else os.path.join(ROOT, ".cache"))
+    "/tmp/cil-cache" if os.environ.get("VERCEL") else os.path.join(ROOT, ".cache")
+)
 os.makedirs(CACHE, exist_ok=True)
 
 # CDN cache lifetimes (seconds) for API responses. Browsers ignore s-maxage; a CDN in front
 # (Vercel's edge) serves repeats without running Python, which keeps free-tier CPU tiny.
-API_CDN = {"/api/live": 30, "/api/match": 20, "/api/commentary": 15, "/api/facts": 300,
-           "/api/schedule": 600, "/api/results": 300, "/api/player": 86400, "/api/photo": 86400}
+API_CDN = {
+    "/api/live": 30,
+    "/api/match": 20,
+    "/api/commentary": 15,
+    "/api/facts": 300,
+    "/api/schedule": 600,
+    "/api/results": 300,
+    "/api/player": 86400,
+    "/api/photo": 86400,
+}
 
 
 def _cdn_header(path):
     ttl = API_CDN.get(path)
     return f"public, max-age=0, s-maxage={ttl}, stale-while-revalidate={ttl * 4}" if ttl else None
+
+
 PORT = int(os.environ.get("PORT", "5000"))
 
 CB_LIVE = "https://www.cricbuzz.com/cricket-match/live-scores"
@@ -64,14 +76,15 @@ _BUILD_LOCK = os.path.join(ROOT, ".build.lock")
 def _db_ready():
     """True only when cil.db exists and no build is mid-swap (scripts/build_all.py holds .build.lock)."""
     return os.path.isfile(DB) and not os.path.exists(_BUILD_LOCK)
+
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-LIVE_STATES = {"in progress", "innings break", "toss", "rain", "delay", "lunch",
-               "tea", "stumps", "drinks", "live"}
+LIVE_STATES = {"in progress", "innings break", "toss", "rain", "delay", "lunch", "tea", "stumps", "drinks", "live"}
 UPCOMING_STATES = {"preview", "upcoming"}
 
 _mem: dict = {}
@@ -104,6 +117,7 @@ def _http_get(url):
     global _session
     if _session is None:
         import requests
+
         _session = requests.Session()
         _session.headers.update(HEADERS)
     r = _session.get(url, timeout=30, allow_redirects=True)
@@ -126,6 +140,7 @@ def get_face(path):
     global _session
     if _session is None:
         import requests
+
         _session = requests.Session()
         _session.headers.update(HEADERS)
     r = _session.get("https://static.cricbuzz.com" + path + "?d=high&p=gthumb", timeout=10, allow_redirects=False)
@@ -176,7 +191,7 @@ def _scan_balanced(s, j):
             elif c == "}":
                 depth -= 1
                 if depth == 0:
-                    return s[j:k + 1]
+                    return s[j : k + 1]
         k += 1
     return None
 
@@ -271,24 +286,33 @@ def _epoch_dt(mi):
 def _fmt_match(d):
     mi = d.get("matchInfo") or {}
     ms = d.get("matchScore") or {}
-    teams = [{"name": _team(mi, 1), "score": _innings_str(ms.get("team1Score"))},
-             {"name": _team(mi, 2), "score": _innings_str(ms.get("team2Score"))}]
+    teams = [
+        {"name": _team(mi, 1), "score": _innings_str(ms.get("team1Score"))},
+        {"name": _team(mi, 2), "score": _innings_str(ms.get("team2Score"))},
+    ]
     desc = mi.get("matchDesc") or ""
     title = " vs ".join(t["name"] for t in teams if t["name"])
     if desc:
         title = f"{title} - {desc}" if title else desc
-    return {"id": mi.get("matchId"), "slug": d.get("slug") or "", "series": mi.get("seriesName") or "", "title": title,
-            "status": mi.get("status") or mi.get("stateTitle") or mi.get("state") or "",
-            "state": mi.get("state") or "", "format": mi.get("matchFormat") or "",
-            "venue": _venue(mi), "teams": teams, "note": mi.get("shortStatus") or ""}
+    return {
+        "id": mi.get("matchId"),
+        "slug": d.get("slug") or "",
+        "series": mi.get("seriesName") or "",
+        "title": title,
+        "status": mi.get("status") or mi.get("stateTitle") or mi.get("state") or "",
+        "state": mi.get("state") or "",
+        "format": mi.get("matchFormat") or "",
+        "venue": _venue(mi),
+        "teams": teams,
+        "note": mi.get("shortStatus") or "",
+    }
 
 
 def _fmt_sched(d):
     mi = d.get("matchInfo") or {}
     f = _fmt_match(d)
     date, tm = _epoch_dt(mi)
-    return {"date": date, "time": tm, "title": f["title"], "series": f["series"],
-            "venue": _venue(mi)}
+    return {"date": date, "time": tm, "title": f["title"], "series": f["series"], "venue": _venue(mi)}
 
 
 def _state(d):
@@ -312,6 +336,7 @@ def get_schedule():
             except Exception:
                 pass
         return list(seen.values())
+
     ms = cached("schedule", 60, build)
     out = [_fmt_sched(d) for d in ms if _state(d) in UPCOMING_STATES]
     out.sort(key=lambda x: (x.get("date") or "9999", x.get("time") or ""))
@@ -326,13 +351,14 @@ def get_results():
             except Exception:
                 continue
         return []
+
     ms = cached("results", 120, build)
-    return {"generated": _now(),
-            "matches": [_fmt_match(d) for d in ms if _state(d) in ("complete", "abandon")]}
+    return {"generated": _now(), "matches": [_fmt_match(d) for d in ms if _state(d) in ("complete", "abandon")]}
 
 
 def get_match(mid, slug=None):
     """Detail for one match: summary + full scorecard (innings/batting/bowling) + playing XIs."""
+
     def build():
         m = None
         for url in (CB_LIVE, CB_RESULTS, CB_MATCH.format(mid=mid)):
@@ -366,6 +392,7 @@ def get_match(mid, slug=None):
         except Exception:
             m["squads"] = []
         return m
+
     return cached(f"match:{mid}:{slug or ''}", 25, build)
 
 
@@ -373,8 +400,10 @@ def get_career(pid):
     """Per-year batting line for one player, queried live from cil.db (all formats in coverage)."""
     if not _db_ready():
         return None
+
     def build():
         import sqlite3
+
         con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
         q = """SELECT substr(m.match_date,1,4) AS yr,
@@ -395,10 +424,18 @@ def get_career(pid):
             if not yr or not str(yr).isdigit():
                 continue
             runs, balls, outs, inns = (r["runs"] or 0), (r["balls"] or 0), (r["outs"] or 0), (r["inns"] or 0)
-            years.append({"year": int(yr), "runs": runs, "balls": balls, "inns": inns,
-                          "avg": round(runs / outs, 1) if outs else runs,
-                          "sr": round(100 * runs / balls, 1) if balls else 0})
+            years.append(
+                {
+                    "year": int(yr),
+                    "runs": runs,
+                    "balls": balls,
+                    "inns": inns,
+                    "avg": round(runs / outs, 1) if outs else runs,
+                    "sr": round(100 * runs / balls, 1) if balls else 0,
+                }
+            )
         return {"pid": pid, "years": years}
+
     return cached("career:" + pid, 3600, build)
 
 
@@ -406,8 +443,10 @@ def get_player_venues(pid):
     """Per-venue batting line for one player, from cil.db (top venues by runs)."""
     if not _db_ready():
         return None
+
     def build():
         import sqlite3
+
         con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
         q = """SELECT m.venue AS venue, m.city AS city,
@@ -425,13 +464,20 @@ def get_player_venues(pid):
         out = []
         for r in rows:
             runs, balls, outs, inns = (r["runs"] or 0), (r["balls"] or 0), (r["outs"] or 0), (r["inns"] or 0)
-            out.append({"venue": r["venue"], "city": r["city"] or "", "runs": runs,
-                        "balls": balls, "inns": inns,
-                        "avg": round(runs / outs, 1) if outs else runs,
-                        "sr": round(100 * runs / balls, 1) if balls else 0})
+            out.append(
+                {
+                    "venue": r["venue"],
+                    "city": r["city"] or "",
+                    "runs": runs,
+                    "balls": balls,
+                    "inns": inns,
+                    "avg": round(runs / outs, 1) if outs else runs,
+                    "sr": round(100 * runs / balls, 1) if balls else 0,
+                }
+            )
         return {"pid": pid, "venues": out}
-    return cached("pvenue:" + pid, 3600, build)
 
+    return cached("pvenue:" + pid, 3600, build)
 
 
 def _scan_array(s, j):
@@ -450,7 +496,7 @@ def _scan_array(s, j):
             elif c == "]":
                 depth -= 1
                 if depth == 0:
-                    return s[j:k + 1]
+                    return s[j : k + 1]
         k += 1
     return None
 
@@ -471,19 +517,49 @@ def _parse_scorecard(html):
         sd = d.get("scoreDetails") or {}
         ex = d.get("extrasData") or {}
         wk = d.get("wicketsData") or {}
-        bats = [{"name": b.get("batName"), "capt": b.get("isCaptain"), "keeper": b.get("isKeeper"),
-                 "out": b.get("outDesc") or "", "runs": b.get("runs"), "balls": b.get("balls"),
-                 "fours": b.get("fours"), "sixes": b.get("sixes"), "sr": b.get("strikeRate")}
-                for k, b in sorted((bt.get("batsmenData") or {}).items(), key=keyn)]
-        bowls = [{"name": b.get("bowlName"), "overs": b.get("overs"), "maidens": b.get("maidens"),
-                  "runs": b.get("runs"), "wickets": b.get("wickets"), "econ": b.get("economy")}
-                 for k, b in sorted((bw.get("bowlersData") or {}).items(), key=keyn)]
-        fow = [{"name": w.get("batName"), "over": w.get("wktOver"), "runs": w.get("wktRuns"), "nbr": w.get("wktNbr")}
-               for k, w in sorted((wk or {}).items(), key=keyn)]
-        inns.append({"battingTeam": bt.get("batTeamName") or "", "bowlingTeam": bw.get("bowlTeamName") or "",
-                     "runs": sd.get("runs"), "wickets": sd.get("wickets"), "overs": sd.get("overs"),
-                     "runRate": sd.get("runRate"), "extras": ex.get("total"),
-                     "batsmen": bats, "bowlers": bowls, "fow": fow})
+        bats = [
+            {
+                "name": b.get("batName"),
+                "capt": b.get("isCaptain"),
+                "keeper": b.get("isKeeper"),
+                "out": b.get("outDesc") or "",
+                "runs": b.get("runs"),
+                "balls": b.get("balls"),
+                "fours": b.get("fours"),
+                "sixes": b.get("sixes"),
+                "sr": b.get("strikeRate"),
+            }
+            for k, b in sorted((bt.get("batsmenData") or {}).items(), key=keyn)
+        ]
+        bowls = [
+            {
+                "name": b.get("bowlName"),
+                "overs": b.get("overs"),
+                "maidens": b.get("maidens"),
+                "runs": b.get("runs"),
+                "wickets": b.get("wickets"),
+                "econ": b.get("economy"),
+            }
+            for k, b in sorted((bw.get("bowlersData") or {}).items(), key=keyn)
+        ]
+        fow = [
+            {"name": w.get("batName"), "over": w.get("wktOver"), "runs": w.get("wktRuns"), "nbr": w.get("wktNbr")}
+            for k, w in sorted((wk or {}).items(), key=keyn)
+        ]
+        inns.append(
+            {
+                "battingTeam": bt.get("batTeamName") or "",
+                "bowlingTeam": bw.get("bowlTeamName") or "",
+                "runs": sd.get("runs"),
+                "wickets": sd.get("wickets"),
+                "overs": sd.get("overs"),
+                "runRate": sd.get("runRate"),
+                "extras": ex.get("total"),
+                "batsmen": bats,
+                "bowlers": bowls,
+                "fow": fow,
+            }
+        )
     return inns
 
 
@@ -505,9 +581,15 @@ def _parse_squads(html):
             pid = pl.get("id")
             if pid:
                 img = f"https://i.cricketcb.com/stats/img/faceImages/{pid}.jpg"
-            teams.setdefault(tn, []).append({"name": pl.get("fullName") or pl.get("name"),
-                "role": pl.get("role") or "", "capt": bool(pl.get("captain")),
-                "keeper": bool(pl.get("keeper")), "img": img})
+            teams.setdefault(tn, []).append(
+                {
+                    "name": pl.get("fullName") or pl.get("name"),
+                    "role": pl.get("role") or "",
+                    "capt": bool(pl.get("captain")),
+                    "keeper": bool(pl.get("keeper")),
+                    "img": img,
+                }
+            )
     return [{"team": k, "players": v} for k, v in teams.items()]
 
 
@@ -533,7 +615,7 @@ def _all_objects(s):
                 stack.append(i)
             elif c == "}" and stack:
                 st = stack.pop()
-                yield s[st:i + 1]
+                yield s[st : i + 1]
 
 
 def _apply_formats(txt, fmts):
@@ -558,7 +640,7 @@ def _commentary_entries(s):
     for the whole innings)."""
     ents, seen = [], set()
     for o in _all_objects(s):
-        if o.count('"commText"') == 1:   # innermost commentary entry (not the container)
+        if o.count('"commText"') == 1:  # innermost commentary entry (not the container)
             try:
                 d = json.loads(o)
             except Exception:
@@ -579,12 +661,23 @@ def _commentary_entries(s):
             ov = None
             if isinstance(osp, dict):
                 bt = osp.get("batTeamObj") or {}
-                ov = {"over": osp.get("overNumber"), "runs": osp.get("overRuns"),
-                      "score": bt.get("teamScore"), "team": bt.get("teamName")}
+                ov = {
+                    "over": osp.get("overNumber"),
+                    "runs": osp.get("overRuns"),
+                    "score": bt.get("teamScore"),
+                    "team": bt.get("teamName"),
+                }
             bm = d.get("ballMetric")
-            ents.append({"ts": ts, "inn": d.get("inningsId"),
-                         "ball": bm if isinstance(bm, (int, float)) else None,
-                         "text": txt, "events": ev, "over": ov})
+            ents.append(
+                {
+                    "ts": ts,
+                    "inn": d.get("inningsId"),
+                    "ball": bm if isinstance(bm, (int, float)) else None,
+                    "text": txt,
+                    "events": ev,
+                    "over": ov,
+                }
+            )
     ents.sort(key=lambda x: x["ts"], reverse=True)
     return ents
 
@@ -644,16 +737,17 @@ def _comm_key(e):
 
 def get_commentary(mid, slug=None):
     slg = slug or "x"
+
     # poll the live + full pages at most every 20s, merge whatever they expose now
     def fetch_now():
         ents = []
-        for url in (CB_COMMENTARY.format(mid=mid, slug=slg),
-                    CB_FULLCOMM.format(mid=mid, slug=slg)):
+        for url in (CB_COMMENTARY.format(mid=mid, slug=slg), CB_FULLCOMM.format(mid=mid, slug=slg)):
             try:
                 ents += _parse_commentary(_http_get(url))
             except Exception:
                 pass
         return ents
+
     page = cached(f"commpage:{mid}", 20, fetch_now)
     with _comm_lock:
         store = _comm_load(mid)
@@ -670,8 +764,11 @@ def get_commentary(mid, slug=None):
 
 
 def get_facts(mid, slug=None):
-    return cached(f"facts:{mid}:{slug or ''}", 300,
-                  lambda: {"facts": _parse_facts(_http_get(CB_FACTS.format(mid=mid, slug=slug or "x")))})
+    return cached(
+        f"facts:{mid}:{slug or ''}",
+        300,
+        lambda: {"facts": _parse_facts(_http_get(CB_FACTS.format(mid=mid, slug=slug or "x")))},
+    )
 
 
 # ---------- player profiles ----------
@@ -712,16 +809,21 @@ def _parse_player(html):
         bowl = {}
     img = pd.get("image") or ""
     if img.startswith("http://"):
-        img = "https://" + img[len("http://"):]
+        img = "https://" + img[len("http://") :]
     if not img and pd.get("faceImageId"):
         img = f"https://static.cricbuzz.com/a/img/v1/152x152/i1/c{pd['faceImageId']}/x.jpg"
     return {
-        "id": pd.get("id"), "name": pd.get("name") or pd.get("fullName") or "",
-        "country": pd.get("intlTeam") or "", "role": pd.get("role") or "",
-        "battingStyle": pd.get("bat") or "", "bowlingStyle": pd.get("bowl") or "",
-        "dob": pd.get("DoBFormat") or pd.get("DoB") or "", "image": img,
+        "id": pd.get("id"),
+        "name": pd.get("name") or pd.get("fullName") or "",
+        "country": pd.get("intlTeam") or "",
+        "role": pd.get("role") or "",
+        "battingStyle": pd.get("bat") or "",
+        "bowlingStyle": pd.get("bowl") or "",
+        "dob": pd.get("DoBFormat") or pd.get("DoB") or "",
+        "image": img,
         "rankings": pd.get("rankings") or {},
-        "batting": _stats_table(bat), "bowling": _stats_table(bowl),
+        "batting": _stats_table(bat),
+        "bowling": _stats_table(bowl),
     }
 
 
@@ -730,8 +832,7 @@ def cricbuzz_profile_candidates(name):
     (scrapeable, no key; Cricbuzz has no public search page and Google blocks scraping)."""
     q = urllib.parse.quote(f"{name} cricbuzz profile")
     cands = []
-    for url in (f"https://html.duckduckgo.com/html/?q={q}",
-                f"https://lite.duckduckgo.com/lite/?q={q}"):
+    for url in (f"https://html.duckduckgo.com/html/?q={q}", f"https://lite.duckduckgo.com/lite/?q={q}"):
         try:
             dec = urllib.parse.unquote(_http_get(url))
         except Exception:
@@ -743,6 +844,7 @@ def cricbuzz_profile_candidates(name):
     if not cands:  # last resort
         try:
             from googlesearch import search
+
             for r in search(f"{name} cricbuzz profile", num_results=5):
                 mm = re.search(r"/profiles/(\d+)/([a-z0-9-]+)", r)
                 if mm:
@@ -768,9 +870,11 @@ def resolve_profile(name):
         db[key] = None
     tokens = [t for t in re.split(r"\s+", name.lower()) if t]
     if cands:
+
         def score(c):
             slug = c[1].lower()
             return (sum(t in slug for t in tokens), -len(slug))
+
         cid, slug = sorted(set(cands), key=score, reverse=True)[0]
         url = f"https://www.cricbuzz.com/profiles/{cid}/{slug}"
         db[key] = {"cid": cid, "url": url}
@@ -804,32 +908,40 @@ def get_teams(fmt=None, gender=None, intl=False, league=None, xleagues=None):
     if not _db_ready():
         return None
     key = f"teams:{fmt}|{gender}|{intl}|{league}|{hash(xleagues or '')}"
+
     def build():
         import sqlite3
+
         con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
         cols = {r[1] for r in con.execute("PRAGMA table_info(dim_match)")}
-        has_tt = "team_type" in cols   # correct schema (rebuilt via scripts/build_all.py)
+        has_tt = "team_type" in cols  # correct schema (rebuilt via scripts/build_all.py)
         where, args = [], []
         if has_tt:
             # Proper classification: fmt is normalized (t20/odi/test); intl vs club
             # comes straight from Cricsheet's team_type.
             if fmt:
-                where.append("format=?"); args.append(fmt)
+                where.append("format=?")
+                args.append(fmt)
             if gender:
-                where.append("gender=?"); args.append(gender)
-            where.append("team_type=?"); args.append("international" if intl else "club")
+                where.append("gender=?")
+                args.append(gender)
+            where.append("team_type=?")
+            args.append("international" if intl else "club")
             if not intl and league:
-                where.append("league=?"); args.append(league)
+                where.append("league=?")
+                args.append(league)
         else:
             # Stale DB (no team_type): T20Is live under format 'it20' (associates only);
             # ODI/Test mix intl+domestic, so exclude known domestic leagues for intl.
             if intl:
                 efmt = "it20" if fmt == "t20" else fmt
                 if efmt:
-                    where.append("format=?"); args.append(efmt)
+                    where.append("format=?")
+                    args.append(efmt)
                 if gender:
-                    where.append("gender=?"); args.append(gender)
+                    where.append("gender=?")
+                    args.append(gender)
                 xs = [x for x in (xleagues or "").split("|") if x.strip()]
                 if xs:
                     ph = ",".join("?" * len(xs))
@@ -837,9 +949,11 @@ def get_teams(fmt=None, gender=None, intl=False, league=None, xleagues=None):
                     args.extend(xs)
             else:
                 if fmt:
-                    where.append("format=?"); args.append(fmt)
+                    where.append("format=?")
+                    args.append(fmt)
                 if league:
-                    where.append("league=?"); args.append(league)
+                    where.append("league=?")
+                    args.append(league)
         wsql = (" WHERE " + " AND ".join(where)) if where else ""
         q = f"""WITH m AS (SELECT team_a a, team_b b, winner w FROM dim_match{wsql})
                 SELECT team, COUNT(*) mp, SUM(win) wins FROM (
@@ -854,11 +968,12 @@ def get_teams(fmt=None, gender=None, intl=False, league=None, xleagues=None):
         teams = []
         for r in rows:
             mp, wins = r["mp"] or 0, r["wins"] or 0
-            teams.append({"team": r["team"], "matches": mp, "wins": wins,
-                          "winpct": round(100 * wins / mp, 1) if mp else 0})
+            teams.append(
+                {"team": r["team"], "matches": mp, "wins": wins, "winpct": round(100 * wins / mp, 1) if mp else 0}
+            )
         return {"teams": teams}
-    return cached(key, 1800, build)
 
+    return cached(key, 1800, build)
 
 
 # ---------- HTTP ----------
@@ -873,6 +988,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache)
         if len(b) > 1400 and "gzip" in (self.headers.get("Accept-Encoding") or ""):
             import gzip
+
             b = gzip.compress(b, compresslevel=5)
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
@@ -922,9 +1038,13 @@ class H(BaseHTTPRequestHandler):
                 d = get_player_venues(pid) if pid else None
                 return self._send(200 if d else 404, d or {"error": "no venue data (is cil.db present?)"})
             if path == "/api/teams":
-                d = get_teams(fmt=g("fmt") or None, gender=g("gender") or None,
-                              intl=g("intl") == "1", league=g("league") or None,
-                              xleagues=g("xleagues") or None)
+                d = get_teams(
+                    fmt=g("fmt") or None,
+                    gender=g("gender") or None,
+                    intl=g("intl") == "1",
+                    league=g("league") or None,
+                    xleagues=g("xleagues") or None,
+                )
                 return self._send(200 if d else 404, d or {"error": "no team data (is cil.db present?)"})
             if path == "/api/player":
                 p = get_player(name=g("name"), url=g("url"), cid=g("id"))
@@ -949,11 +1069,15 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/_debug":
                 live = cached("live", 25, lambda: _fetch_matches(CB_LIVE))
                 from collections import Counter
-                return self._send(200, {
-                    "n_parsed": len(live),
-                    "states": dict(Counter(_state(d) for d in live)),
-                    "sample": _fmt_match(live[0]) if live else None,
-                })
+
+                return self._send(
+                    200,
+                    {
+                        "n_parsed": len(live),
+                        "states": dict(Counter(_state(d) for d in live)),
+                        "sample": _fmt_match(live[0]) if live else None,
+                    },
+                )
         except Exception as e:
             return self._send(500, {"error": repr(e), "hint": "pip install requests"})
         self._static(path)
@@ -994,10 +1118,19 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-_CTYPES = {"html": "text/html", "js": "application/javascript", "css": "text/css",
-           "json": "application/json", "svg": "image/svg+xml", "webp": "image/webp",
-           "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
-           "ico": "image/x-icon", "webmanifest": "application/manifest+json"}
+_CTYPES = {
+    "html": "text/html",
+    "js": "application/javascript",
+    "css": "text/css",
+    "json": "application/json",
+    "svg": "image/svg+xml",
+    "webp": "image/webp",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "ico": "image/x-icon",
+    "webmanifest": "application/manifest+json",
+}
 _gz_cache: dict = {}
 _gz_lock = threading.Lock()
 
@@ -1016,6 +1149,7 @@ def _static_bytes(fp, st, gz):
         if hit and hit[0] == key:
             return hit[1]
     import gzip
+
     with open(fp, "rb") as f:
         data = gzip.compress(f.read(), compresslevel=6, mtime=0)
     with _gz_lock:

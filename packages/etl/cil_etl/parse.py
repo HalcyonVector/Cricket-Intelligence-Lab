@@ -5,6 +5,7 @@ Players are resolved via info.registry.people (name -> stable 8-hex id). We NEVE
 on display names. Standard Cricsheet files do NOT carry batting hand or bowling style,
 so those are left NULL and can be enriched later from a player-attributes source.
 """
+
 from __future__ import annotations
 
 import orjson
@@ -12,14 +13,17 @@ from dataclasses import dataclass
 
 # Format-aware powerplay / middle / death boundaries by over index (0-based start).
 PHASE_BANDS = {
-    "t20": (6, 16), "t20i": (6, 16), "it20": (6, 16),
-    "odi": (10, 40), "odm": (10, 40),
+    "t20": (6, 16),
+    "t20i": (6, 16),
+    "it20": (6, 16),
+    "odi": (10, 40),
+    "odm": (10, 40),
 }
 
 
 def phase_for(fmt: str, over_no: int) -> str:
     bands = PHASE_BANDS.get(fmt)
-    if not bands:                       # Tests / unknown: single bucket
+    if not bands:  # Tests / unknown: single bucket
         return "middle"
     pp_end, mid_end = bands
     if over_no < pp_end:
@@ -29,8 +33,14 @@ def phase_for(fmt: str, over_no: int) -> str:
     return "death"
 
 
-NON_BOWLER_WICKETS = {"run out", "retired hurt", "retired out", "obstructing the field",
-                      "timed out", "handled the ball"}
+NON_BOWLER_WICKETS = {
+    "run out",
+    "retired hurt",
+    "retired out",
+    "obstructing the field",
+    "timed out",
+    "handled the ball",
+}
 
 
 EXTRA_ORDER = ("wides", "noballs", "byes", "legbyes", "penalty")
@@ -67,7 +77,7 @@ class Delivery:
     target: int | None = None
     runs_required: int | None = None
     balls_remaining: int | None = None
-    runs_bowler: int = 0        # runs charged to the bowler: no byes, leg-byes or penalty runs
+    runs_bowler: int = 0  # runs charged to the bowler: no byes, leg-byes or penalty runs
 
 
 @dataclass
@@ -138,15 +148,25 @@ def parse_match(path: str) -> Match:
                 wkind = wk[0]["kind"] if wk else None
                 pout = _pid(reg, wk[0].get("player_out")) if wk else None
                 run_total += runs.get("total", runs["batter"] + runs.get("extras", 0))
-                deliveries.append(Delivery(
-                    innings_no=inn_no, over_no=over_no, ball_in_over=b + 1,
-                    batter_id=_pid(reg, d["batter"]), non_striker_id=_pid(reg, d.get("non_striker")),
-                    bowler_id=_pid(reg, d["bowler"]),
-                    runs_batter=runs["batter"], runs_extras=runs.get("extras", 0),
-                    extra_type=etype, wicket_kind=wkind, player_out_id=pout, phase=ph,
-                    batting_team=bat_team, bowling_team=bowl_team,
-                    runs_bowler=bowler_runs(runs, extras),
-                ))
+                deliveries.append(
+                    Delivery(
+                        innings_no=inn_no,
+                        over_no=over_no,
+                        ball_in_over=b + 1,
+                        batter_id=_pid(reg, d["batter"]),
+                        non_striker_id=_pid(reg, d.get("non_striker")),
+                        bowler_id=_pid(reg, d["bowler"]),
+                        runs_batter=runs["batter"],
+                        runs_extras=runs.get("extras", 0),
+                        extra_type=etype,
+                        wicket_kind=wkind,
+                        player_out_id=pout,
+                        phase=ph,
+                        batting_team=bat_team,
+                        bowling_team=bowl_team,
+                        runs_bowler=bowler_runs(runs, extras),
+                    )
+                )
         innings_runs[inn_no] = run_total
 
     if fmt in PHASE_BANDS:
@@ -166,12 +186,20 @@ def parse_match(path: str) -> Match:
                 scored += d.runs_batter + d.runs_extras
 
     return Match(
-        match_id=match_id, fmt=fmt, gender=info.get("gender"),
+        match_id=match_id,
+        fmt=fmt,
+        gender=info.get("gender"),
         league=(event.get("name") if isinstance(event, dict) else None),
         date=(info.get("dates") or [None])[0],
-        venue=info.get("venue"), city=info.get("city"),
-        teams=teams, toss_winner=toss.get("winner"),
-        toss_decision=toss.get("decision"), winner=winner, result_type=result_type,
-        stage=stage, is_knockout=is_knockout,
-        deliveries=deliveries, innings_runs=innings_runs,
+        venue=info.get("venue"),
+        city=info.get("city"),
+        teams=teams,
+        toss_winner=toss.get("winner"),
+        toss_decision=toss.get("decision"),
+        winner=winner,
+        result_type=result_type,
+        stage=stage,
+        is_knockout=is_knockout,
+        deliveries=deliveries,
+        innings_runs=innings_runs,
     )

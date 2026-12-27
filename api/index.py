@@ -4,6 +4,7 @@ vercel.json rewrites /api/<endpoint>?<query> to /api/index?__p=<endpoint>&<query
 handler restores the original path, then serve.py's request handler does the rest.
 The static site is hosted on GitHub Pages, which calls this API (CORS is open).
 """
+
 import os
 import sys
 import urllib.parse

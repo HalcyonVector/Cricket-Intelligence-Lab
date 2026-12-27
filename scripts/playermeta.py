@@ -6,6 +6,7 @@
 
 Scripts work on the merged form: {player id: {"cricinfo_id", "photo", "photo_page", "photo_src"}}.
 """
+
 from __future__ import annotations
 import glob, json, os
 

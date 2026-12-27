@@ -12,6 +12,7 @@ USAGE (from the project root):
 
 No API key needed. Re-run whenever you rebuild cohorts.
 """
+
 from __future__ import annotations
 import csv, io, json, os, re, sys, glob, urllib.request
 import playermeta
