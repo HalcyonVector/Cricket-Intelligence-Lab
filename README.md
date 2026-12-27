@@ -183,11 +183,13 @@ Cricket-Intelligence-Lab/
 │   ├── landing_data.py            # Latest season per competition: runs per over, chases, leaders, results, team table -> web/dashboard/landing/
 │   └── build_player_images.py, build_photo_byid.py   # Cricbuzz photo maps
 ├── web/
-│   ├── landing.html, landing.js   # Landing page: the scoreboard and the four season graphics
+│   ├── landing.html, .css, .js    # Landing page: the scoreboard and the four season graphics
 │   ├── landing-3d.js              # Landing page: the 3D pitch and the delivery, scrubbed by scroll
 │   ├── og.png, favicon.svg, shots/
 │   └── dashboard/
-│       ├── index.html             # The dashboard
+│       ├── index.html             # The dashboard page
+│       ├── dashboard.css          # Its styles
+│       ├── dashboard.js           # Its main script: views, tables and charts
 │       ├── features.js            # Time window, Bowl to, venue/team/match pages, search, glossary
 │       ├── sw.js, manifest.webmanifest, config.js
 │       ├── playermeta.js, playerimg.js, playerids/

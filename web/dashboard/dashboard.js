@@ -873,6 +873,7 @@ function paint(app) {
   } else if (state.bowler) {
     app.appendChild(bowlerProfile(state.bowler));
   } else if (window.detailView && detailView(app)) {
+    // detailView (features.js) has already drawn the page
   } else
     (
       ({
@@ -1488,7 +1489,6 @@ function bowlerProfile(id) {
   }
   const w = $(`<div></div>`);
   const meta = (window.CIL_PLAYERMETA || {})[id] || {};
-  const isHttp = location.protocol.indexOf("http") === 0;
   /* Cricbuzz headshots first; Wikimedia Commons (via Wikidata, credited) fills the gaps. */
   const photo = playerImg(b.name, "", id) || meta.photo || "";
   const credit =
@@ -1609,7 +1609,6 @@ function playerView(pid) {
   }
   const w = $(`<div></div>`);
   const meta = (window.CIL_PLAYERMETA || {})[pid] || {};
-  const isHttp = location.protocol.indexOf("http") === 0;
   /* Cricbuzz headshots first; Wikimedia Commons (via Wikidata, credited) fills the gaps. */
   const photo = playerImg(p.name, "", pid) || meta.photo || "";
   const credit =
@@ -3471,7 +3470,6 @@ function wireSpt(root) {
 function homeView(app) {
   const c = cur(),
     m = c.meta,
-    r = c.records || {},
     lab = compLabel(m);
   const d = discovery(c);
   const hero = $(`<div class="dhero">
@@ -3569,8 +3567,7 @@ function homeView(app) {
     (card) =>
       (card.onclick = () => {
         const x = avail[+card.dataset.i],
-          rows = _board(c, x.kind, x.f, x.dir, x.need).slice(0, 20),
-          mx = Math.max(...rows.map((v) => Math.abs(v.value) || 0), 1);
+          rows = _board(c, x.kind, x.f, x.dir, x.need).slice(0, 20);
         dwrap.querySelectorAll(".dcard").forEach((z) => z.classList.toggle("on", z === card));
         const dp = Math.min(
             2,

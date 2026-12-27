@@ -4261,7 +4261,6 @@ function discoveries(c) {
 function seasonFinds(c, x) {
   if (!x || !x.yb || filtersOn()) return [];
   const lab0 = compLabel(c.meta),
-    lab = sinceLabel(c.meta),
     P = c.players || {},
     BW = c.bowlers || {},
     lim = c.meta.format !== "test",

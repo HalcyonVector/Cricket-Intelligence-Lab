@@ -537,8 +537,7 @@ function start() {
   let target = 0,
     cur = 0,
     seen = true,
-    raf = 0,
-    dirty = true;
+    raf = 0;
   const read = () => {
     if (still.matches) {
       target = 1;
@@ -555,7 +554,6 @@ function start() {
     cam.fov = w < 700 ? 52 : 38;
     cam.updateProjectionMatrix();
     fit();
-    dirty = true;
     kick();
   }
   function loop() {
@@ -572,7 +570,6 @@ function start() {
       veil.style.setProperty("--ov", 0);
       shade.style.setProperty("--os", 1);
     } else draw(cur);
-    dirty = false;
     if (cur !== target && seen) kick();
   }
   function kick() {
@@ -592,7 +589,6 @@ function start() {
   );
   addEventListener("resize", resize);
   addEventListener("cil:season", () => {
-    dirty = true;
     read();
     cur = still.matches ? 1 : cur;
     kick();

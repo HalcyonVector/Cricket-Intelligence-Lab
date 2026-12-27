@@ -22,6 +22,7 @@ jobs:
         run: python -m pytest -q tests
       - name: JavaScript parses
         run: |
+          node --check web/dashboard/dashboard.js
           node --check web/dashboard/features.js
           node --check web/dashboard/sw.js
           node -e '

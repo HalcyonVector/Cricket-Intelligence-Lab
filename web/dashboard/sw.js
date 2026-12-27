@@ -6,11 +6,13 @@
  * the cached copy is shown after TIMEOUT_MS; the fetch keeps going and updates the cache.
  * /api/* (live scores, photos) is never cached.
  * Bump VERSION to drop old caches after a breaking change. */
-const VERSION = "cil-v4";
+const VERSION = "cil-v5";
 const TIMEOUT_MS = 4000;
 const SHELL = [
   "./",
   "./index.html",
+  "./dashboard.css",
+  "./dashboard.js",
   "./index.js",
   "./playerimg.js",
   "./playermeta.js",

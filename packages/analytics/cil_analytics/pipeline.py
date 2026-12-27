@@ -1112,7 +1112,7 @@ OVERVIEW_FIELDS = {
     ),
 }
 # The Overview also ranks players by these (Trending research, Explore by trait, discoveries).
-# _board() in index.html ranks only the BOARD_POOL biggest run-scorers or wicket-takers that have
+# _board() in dashboard.js ranks only the BOARD_POOL biggest run-scorers or wicket-takers that have
 # the stat, so the core carries each value for those players alone. {field: field that must be > 0}
 # tests/test_pipeline_smoke.py checks this list against the boards the JavaScript asks for.
 OVERVIEW_BOARDS = {
@@ -1224,7 +1224,7 @@ def split_bundle(b):
 
 def compact_core(core):
     """Smaller browser file: record rows and outlier points drop the player name (the browser
-    looks it up in players/bowlers) and become arrays. index.html's __cohortLoaded expands them
+    looks it up in players/bowlers) and become arrays. dashboard.js's __cohortLoaded expands them
     back to {pid, name, value} and {pid, name, x, y, z, flag}."""
     core["records"] = {k: [[r["pid"], r["value"]] for r in rows] for k, rows in (core.get("records") or {}).items()}
     for grp in ("outliers", "bowl_outliers"):

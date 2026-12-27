@@ -269,7 +269,7 @@ def test_full_build():
 
 def check_browser_files_round_trip(full_path, core, det, rest):
     """The browser gets one bundle in pieces: the compact Overview core, cohorts/r/ (the rest of
-    each player's fields), cohorts/d/ (profile detail). Put back together the way index.html does,
+    each player's fields), cohorts/d/ (profile detail). Put back together the way dashboard.js does,
     they must equal the full bundle the build wrote (minus fields deliberately not shipped)."""
     from cil_analytics.pipeline import BROWSER_DROP
 
@@ -302,14 +302,19 @@ def test_overview_boards_are_in_the_core():
     from cil_analytics.pipeline import BOARD_POOL, OVERVIEW_BOARDS, OVERVIEW_FIELDS, split_rest
 
     dash = os.path.join(ROOT, "web", "dashboard")
-    html = open(os.path.join(dash, "index.html"), encoding="utf-8").read()
-    feat = open(os.path.join(dash, "features.js"), encoding="utf-8").read()
-    need = r"(?:,\s*'(\w+)')?"
-    asked = set(re.findall(r"kind:'(\w+)',f:'(\w+)',dir:'\w+'(?:,need:'(\w+)')?", html))
-    asked |= set(re.findall(r"b:\['(\w+)','(\w+)','\w+'" + need + r"\]", html))
-    asked |= set(re.findall(r"top\('(\w+)', '(\w+)', '\w+'" + need + r"\)", feat))
+
+    def script(name):
+        """The file without spacing and with one quote style, so its layout doesn't matter."""
+        with open(os.path.join(dash, name), encoding="utf-8") as f:
+            return re.sub(r"\s+", "", f.read()).replace('"', "'")
+
+    page, feat = script("dashboard.js"), script("features.js")
+    need = r"(?:,'(\w+)')?"
+    asked = set(re.findall(r"kind:'(\w+)',f:'(\w+)',dir:'\w+'(?:,need:'(\w+)')?", page))
+    asked |= set(re.findall(r"b:\['(\w+)','(\w+)','\w+'" + need + r"\]", page))
+    asked |= set(re.findall(r"top\('(\w+)','(\w+)','\w+'" + need + r"\)", feat))
     assert len(asked) >= 15, "the board patterns no longer match the JavaScript"
-    assert f".slice(0,{BOARD_POOL})" in html, "BOARD_POOL differs from _board() in index.html"
+    assert f".slice(0,{BOARD_POOL})" in page, "BOARD_POOL differs from _board() in dashboard.js"
     for kind, field, req in asked:
         g = "bowlers" if kind == "bowl" else "players"
         if field in OVERVIEW_FIELDS[g]:
